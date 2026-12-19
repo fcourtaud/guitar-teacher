@@ -195,3 +195,11 @@ Vérifié en automatique avec une horloge simulée. Reste à faire avec la guita
 - [ ] Éditeur → « Modèle d'IA » : choisir le service, coller la clé, « Enregistrer ». La clé disparaît du champ et « Clé enregistrée dans le Gestionnaire d'identifiants de Windows » s'affiche.
 - [ ] « Tester la connexion » : la liste des modèles apparaît, le modèle choisi y figure.
 - [ ] Une conversion de PDF passe par ce service. Ensuite, supprimer les anciennes variables d'environnement du routeur, devenues inutiles.
+
+## 19/12 — lot 20 : installation et mises à jour (sans la guitare)
+
+- [ ] Première version publiée : télécharger le Setup depuis https://guitar-teacher.cheapbutsmart.com, l'installer (avertissement SmartScreen tant qu'il n'est pas signé) ; raccourcis Bureau et menu Démarrer présents.
+- [ ] Premier lancement : le bandeau de confidentialité s'affiche ; « D'accord » le fait disparaître et ne revient plus.
+- [ ] Version suivante publiée : au lancement, la fenêtre « Mise à jour vers la version … » télécharge et relance l'appli ; en séance, le bouton « Mise à jour X.Y.Z » apparaît dans l'heure et n'installe qu'au clic.
+- [ ] Panneau du logo : couper « Vérifier les mises à jour » ; plus aucun bouton ni mise à jour au lancement.
+- [ ] Paramètres Windows › Applications : « Guitar Teacher » se désinstalle ; `%APPDATA%\GuitarTeacher` reste.

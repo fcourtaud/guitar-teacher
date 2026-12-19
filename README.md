@@ -30,6 +30,10 @@ Prérequis : Windows 11, Visual Studio 2026 avec la charge de travail C++, SDK .
 
 JUCE, Catch2 et le SDK ASIO de Steinberg sont téléchargés par CMake au premier build (SHA-256 vérifié pour le SDK ASIO).
 
+## Publier
+
+Une version se publie en poussant une étiquette `vX.Y.Z` : le workflow `.github/workflows/release.yml` construit, teste, empaquette avec [Velopack](https://velopack.io), dépose l'installateur, le flux de mises à jour et le site sur le serveur, et crée la GitHub Release. En local : `.\tools\publier.ps1 -Version X.Y.Z` (PowerShell 7). Détails : `docs/distribution.md`.
+
 ## Licence
 
 Guitar Teacher est distribué sous licence **GNU Affero General Public License v3.0** (`LICENSE`), comme JUCE, sur lequel repose le moteur. Les composants tiers et leurs licences sont listés dans `THIRD-PARTY-NOTICES.md`.
