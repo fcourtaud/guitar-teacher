@@ -9,16 +9,22 @@ public sealed class TranscriptionException(string message, Exception? inner = nu
 /// <summary>
 /// Transcribes a sheet with Claude (Anthropic API). The PDF is sent as is: the API reads both the
 /// page images and the text the PDF carries (fret numbers are often real text in exported tabs).
-/// The API key comes from the ANTHROPIC_API_KEY environment variable.
+/// The key and the model come from the « Modèle d'IA » screen, else ANTHROPIC_API_KEY (see <see cref="AiSetup"/>).
 /// </summary>
 public sealed class ClaudeTabTranscriber : ITabTranscriber
 {
-    public const string Model = "claude-opus-5-5";
+    public const string DefaultModel = "claude-opus-5-5";
     public const string KeyVariable = "ANTHROPIC_API_KEY";
 
     private readonly AnthropicClient client;
 
-    public ClaudeTabTranscriber(string apiKey) => client = new AnthropicClient { ApiKey = apiKey };
+    public ClaudeTabTranscriber(string apiKey, string model = DefaultModel)
+    {
+        client = new AnthropicClient { ApiKey = apiKey };
+        Model = model;
+    }
+
+    public string Model { get; }
 
     /// <summary>The key from the process, else from the user's environment (set with setx after the app started).</summary>
     public static string? FindApiKey() =>

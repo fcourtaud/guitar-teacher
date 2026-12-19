@@ -109,3 +109,15 @@ Si `GT_ROUTER_API_KEY` et `GT_ROUTER_URL` existent, l'appli passe par le routeur
 ## Complément du 19/12 — routeur paramétrable
 
 Avant la publication des sources, l'adresse du routeur sort du code : `GT_ROUTER_URL` est obligatoire, sans valeur par défaut. Les variables s'appellent désormais `GT_ROUTER_API_KEY`, `GT_ROUTER_URL` et `GT_ROUTER_MODEL` (classe `RouterTabTranscriber`). Les tests utilisent une adresse fictive.
+
+## Complément du 19/12 — écran « Modèle d'IA »
+
+Demande de l'utilisateur : le service, les clés et le modèle se règlent dans un écran à part, ouvert depuis l'Éditeur (bouton « Modèle d'IA » de l'en-tête ; retour par « ‹ Éditeur »).
+
+- **Service** : routeur compatible OpenAI (adresse obligatoire, `https://…`) ou API Anthropic. Tant qu'aucun n'est choisi, le routeur s'il est prêt, sinon l'API Anthropic, comme avant.
+- **Clé** : rangée dans le **Gestionnaire d'identifiants de Windows** (identifiants génériques `GuitarTeacher/router-api-key` et `GuitarTeacher/anthropic-api-key`), jamais dans `settings.json`. Elle n'est plus affichée une fois enregistrée ; « Oublier la clé » la retire. Les variables `GT_ROUTER_API_KEY`, `GT_ROUTER_URL`, `GT_ROUTER_MODEL` et `ANTHROPIC_API_KEY` restent lues quand l'écran n'a rien enregistré.
+- **Modèle** : un par service, gardé dans `settings.json` (`Ai`). « Tester la connexion » demande la liste des modèles au service (gratuit, aucune conversion) : vérifie adresse et clé, et propose les modèles servis.
+- Chaque conversion relit ces réglages : un changement s'applique sans relancer l'appli.
+- *Dépendance* : aucune. Le Gestionnaire d'identifiants est appelé directement dans `advapi32` (`WindowsCredentialStore`).
+- Tests : `AiSetupTests` (11) — priorité clé enregistrée / variable, routeur sans adresse, modèle choisi, adresses refusées, test de connexion (en-têtes, liste, clé refusée), clé absente du fichier de réglages, oubli de la clé, liste des modèles.
+- Vu à l'écran : capture de l'écran en sombre. Non vérifié : un vrai test de connexion et une vraie conversion avec une clé enregistrée (appel réel, à faire par l'utilisateur).

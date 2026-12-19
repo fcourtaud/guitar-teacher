@@ -189,3 +189,9 @@ Vérifié en automatique avec une horloge simulée. Reste à faire avec la guita
 - [ ] Mode attente : jouer quelques notes dont une fausse avant la bonne, puis « Bilan ». Le score ne doit plus être à 100 %, et la note cherchée doit apparaître dans les fautes de sa mesure.
 - [ ] Mode attente : laisser la partition attendre 2 minutes sans jouer, puis finir la séance. La durée du bilan ne doit compter qu'environ 30 s de cette attente.
 - [ ] Une séance avec une longue pause au milieu : la durée affichée dans l'Historique ne compte pas la pause.
+
+## 19/12 — écran « Modèle d'IA » (sans la guitare)
+
+- [ ] Éditeur → « Modèle d'IA » : choisir le service, coller la clé, « Enregistrer ». La clé disparaît du champ et « Clé enregistrée dans le Gestionnaire d'identifiants de Windows » s'affiche.
+- [ ] « Tester la connexion » : la liste des modèles apparaît, le modèle choisi y figure.
+- [ ] Une conversion de PDF passe par ce service. Ensuite, supprimer les anciennes variables d'environnement du routeur, devenues inutiles.

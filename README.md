@@ -7,7 +7,7 @@ Guitar Teacher affiche la tablature et la partition, écoute chaque note jouée 
 - Mode attente : la partition s'arrête sur la note à jouer jusqu'à ce qu'elle soit trouvée.
 - Boucles, tempo réglable, métronome, partition jouée avec soi.
 - Accordeur, historique des séances et passages qui résistent.
-- Import de fichiers Guitar Pro et alphaTex, transcription de partitions PDF par un modèle de vision, enregistrement d'une idée jouée en tablature.
+- Import de fichiers Guitar Pro et alphaTex, transcription de partitions PDF par un modèle de vision (API Anthropic ou routeur compatible OpenAI, avec sa propre clé, réglés dans l'écran « Modèle d'IA »), enregistrement d'une idée jouée en tablature.
 
 Téléchargement et aide : https://guitar-teacher.cheapbutsmart.com
 

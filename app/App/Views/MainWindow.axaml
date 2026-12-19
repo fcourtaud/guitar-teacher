@@ -220,6 +220,9 @@
             <TabItem Header="Enregistrer" IsEnabled="{Binding EngineAvailable}">
                 <views:RecordView DataContext="{Binding Record}"/>
             </TabItem>
+            <TabItem Header="Modèle d'IA">
+                <views:AiSettingsView DataContext="{Binding AiSettings}"/>
+            </TabItem>
         </TabControl>
     </DockPanel>
 

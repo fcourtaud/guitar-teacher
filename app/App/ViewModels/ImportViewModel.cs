@@ -39,6 +39,12 @@ public partial class ImportViewModel : ViewModelBase
     }
 
     /// <summary>Parameterless constructor for the XAML previewer.</summary>
+    /// <summary>The « Modèle d'IA » screen: the service, key and model of the conversion.</summary>
+    public event Action? AiSettingsRequested;
+
+    [RelayCommand]
+    private void OpenAiSettings() => AiSettingsRequested?.Invoke();
+
     public ImportViewModel() : this(() => null) { }
 
     /// <summary>Where tablatures created from scratch (new_tab) are written.</summary>
@@ -182,7 +188,7 @@ public partial class ImportViewModel : ViewModelBase
             return;
         if (transcriberFactory() is not { } transcriber)
         {
-            SetStatus($"Pas de clé d'API : définir {RouterTabTranscriber.KeyVariable} et {RouterTabTranscriber.UrlVariable} (routeur compatible OpenAI) ou {ClaudeTabTranscriber.KeyVariable} (Anthropic), puis relancer « Convertir ».", error: true);
+            SetStatus("Aucun modèle d'IA n'est prêt : ouvrir « Modèle d'IA » (en-tête de l'éditeur) pour choisir le service, sa clé et le modèle, puis relancer « Convertir ».", error: true);
             return;
         }
 

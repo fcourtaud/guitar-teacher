@@ -220,14 +220,14 @@ public partial class App : Application
             var library = new LibraryViewModel(history);
             song.SessionSaved += historyView.Refresh;
             song.SessionSaved += library.Refresh;
-            return new MainWindowViewModel($"Moteur {Engine.Version}", audio, tuner, song, historyView, CreateImport(), library, record);
+            return new MainWindowViewModel($"Moteur {Engine.Version}", audio, tuner, song, historyView, CreateImport(), library, record, CreateAiSettings());
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or EngineException)
         {
             // Songs still work without the engine; tuner and audio tabs are disabled.
             var songOnly = new SongViewModel { History = history, Library = history };
             return new MainWindowViewModel($"Moteur indisponible : {ex.Message}", null, null, songOnly, new HistoryViewModel(history),
-                                           CreateImport(), new LibraryViewModel(history));
+                                           CreateImport(), new LibraryViewModel(history), aiSettings: CreateAiSettings());
         }
     }
 
@@ -257,11 +257,14 @@ public partial class App : Application
             await import.ConvertCommand.ExecuteAsync(null);
     }
 
-    // The key is looked up at each conversion: it can be set (setx) while the app runs.
-    // The user's OpenAI-compatible router first (GT_ROUTER_*), else the Anthropic API.
+    // The service, key and model are looked up at each conversion: they can change while the app runs
+    // (« Modèle d'IA » screen, or the GT_ROUTER_* / ANTHROPIC_API_KEY variables as a fallback).
     private static ImportViewModel CreateImport() =>
-        new(() => (ITabTranscriber?)RouterTabTranscriber.FromEnvironment()
-                  ?? (ClaudeTabTranscriber.FindApiKey() is { } key ? new ClaudeTabTranscriber(key) : null));
+        new(() => AiSetup.CreateTranscriber(new SettingsStore(SettingsStore.DefaultPath).Load().Ai, Credentials, AiSetup.ReadEnvironment));
+
+    private static readonly WindowsCredentialStore Credentials = new();
+
+    private static AiSettingsViewModel CreateAiSettings() => new(new SettingsStore(SettingsStore.DefaultPath), Credentials);
 
     // Exit steps, written when GT_EXIT_TRACE is set (diagnosing a hang on close).
     /// <summary>How long the plugins and the engine get to let go when the app closes.</summary>

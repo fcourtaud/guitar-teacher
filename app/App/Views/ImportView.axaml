@@ -22,6 +22,13 @@
                         </Button>
                         <ProgressBar IsIndeterminate="True" Width="110" IsVisible="{Binding IsConverting}" VerticalAlignment="Center"/>
                         <Button Content="Annuler" Command="{Binding ConvertCancelCommand}" IsVisible="{Binding IsConverting}"/>
+                        <Button Command="{Binding OpenAiSettingsCommand}" IsEnabled="{Binding !IsConverting}"
+                                ToolTip.Tip="Service, clé d'API et modèle utilisés pour convertir les partitions">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Classes="icone" Data="{StaticResource IconReglages}" Width="14" Height="14"/>
+                                <TextBlock Text="Modèle d'IA"/>
+                            </StackPanel>
+                        </Button>
                         <Button Classes="principal" Command="{Binding ConvertCommand}" IsVisible="{Binding IsSheet}"
                                 ToolTip.Tip="Transcrit la partition en tablature jouable avec un modèle de vision (Claude)">
                             <StackPanel Orientation="Horizontal" Spacing="6">

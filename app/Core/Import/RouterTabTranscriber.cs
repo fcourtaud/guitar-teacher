@@ -40,10 +40,15 @@ public sealed class RouterTabTranscriber : ITabTranscriber
     public bool WantsPageImages => true;
 
     /// <summary>The transcriber configured by the user's environment, or null without a key and an address.</summary>
-    public static RouterTabTranscriber? FromEnvironment()
+    public static RouterTabTranscriber? FromEnvironment() =>
+        AiSetup.ReadEnvironment(KeyVariable) is { } key && AiSetup.ReadEnvironment(UrlVariable) is { } url
+            ? Create(url, key, AiSetup.ReadEnvironment(ModelVariable) ?? DefaultModel)
+            : null;
+
+    /// <summary>A transcriber for this router, or null when the address is not an absolute http(s) URL.</summary>
+    public static RouterTabTranscriber? Create(string url, string key, string model)
     {
-        if (Read(KeyVariable) is not { } key || Read(UrlVariable) is not { } url
-            || !Uri.TryCreate(url.TrimEnd('/') + "/", UriKind.Absolute, out var address))
+        if (BaseAddress(url) is not { } address)
             return null;
         var http = new HttpClient
         {
@@ -51,14 +56,13 @@ public sealed class RouterTabTranscriber : ITabTranscriber
             // A full page answered with high effort takes minutes; the user can cancel.
             Timeout = TimeSpan.FromMinutes(10),
         };
-        return new RouterTabTranscriber(http, key, Read(ModelVariable) ?? DefaultModel);
+        return new RouterTabTranscriber(http, key, model);
     }
 
-    // The process environment, else the user's (set with setx after the app started).
-    private static string? Read(string name) =>
-        Environment.GetEnvironmentVariable(name) is { Length: > 0 } value ? value
-        : Environment.GetEnvironmentVariable(name, EnvironmentVariableTarget.User) is { Length: > 0 } user ? user
-        : null;
+    /// <summary>The router's address with a final slash (relative calls go under it), or null.</summary>
+    public static Uri? BaseAddress(string? url) =>
+        Uri.TryCreate((url ?? "").Trim().TrimEnd('/') + "/", UriKind.Absolute, out var address)
+        && address.Scheme is "https" or "http" ? address : null;
 
     public async Task<string> TranscribeAsync(ImportDocument document, IReadOnlyList<TranscriptionAttempt> rejected,
                                               CancellationToken cancellation)

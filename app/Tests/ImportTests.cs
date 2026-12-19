@@ -239,14 +239,14 @@ public sealed class ImportViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task WithoutApiKey_TheUserIsToldWhatToSet()
+    public async Task WithoutAModel_TheUserIsSentToTheAiScreen()
     {
         var vm = Create(null);
         await vm.OpenAsync(pdf);
         await vm.ConvertCommand.ExecuteAsync(null);
 
         Assert.True(vm.HasError);
-        Assert.Contains(ClaudeTabTranscriber.KeyVariable, vm.Status);
+        Assert.Contains("Modèle d'IA", vm.Status);
         Assert.False(File.Exists(vm.TexPath));
     }
 

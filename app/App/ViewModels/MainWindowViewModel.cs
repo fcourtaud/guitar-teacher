@@ -1,6 +1,7 @@
 ﻿using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using GuitarTeacher.Core.Import;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -8,7 +9,7 @@ public partial class MainWindowViewModel : ViewModelBase
 {
     public MainWindowViewModel(string engineVersion, AudioSetupViewModel? audio, TunerViewModel? tuner, SongViewModel? song = null,
                                HistoryViewModel? history = null, ImportViewModel? import = null, LibraryViewModel? library = null,
-                               RecordViewModel? record = null)
+                               RecordViewModel? record = null, AiSettingsViewModel? aiSettings = null)
     {
         EngineVersion = engineVersion;
         Audio = audio;
@@ -28,6 +29,13 @@ public partial class MainWindowViewModel : ViewModelBase
             if (Song.Open(path))
                 SelectedTabIndex = TabNames.ToList().IndexOf("song");
         };
+        AiSettings = aiSettings ?? new AiSettingsViewModel(null, new MemoryCredentialStore());
+        Import.AiSettingsRequested += () =>
+        {
+            AiSettings.Reload();
+            SelectedTabIndex = TabNames.ToList().IndexOf("ai");
+        };
+        AiSettings.BackRequested += () => SelectedTabIndex = TabNames.ToList().IndexOf("import");
         Record = record ?? new RecordViewModel();
         // Recording borrows the transport from the song, then gives it back.
         Record.EngineLent += lent => Song.LendEngine(lent);
@@ -80,6 +88,9 @@ public partial class MainWindowViewModel : ViewModelBase
     /// <summary>Import of the teacher's PDF (lot 10).</summary>
     public ImportViewModel Import { get; }
 
+    /// <summary>The « Modèle d'IA » screen, opened from the editor (not on the rail).</summary>
+    public AiSettingsViewModel AiSettings { get; }
+
     /// <summary>The song library, kept in the local database.</summary>
     public LibraryViewModel Library { get; }
 
@@ -119,12 +130,12 @@ public partial class MainWindowViewModel : ViewModelBase
     public bool EngineAvailable => Audio is not null;
 
     /// <summary>Screen order, used by the --tab command-line option.</summary>
-    public static IReadOnlyList<string> TabNames { get; } = ["song", "tuner", "audio", "history", "import", "library", "record"];
+    public static IReadOnlyList<string> TabNames { get; } = ["song", "tuner", "audio", "history", "import", "library", "record", "ai"];
 
     /// <summary>Screen names, in the order of <see cref="TabNames"/>, as the header menu shows them.</summary>
-    public static IReadOnlyList<string> ScreenNames { get; } = ["Morceau", "Accordeur", "Audio", "Historique", "Éditeur", "Bibliothèque", "Enregistrer"];
+    public static IReadOnlyList<string> ScreenNames { get; } = ["Morceau", "Accordeur", "Audio", "Historique", "Éditeur", "Bibliothèque", "Enregistrer", "Modèle d'IA"];
 
-    private static readonly string[] ViewIds = ["SongView", "TunerView", "AudioSetupView", "HistoryView", "ImportView", "LibraryView", "RecordView"];
+    private static readonly string[] ViewIds = ["SongView", "TunerView", "AudioSetupView", "HistoryView", "ImportView", "LibraryView", "RecordView", "AiSettingsView"];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentScreenName), nameof(CurrentViewId), nameof(IsSongScreen), nameof(IsTunerScreen),
@@ -140,7 +151,8 @@ public partial class MainWindowViewModel : ViewModelBase
     public bool IsTunerScreen => SelectedTabIndex == 1;
     public bool IsAudioScreen => SelectedTabIndex == 2;
     public bool IsHistoryScreen => SelectedTabIndex == 3;
-    public bool IsImportScreen => SelectedTabIndex == 4;
+    /// <summary>The editor, or the « Modèle d'IA » screen it opens.</summary>
+    public bool IsImportScreen => SelectedTabIndex is 4 or 7;
     public bool IsLibraryScreen => SelectedTabIndex == 5;
     public bool IsRecordScreen => SelectedTabIndex == 6;
 

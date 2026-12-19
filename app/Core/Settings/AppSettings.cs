@@ -100,6 +100,9 @@ public sealed record AppSettings
     public McpSettings Mcp { get; init; } = new();
     public AppearanceSettings Appearance { get; init; } = new();
 
+    /// <summary>The vision model that converts a sheet (« Modèle d'IA » screen). Keys are never kept here.</summary>
+    public AiSettings Ai { get; init; } = new();
+
     /// <summary>Lot 17: null until chosen once; then the installed copy's default no longer applies.</summary>
     public ContributorSettings? Contributor { get; init; }
 }
@@ -120,4 +123,29 @@ public sealed record AppearanceSettings
 
     /// <summary>Dark, light, or as Windows.</summary>
     public ThemeMode Mode { get; init; } = ThemeMode.Dark;
+}
+
+/// <summary>Which service converts a sheet into a tablature.</summary>
+public enum AiProvider
+{
+    /// <summary>An OpenAI-compatible router chosen by the user (its address and key).</summary>
+    Router,
+    /// <summary>The Anthropic API, with the user's own key.</summary>
+    Anthropic,
+}
+
+/// <summary>
+/// The « Modèle d'IA » screen: the service, the router's address and the model of each service.
+/// The API keys are kept in the Windows credential manager, never in the settings file.
+/// </summary>
+public sealed record AiSettings
+{
+    /// <summary>Null until chosen: the router when one is configured, else the Anthropic API.</summary>
+    public AiProvider? Provider { get; init; }
+
+    public string? RouterUrl { get; init; }
+
+    public string? RouterModel { get; init; }
+
+    public string? AnthropicModel { get; init; }
 }
