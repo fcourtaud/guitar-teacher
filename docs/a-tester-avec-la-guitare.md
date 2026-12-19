@@ -216,3 +216,11 @@ Vérifié par captures (sombre, clair, 1440 × 900 et 1100 × 700) et par les te
 - [ ] Version suivante publiée : au lancement, la fenêtre « Mise à jour vers la version … » télécharge et relance l'appli ; en séance, le bouton « Mise à jour X.Y.Z » apparaît dans l'heure et n'installe qu'au clic.
 - [ ] Panneau du logo : couper « Vérifier les mises à jour » ; plus aucun bouton ni mise à jour au lancement.
 - [ ] Paramètres Windows › Applications : « Guitar Teacher » se désinstalle ; `%APPDATA%\GuitarTeacher` reste.
+
+## 19/12 — lot 21 : séances envoyées automatiquement (après le déploiement du dépôt)
+
+- [ ] Écran Audio › Outils : coller le code contributeur, « Enregistrer », « Tester » → « Code reconnu par le serveur. » ; cocher « Envoyer automatiquement mes séances au développeur ».
+- [ ] Jouer une séance avec le mode contributeur actif, puis l'arrêter : une dizaine de secondes après, le panneau indique « 1 séance envoyée, 0 en attente ».
+- [ ] Relancer un morceau pendant un envoi (séance longue) : l'envoi s'arrête, puis repart après la séance.
+- [ ] Côté développeur : `tools\contributeur.ps1 -Recuperer` télécharge la séance, la retire du serveur et la rejoue à l'identique.
+

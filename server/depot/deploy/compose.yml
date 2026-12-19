@@ -1,5 +1,5 @@
 # Guitar Teacher: static site and Velopack feed (web), and since lot 21 the depot of the
-# contributor sessions. Not part of the 2ndbrain stack.
+# contributor sessions. A project of its own on the server, apart from the other services.
 # Only « web » is published, on 127.0.0.1: Docker writes its rules before ufw, a 0.0.0.0 port would
 # be reachable from the internet whatever ufw says. HAProxy is the only way in. The depot has no
 # port at all: caddy reaches it on the project's network (/contrib/* -> depot:8080).
@@ -23,7 +23,8 @@ services:
   depot:
     build: /etc/guitar-teacher/depot
     image: guitar-teacher-depot:local
-    # uid 1654 = « app » in the aspnet image; /srv/maj/recus belongs to it, group guitarpub (SFTP collect).
+    # uid 1654 = « app » in the aspnet image, owner of /srv/maj/recus; 982 = group of the SFTP account
+    # that collects the sessions (it reads and removes them).
     user: "1654:982"
     volumes:
       - /srv/maj/recus:/recus
