@@ -4,6 +4,8 @@
     <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
     <OutputType>WinExe</OutputType>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Icon of the exe (Explorer, shortcuts, taskbar); drawn for the project, sources in assets/icone. -->
+    <ApplicationIcon>Assets\GuitarTeacher.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!-- Lot 20: the published version comes from the release tag (-p:Version=X.Y.Z); this is a development build. -->
     <Version>0.20.0</Version>

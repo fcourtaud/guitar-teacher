@@ -14,7 +14,7 @@ code,kbd{font-family:"JetBrains Mono",Consolas,monospace;font-size:.9em;backgrou
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}
 .brand{display:flex;align-items:center;gap:12px;color:var(--titre);font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:20px}
 .brand:hover{text-decoration:none;color:var(--titre)}
-.logo{width:40px;height:40px;border-radius:12px;background:var(--accent);color:var(--sur-accent);display:flex;align-items:center;justify-content:center}
+.logo{width:48px;height:48px;display:block}
 .brand small{color:var(--muet);font-family:Inter,"Segoe UI",sans-serif;font-weight:400;font-size:15px}
 nav.site{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:15px}
 nav.site a{color:var(--label)}nav.site a.cta{color:var(--accent);font-weight:600}

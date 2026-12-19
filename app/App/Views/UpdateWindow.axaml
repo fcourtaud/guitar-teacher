@@ -2,7 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="GuitarTeacher.App.Views.UpdateWindow"
         Title="Guitar Teacher — mise à jour" Width="440" SizeToContent="Height" CanResize="False"
-        WindowStartupLocation="CenterScreen" Background="{StaticResource GtPage}" Icon="/Assets/avalonia-logo.ico">
+        WindowStartupLocation="CenterScreen" Background="{StaticResource GtPage}" Icon="/Assets/GuitarTeacher.ico">
     <StackPanel Margin="28,24" Spacing="12">
         <TextBlock x:Name="Heading" FontFamily="{StaticResource GtFontDisplay}" FontWeight="Bold" FontSize="20"
                    Foreground="{StaticResource GtTitle}" Text="Mise à jour de Guitar Teacher"/>

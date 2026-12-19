@@ -7,7 +7,7 @@
         mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="760"
         x:Class="GuitarTeacher.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/GuitarTeacher.ico"
         Title="Guitar Teacher"
         Width="1440" Height="900" MinWidth="1100" MinHeight="700">
 
