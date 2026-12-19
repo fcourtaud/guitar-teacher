@@ -158,6 +158,21 @@ public partial class App : Application
             viewModel.Song.LoopToBar = 2;
             viewModel.Song.LoopEnabled = true;
         }
+        // --demo-tuner: strings heard in and out of tune and a few recognised notes, to look at the tuner without a guitar.
+        if (Environment.GetCommandLineArgs().Contains("--demo-tuner") && viewModel.Tuner is { } demoTuner)
+            foreach (var (midi, cents, time) in new[] { (40, -21f, 0.2), (40, -9f, 0.4), (40, -2f, 1.0), (45, 22f, 1.5), (45, 18f, 2.0), (50, -31f, 3.0), (55, 4f, 4.0), (59, 0f, 5.0), (64, 1f, 5.5), (45, 18f, 6.0) })
+            {
+                demoTuner.OnEngineEvent(new Interop.GtEvent { Type = Interop.GtEventType.NoteOn, Midi = midi, Cents = cents, TimeSeconds = time });
+                demoTuner.OnEngineEvent(new Interop.GtEvent { Type = Interop.GtEventType.Pitch, Midi = midi, Cents = cents, TimeSeconds = time,
+                                                              FrequencyHz = (float)(440 * Math.Pow(2, (midi + cents / 100.0 - 69) / 12)) });
+            }
+        // --open-draft file.tex: the editor on a tablature without a sheet, as after a recording.
+        if (Array.IndexOf(Environment.GetCommandLineArgs(), "--open-draft") is var draftAt and >= 0
+            && Environment.GetCommandLineArgs().ElementAtOrDefault(draftAt + 1) is { } draft)
+        {
+            viewModel.SelectedTabIndex = MainWindowViewModel.TabNames.ToList().IndexOf("import");
+            _ = viewModel.Import.OpenDraftAsync(Path.GetFullPath(draft), "Brouillon de l'enregistrement : corriger les notes dans le texte (le rendu suit), puis « Jouer ce morceau ».");
+        }
         if (options.ThemeLater is { } later)
             Avalonia.Threading.DispatcherTimer.RunOnce(
                 () => Services.ThemeService.Apply(Core.Settings.ThemePalette.From(later, light)), TimeSpan.FromSeconds(3));

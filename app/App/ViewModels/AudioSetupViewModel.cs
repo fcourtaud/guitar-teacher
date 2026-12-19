@@ -51,7 +51,12 @@ public partial class AudioSetupViewModel : ViewModelBase
     [ObservableProperty] private string status = "Aucun périphérique ouvert.";
     [ObservableProperty] private bool hasError;
     [ObservableProperty] private string latencyText = "";
-    [ObservableProperty] private double inputLevelFraction;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(InputLevelPercent))]
+    private double inputLevelFraction;
+
+    /// <summary>The input level, 0 to 100 (the width of the meter's bar).</summary>
+    public double InputLevelPercent => InputLevelFraction * 100;
     [ObservableProperty] private double outputLevelFraction;
     [ObservableProperty] private string inputLevelText = "–∞ dB";
     [ObservableProperty] private string outputLevelText = "–∞ dB";
@@ -61,7 +66,118 @@ public partial class AudioSetupViewModel : ViewModelBase
     public CalibrationViewModel? Calibration { get; set; }
 
     /// <summary>Effect plugin panel (Guitar Rig), set by the app.</summary>
-    public EffectViewModel? Effect { get; set; }
+    public EffectViewModel? Effect
+    {
+        get => effect;
+        set
+        {
+            if (effect is not null)
+                effect.PropertyChanged -= OnEffectChanged;
+            effect = value;
+            if (effect is not null)
+                effect.PropertyChanged += OnEffectChanged;
+            OnPropertyChanged();
+            OnChainChanged();
+        }
+    }
+
+    private EffectViewModel? effect;
+
+    private void OnEffectChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => OnChainChanged();
+
+    // --- Lot 19: the « Ton matériel » screen ---------------------------------------------------------
+
+    /// <summary>How long the loudest attack is held for the gain advice, in seconds.</summary>
+    public const double PeakHoldSeconds = 5;
+
+    private readonly Queue<(double Time, double Db)> peaks = new();
+
+    /// <summary>The loudest input level of the last seconds (dBFS), null while the audio is closed.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(GainAdvice), nameof(PeakFraction), nameof(PeakPercent), nameof(HasPeak))]
+    private double? peakDb;
+
+    /// <summary>Where the held peak sits on the level meter (0 to 1).</summary>
+    public double PeakFraction => PeakDb is { } db ? (db - LevelDisplay.FloorDb) / -LevelDisplay.FloorDb : 0;
+
+    public string GainAdvice => AdviseGain(IsOpen ? PeakDb : null, IsOpen);
+
+    public double PeakPercent => PeakFraction * 100;
+
+    public bool HasPeak => PeakDb is > LevelDisplay.FloorDb;
+
+    /// <summary>
+    /// The gain advice, from the loudest attack of the last seconds: the detection wants a clear
+    /// signal that never clips.
+    /// </summary>
+    public static string AdviseGain(double? peakDb, bool open = true)
+    {
+        if (!open)
+            return "Ouvre l'interface audio pour voir le niveau de la guitare.";
+        if (peakDb is not { } db || db <= -50)
+            return "Pas de son de la guitare : joue quelques notes. Si rien ne bouge, vérifie le câble et le canal de la guitare.";
+        string level = string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"{db:0} dB").Replace("-", "−");
+        if (db < -30)
+            return $"Niveau faible : tes attaques montent à {level}. Monte le gain de l'interface.";
+        if (db <= -6)
+            return $"Bon niveau : tes attaques montent à {level}.";
+        if (db < -1)
+            return $"Un peu fort : tes attaques montent à {level}. Baisse un peu le gain pour garder de la marge.";
+        return $"Trop fort : ça sature ({level}). Baisse le gain de l'interface.";
+    }
+
+    /// <summary>The input as the sound path shows it: the device, then the channel of the guitar.</summary>
+    public string ChainInput => SelectedInput is { Length: > 0 } input ? input : "Aucune entrée";
+
+    public string ChainInputNote => !IsOpen ? "audio fermé" : SelectedInputChannel is { } c ? $"canal {c.Label}" : "entrée choisie";
+
+    public string ChainEffect => Effect is { IsLoaded: true } e ? e.PluginName : "Pas d'effet";
+
+    public string ChainEffectNote => Effect is { IsLoaded: true, Bypass: true } ? "contourné : son clair"
+        : !Monitoring ? "écoute au casque coupée"
+        : Effect is { IsLoaded: true } ? "au casque" : "guitare entendue sans traitement";
+
+    public string ChainOutput => SelectedOutput is { Length: > 0 } output ? output : "Aucune sortie";
+
+    /// <summary>Set when the open interface has no latency calibration: say it plainly.</summary>
+    public bool NeedsCalibration => IsOpen && CalibratedLatency is null;
+
+    public string CalibrationWarning =>
+        $"Pas encore calé avec cette interface ({DeviceSummary}). Le calage mesure le délai entre ta corde et le son au casque ; "
+        + "sans lui, l'appli peut te dire « en retard » alors que tu joues à temps.";
+
+    /// <summary>The pill of the header: « Prête · … » or closed.</summary>
+    public string HeaderStatus => IsOpen ? $"Prête · {DeviceSummary}" : "Audio fermée";
+
+    private void OnChainChanged()
+    {
+        OnPropertyChanged(nameof(ChainInput));
+        OnPropertyChanged(nameof(ChainInputNote));
+        OnPropertyChanged(nameof(ChainEffect));
+        OnPropertyChanged(nameof(ChainEffectNote));
+        OnPropertyChanged(nameof(ChainOutput));
+        OnPropertyChanged(nameof(NeedsCalibration));
+        OnPropertyChanged(nameof(CalibrationWarning));
+        OnPropertyChanged(nameof(HeaderStatus));
+        OnPropertyChanged(nameof(GainAdvice));
+    }
+
+
+    partial void OnSelectedInputChannelChanged(Choice<int>? value) => OnChainChanged();
+
+    partial void OnSelectedOutputChanged(string? value) => OnChainChanged();
+
+    partial void OnDeviceSummaryChanged(string value) => OnChainChanged();
+
+    partial void OnCalibratedLatencyChanged(double? value) => OnChainChanged();
+
+    private void HoldPeak(double time, double db)
+    {
+        peaks.Enqueue((time, db));
+        while (peaks.Count > 0 && time - peaks.Peek().Time > PeakHoldSeconds)
+            peaks.Dequeue();
+        PeakDb = peaks.Max(p => p.Db);
+    }
 
     /// <summary>Lot 17: the contributor mode (sessions recorded for the developer), set by the app.</summary>
     public ContributorViewModel? Contributor { get; set; }
@@ -421,6 +537,12 @@ public partial class AudioSetupViewModel : ViewModelBase
             IsRecording = false; // the engine drops a recording with its device
             RecordingText = "Enregistrement perdu : le périphérique a été fermé.";
         }
+        if (!value)
+        {
+            peaks.Clear();
+            PeakDb = null;
+        }
+        OnChainChanged();
     }
 
     /// <summary>Called by the event pump for every engine event.</summary>
@@ -442,6 +564,7 @@ public partial class AudioSetupViewModel : ViewModelBase
         }
         inputLevel.Update(e.InputPeak);
         outputLevel.Update(e.OutputPeak);
+        HoldPeak(e.TimeSeconds, LevelDisplay.ToDb(e.InputPeak));
         PublishLevels();
         ClockText = string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"Audio en cours : {e.TimeSeconds:0.0} s");
     }
@@ -465,10 +588,12 @@ public partial class AudioSetupViewModel : ViewModelBase
     {
         if (!OutputSelectable)
             SelectedOutput = value;
+        OnChainChanged();
     }
 
     partial void OnMonitoringChanged(bool value)
     {
+        OnChainChanged();
         engine.SetMonitoring(value);
         Save(settings.Audio with { Monitoring = value });
     }

@@ -217,4 +217,44 @@ public sealed class RecordTests : IDisposable
         Assert.Equal(1.0, only.LengthBeats, 6);
         Assert.Equal(45, only.Midi);
     }
+
+    [Fact]
+    public void Tempo_StepsWithinItsRange_AndTheBeatsFollowTheTimeSignature()
+    {
+        var vm = new RecordViewModel { Tempo = 80 };
+        vm.FasterCommand.Execute(null);
+        Assert.Equal(84, vm.Tempo);
+        vm.Tempo = 298;
+        vm.FasterCommand.Execute(null);
+        Assert.Equal(RecordViewModel.MaxTempo, vm.Tempo);
+        vm.Tempo = 32;
+        vm.SlowerCommand.Execute(null);
+        Assert.Equal(RecordViewModel.MinTempo, vm.Tempo);
+
+        Assert.Equal([1, 2, 3, 4], vm.Beats.Select(b => b.Number));
+        vm.SelectedTimeSignature = vm.TimeSignatures.Single(t => t.Label == "6/8");
+        Assert.Equal(6, vm.Beats.Count);
+        Assert.Equal("Prêt à enregistrer", vm.Headline);
+        Assert.False(vm.OpenDraftCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public async Task ATake_LightsItsBeats_AndItsDraftCanBeOpenedAgain()
+    {
+        var engine = new FakeEngine { Anchor = new RecordAnchor(4800, -3.0, 1.0) };
+        var vm = Create(engine, _ => Task.FromResult<IReadOnlyList<TranscribedNote>>([new TranscribedNote(3.12, 0.7, 57, 0.3f)]));
+        await vm.RecordCommand.ExecuteAsync(null);
+        Assert.Equal("Prise en cours", vm.Headline);
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Position, PositionSeconds = 60.0 / 80 * 2 + 0.01 }); // beat 3 of bar 1
+        Assert.Equal([3], vm.Beats.Where(b => b.IsCurrent).Select(b => b.Number));
+
+        string? opened = null;
+        vm.DraftReady += path => opened = path;
+        await vm.RecordCommand.ExecuteAsync(null);
+        Assert.NotNull(vm.LastDraftPath);
+        Assert.All(vm.Beats, b => Assert.False(b.IsCurrent));
+        opened = null;
+        vm.OpenDraftCommand.Execute(null);
+        Assert.Equal(vm.LastDraftPath, opened);
+    }
 }

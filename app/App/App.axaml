@@ -424,6 +424,169 @@
         <Style Selector="ListBoxItem:selected TextBlock">
             <Setter Property="FontWeight" Value="Bold"/>
         </Style>
+        <!-- Lot 19: the screens redrawn from the canvas mockups (library, tuner, history, audio, record, editor). -->
+        <Style Selector="TextBlock.ecran-titre">
+            <Setter Property="FontFamily" Value="{StaticResource GtFontDisplay}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="30"/>
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style Selector="TextBlock.surtitre">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="LetterSpacing" Value="0.8"/>
+            <Setter Property="Foreground" Value="{StaticResource GtAccentInk}"/>
+        </Style>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+        </Style>
+        <Style Selector="TextBlock.chiffre">
+            <Setter Property="FontFamily" Value="{StaticResource GtFontMono}"/>
+        </Style>
+        <Style Selector="TextBlock.grand">
+            <Setter Property="FontFamily" Value="{StaticResource GtFontDisplay}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+        </Style>
+        <!-- A section of a screen: card surface, 20 px corners. -->
+        <Style Selector="Border.bloc">
+            <Setter Property="Background" Value="{StaticResource GtCarte}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDivider}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="Padding" Value="18,14"/>
+        </Style>
+        <!-- A row or a tile inside a section. -->
+        <Style Selector="Border.tuile">
+            <Setter Property="Background" Value="{StaticResource GtCarteHaute}"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="12,8"/>
+        </Style>
+        <!-- A hint in words (advice, warning): raised surface, 10 px corners. -->
+        <Style Selector="Border.conseil">
+            <Setter Property="Background" Value="{StaticResource GtCarteHaute}"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="12,8"/>
+        </Style>
+        <Style Selector="Border.conseil > TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource GtLabel}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style Selector="Border.conseil.attention">
+            <Setter Property="Background" Value="{StaticResource GtAccent100}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtInfoBord}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style Selector="Border.conseil.attention > TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+        </Style>
+        <!-- A pill of text (tags, chips). -->
+        <Style Selector="Border.puce">
+            <Setter Property="CornerRadius" Value="999"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Background" Value="{StaticResource GtSurface}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Border.puce > TextBlock">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{StaticResource GtLabel}"/>
+        </Style>
+        <Style Selector="Border.puce.accent">
+            <Setter Property="Background" Value="{StaticResource GtAccent100}"/>
+        </Style>
+        <Style Selector="Border.puce.accent > TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource GtAccentInk}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Border.puce.juste">
+            <Setter Property="Background" Value="{StaticResource GtOkFond}"/>
+        </Style>
+        <Style Selector="Border.puce.juste > TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource GtOkEncre}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Border.puce.claire">
+            <Setter Property="Background" Value="{StaticResource GtAccent100}"/>
+        </Style>
+        <Style Selector="Border.puce.claire > TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <!-- Filter pills: outlined, the chosen one filled with the title ink. -->
+        <Style Selector="Button.filtre">
+            <Setter Property="CornerRadius" Value="999"/>
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDividerFort}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtLabel}"/>
+        </Style>
+        <Style Selector="Button.filtre.choisi">
+            <Setter Property="Background" Value="{StaticResource GtTitle}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtTitle}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtPage}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.filtre.choisi:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtTitle}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtTitle}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtPage}"/>
+        </Style>
+        <!-- The secondary main action: filled with the title ink (« Appliquer », « Corriger dans l'éditeur »). -->
+        <Style Selector="Button.inverse">
+            <Setter Property="Background" Value="{StaticResource GtTitle}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtTitle}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtPage}"/>
+        </Style>
+        <Style Selector="Button.inverse:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtText}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtText}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtPage}"/>
+        </Style>
+        <Style Selector="Button.inverse:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtTitle}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtPage}"/>
+        </Style>
+        <!-- Page arrows of a list shown page by page. -->
+        <Style Selector="Button.page">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <!-- A whole card that opens something (a song of the library). -->
+        <Style Selector="Button.carte-bouton">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="16,14"/>
+            <Setter Property="CornerRadius" Value="20"/>
+            <Setter Property="Background" Value="{StaticResource GtCarte}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDivider}"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+        </Style>
+        <Style Selector="Button.carte-bouton:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtCarteHaute}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtHoverBorder}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtText}"/>
+        </Style>
+        <Style Selector="ProgressBar.accent">
+            <Setter Property="Foreground" Value="{StaticResource GtAccent}"/>
+        </Style>
+        <Style Selector="ProgressBar.juste">
+            <Setter Property="Foreground" Value="{StaticResource GtNoteJuste}"/>
+        </Style>
+
         <!-- Flyouts, menus and tooltips on the theme's surfaces (recoloured with it). -->
         <Style Selector="FlyoutPresenter, MenuFlyoutPresenter">
             <Setter Property="Background" Value="{StaticResource GtCarte}"/>

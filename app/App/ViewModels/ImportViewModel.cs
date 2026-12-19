@@ -61,7 +61,50 @@ public partial class ImportViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(ConvertCommand))]
     private string? sourcePath;
 
-    [ObservableProperty] private IReadOnlyList<Bitmap> pages = [];
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CurrentPage), nameof(PageText), nameof(HasPages))]
+    [NotifyCanExecuteChangedFor(nameof(PreviousPageCommand), nameof(NextPageCommand))]
+    private IReadOnlyList<Bitmap> pages = [];
+
+    /// <summary>Lot 19: the original is shown one page at a time, fitted to its card (nothing scrolls).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CurrentPage), nameof(PageText))]
+    [NotifyCanExecuteChangedFor(nameof(PreviousPageCommand), nameof(NextPageCommand))]
+    private int pageIndex;
+
+    public Bitmap? CurrentPage => PageIndex >= 0 && PageIndex < Pages.Count ? Pages[PageIndex] : null;
+
+    /// <summary>« page 1 / 2 ».</summary>
+    public string PageText => Pages.Count == 0 ? "" : $"page {PageIndex + 1} / {Pages.Count}";
+
+    public bool HasPages => Pages.Count > 1;
+
+    partial void OnPagesChanged(IReadOnlyList<Bitmap> value) => PageIndex = 0;
+
+    private bool CanGoToPreviousPage() => PageIndex > 0;
+
+    private bool CanGoToNextPage() => PageIndex < Pages.Count - 1;
+
+    [RelayCommand(CanExecute = nameof(CanGoToPreviousPage))]
+    private void PreviousPage() => PageIndex--;
+
+    [RelayCommand(CanExecute = nameof(CanGoToNextPage))]
+    private void NextPage() => PageIndex++;
+
+    /// <summary>The codes of the tablature text, as reminders above it (code, meaning).</summary>
+    public static IReadOnlyList<(string Code, string Hint)> Codes { get; } =
+    [
+        ("3.2", "case 3 sur la corde 2 (cordes : 1 = Mi aigu … 6 = Mi grave)"),
+        ("(0.1 2.2)", "un accord : notes grattées ensemble"),
+        (":8", "croche (:4 noire, :16 double) : vaut pour les notes qui suivent"),
+        ("r", "un silence"),
+        ("-.2", "la note de la corde 2 continue (liée), sans être rejouée"),
+        ("|", "barre de mesure : chaque mesure doit être complète"),
+    ];
+
+    public IReadOnlyList<CodeHint> CodeHints { get; } = Codes.Select(c => new CodeHint(c.Code, c.Hint)).ToList();
+
+    public sealed record CodeHint(string Code, string Hint);
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(UndoCommand))]

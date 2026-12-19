@@ -8,44 +8,118 @@ using Microsoft.Data.Sqlite;
 
 namespace GuitarTeacher.App.ViewModels;
 
+/// <summary>The groups of the library, shown as pills above its cards (lot 19).</summary>
+public enum LibraryShelf { All, Working, NotPlayed }
+
 /// <summary>
 /// The song library, kept in the local database: the songs added, how they were played, and the way
 /// to open one. Songs join it when they are opened from a file, imported from a PDF, or added here.
+/// Lot 19: a card to resume the last song played, pills to filter, a grid of cards shown page by page.
 /// </summary>
 public partial class LibraryViewModel : ViewModelBase
 {
     private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
-    private readonly ISongLibrary? library;
-    private IReadOnlyList<LibrarySong> all = [];
 
-    public LibraryViewModel(ISongLibrary? library)
+    /// <summary>A song is « maîtrisé » from this best score on (its bar turns green).</summary>
+    public const double MasteredScore = 85;
+
+    /// <summary>How many of the last sessions the resume card draws.</summary>
+    public const int TrendSessions = 8;
+
+    private readonly ISongLibrary? library;
+    private readonly IHistory? history;
+    private IReadOnlyList<LibrarySong> all = [];
+    private (string Path, int? From, int? To)? resume;
+
+    public LibraryViewModel(ISongLibrary? library, IHistory? history = null)
     {
         this.library = library;
+        this.history = history ?? library as IHistory;
         Refresh();
     }
 
     /// <summary>Parameterless constructor for the XAML previewer.</summary>
     public LibraryViewModel() : this(null) { }
 
+    /// <summary>A song of the library, as its card shows it.</summary>
     public sealed record LibraryLine(long Id, string Title, string Artist, string Format, string Added, string Sessions,
-                                     string Best, string LastPlayed, string FileName);
+                                     string Best, string LastPlayed, string FileName)
+    {
+        public string Tag { get; init; } = "";
+        public bool IsPlayed { get; init; }
+        public bool IsMastered { get; init; }
+        public bool IsNew => !IsPlayed;
+        public string ProgressLabel => IsPlayed ? "Meilleure séance" : "Pas encore joué";
 
+        /// <summary>The best score, 0 to 1, for the card's bar.</summary>
+        public double BestFraction { get; init; }
+
+        public string Meta { get; init; } = "";
+        public string Action => IsPlayed ? "Jouer" : "Commencer";
+
+        /// <summary>The details the card does not show: file, format, date added.</summary>
+        public string Details => $"{FileName} · {Format}" + (Added.Length > 0 ? $" · ajouté le {Added}" : "");
+    }
+
+    /// <summary>A filter pill: its name, how many songs it holds, whether it is the chosen one.</summary>
+    public sealed record ShelfChip(LibraryShelf Shelf, string Label, int Count, bool IsSelected);
+
+    /// <summary>One of the last sessions in the resume card's small chart.</summary>
+    public sealed record TrendBar(string Value, double Fraction, bool IsLast)
+    {
+        /// <summary>Height of its bar in the chart, in pixels.</summary>
+        public double Height => 4 + Fraction * 64;
+    }
+
+    /// <summary>Every song that matches the search and the pill (all pages).</summary>
     public ObservableCollection<LibraryLine> Songs { get; } = [];
+
+    /// <summary>The cards of the page shown.</summary>
+    public Pager<LibraryLine> Pages { get; } = new();
+
+    public ObservableCollection<ShelfChip> Shelves { get; } = [];
 
     /// <summary>Raised with the path of the song to open in the song screen.</summary>
     public event Action<string>? PlayRequested;
+
+    /// <summary>Raised to play a song full screen where its last session left off (path, loop bars if any).</summary>
+    public event Action<string, int?, int?>? ContinueRequested;
 
     [ObservableProperty] private LibraryLine? selectedSong;
 
     /// <summary>Filters on the title, the artist or the file name.</summary>
     [ObservableProperty] private string filter = "";
 
+    [ObservableProperty] private LibraryShelf shelf = LibraryShelf.All;
+
     [ObservableProperty] private string countText = "";
     [ObservableProperty] private string status = "";
     [ObservableProperty] private bool hasError;
     [ObservableProperty] private bool isEmpty = true;
 
+    /// <summary>The search or the pill leaves no song (the library itself is not empty).</summary>
+    [ObservableProperty] private bool noMatch;
+
+    // --- Resume card --------------------------------------------------------------------------------
+
+    [ObservableProperty] private bool hasResume;
+    [ObservableProperty] private string resumeTitle = "";
+    [ObservableProperty] private string resumeDetail = "";
+    [ObservableProperty] private string continueText = "Continuer";
+    [ObservableProperty] private string trendTitle = "";
+    [ObservableProperty] private string trendCaption = "";
+
+    /// <summary>The passages that resist on that song (« Mesure 9 · 10 fautes, surtout hors du temps »).</summary>
+    public ObservableCollection<string> ResumeBars { get; } = [];
+
+    public ObservableCollection<TrendBar> Trend { get; } = [];
+
     partial void OnFilterChanged(string value) => Show();
+
+    partial void OnShelfChanged(LibraryShelf value) => Show();
+
+    [RelayCommand]
+    private void PickShelf(LibraryShelf value) => Shelf = value;
 
     [RelayCommand]
     public void Refresh()
@@ -59,27 +133,35 @@ public partial class LibraryViewModel : ViewModelBase
             all = [];
             SetStatus($"Bibliothèque illisible : {ex.Message}", error: true);
         }
-        Show();
+        Show(keepPage: true);
+        ShowResume();
     }
 
-    private void Show()
+    public static bool IsOnShelf(LibrarySong song, LibraryShelf shelf) => shelf switch
+    {
+        LibraryShelf.Working => song.Sessions > 0,
+        LibraryShelf.NotPlayed => song.Sessions == 0,
+        _ => true,
+    };
+
+    private void Show(bool keepPage = false)
     {
         long? selected = SelectedSong?.Id;
-        Songs.Clear();
         string term = Filter.Trim();
-        foreach (var s in all)
-        {
-            if (term.Length > 0 && !(Contains(s.Title, term) || Contains(s.Artist, term) || Contains(s.FileName, term)))
-                continue;
-            Songs.Add(new LibraryLine(
-                s.Id, s.Title, s.Artist, s.Format.ToUpperInvariant(),
-                s.AddedAt == DateTime.MinValue ? "" : s.AddedAt.ToString("dd/MM/yyyy", French),
-                s.Sessions == 0 ? "—" : s.Sessions.ToString(French),
-                s.Sessions == 0 ? "—" : string.Create(French, $"{s.BestScore:0} %"),
-                s.LastPlayed is { } last ? last.ToString("dd/MM/yyyy HH:mm", French) : "jamais joué",
-                s.FileName));
-        }
+        var matching = all.Where(s => term.Length == 0 || Contains(s.Title, term) || Contains(s.Artist, term) || Contains(s.FileName, term))
+                          .ToList();
+
+        Shelves.Clear();
+        foreach (var (shelf, label) in new[] { (LibraryShelf.All, "Tous"), (LibraryShelf.Working, "En travail"), (LibraryShelf.NotPlayed, "Pas encore joués") })
+            Shelves.Add(new ShelfChip(shelf, label, matching.Count(s => IsOnShelf(s, shelf)), shelf == Shelf));
+
+        Songs.Clear();
+        foreach (var s in matching.Where(s => IsOnShelf(s, Shelf)))
+            Songs.Add(Line(s));
+        Pages.SetItems(Songs.ToList(), keepPage);
+
         IsEmpty = all.Count == 0;
+        NoMatch = !IsEmpty && Songs.Count == 0;
         CountText = all.Count switch
         {
             0 => "aucun morceau",
@@ -89,8 +171,100 @@ public partial class LibraryViewModel : ViewModelBase
         SelectedSong = Songs.FirstOrDefault(l => l.Id == selected);
     }
 
+    private static LibraryLine Line(LibrarySong s)
+    {
+        bool played = s.Sessions > 0;
+        bool mastered = played && s.BestScore >= MasteredScore;
+        string added = s.AddedAt == DateTime.MinValue ? "" : s.AddedAt.ToString("dd/MM/yyyy", French);
+        return new LibraryLine(
+            s.Id, s.Title, s.Artist, s.Format.ToUpperInvariant(), added,
+            played ? s.Sessions.ToString(French) : "—",
+            played ? string.Create(French, $"{s.BestScore:0} %") : "—",
+            s.LastPlayed is { } last ? last.ToString("dd/MM/yyyy HH:mm", French) : "jamais joué",
+            s.FileName)
+        {
+            Tag = !played ? "Nouveau" : mastered ? "Maîtrisé" : "En travail",
+            IsPlayed = played,
+            IsMastered = mastered,
+            BestFraction = played ? Math.Clamp(s.BestScore / 100.0, 0, 1) : 0,
+            Meta = played
+                ? $"{s.Sessions} séance{(s.Sessions > 1 ? "s" : "")}" + (s.LastPlayed is { } l ? $" · {ShortDate(l)}" : "")
+                : added.Length > 0 ? $"Ajouté le {ShortDate(s.AddedAt)}" : "Jamais joué",
+        };
+    }
+
+    /// <summary>« 13 déc. ».</summary>
+    public static string ShortDate(DateTime date) => date.ToString("d MMM", French);
+
+    /// <summary>The resume card: the song played last, where it stopped, what resists, the last scores.</summary>
+    private void ShowResume()
+    {
+        resume = null;
+        ResumeBars.Clear();
+        Trend.Clear();
+        var last = all.Where(s => s.LastPlayed is not null).MaxBy(s => s.LastPlayed);
+        IReadOnlyList<SessionRecord> sessions = [];
+        if (last is not null && history is not null)
+        {
+            try
+            {
+                sessions = history.Sessions(last.Id);
+                foreach (var missed in history.MostMissedBars(last.Id, 2))
+                    ResumeBars.Add($"Mesure {missed.Bar} · {Progress.Describe(missed)}");
+            }
+            catch (SqliteException)
+            {
+                sessions = [];
+            }
+        }
+        HasResume = last is not null && sessions.Count > 0;
+        if (!HasResume || last is null)
+            return;
+
+        var session = sessions[^1];
+        ResumeTitle = last.Title;
+        string where = session.LoopFromBar is { } from && session.LoopToBar is { } to
+            ? from == to ? $", en boucle sur la mesure {from}" : $", en boucle sur les mesures {from} à {to}"
+            : session.LastBar is { } bar ? $", arrêtée mesure {bar}" : "";
+        ResumeDetail = (last.Artist.Length > 0 ? last.Artist + " · " : "")
+                     + $"dernière séance le {ShortDate(session.StartedAt)}{where}";
+        ContinueText = session.LoopFromBar is { } a && session.LoopToBar is { } b
+            ? a == b ? $"Continuer, mesure {a}" : $"Continuer, mesures {a} à {b}"
+            : "Continuer";
+
+        var recent = sessions.TakeLast(TrendSessions).ToList();
+        TrendTitle = recent.Count == 1 ? "Ta dernière séance" : $"Tes {recent.Count} dernières séances";
+        for (int i = 0; i < recent.Count; i++)
+            Trend.Add(new TrendBar(recent[i].Score.ToString("0", French), Math.Clamp(recent[i].Score / 100.0, 0, 1), i == recent.Count - 1));
+        TrendCaption = Progress.TrendCaption(recent);
+        resume = (library?.PathOf(last.Id) ?? "", session.LoopFromBar, session.LoopToBar);
+    }
+
     private static bool Contains(string text, string term) =>
         text.Contains(term, StringComparison.CurrentCultureIgnoreCase);
+
+    /// <summary>Plays the song of the resume card full screen, on the loop of its last session.</summary>
+    [RelayCommand]
+    private void Continue()
+    {
+        if (resume is not { } r)
+            return;
+        if (r.Path.Length == 0)
+        {
+            SetStatus($"« {ResumeTitle} » n'a plus de fichier dans la bibliothèque : l'ajouter à nouveau.", error: true);
+            return;
+        }
+        SetStatus("");
+        ContinueRequested?.Invoke(r.Path, r.From, r.To);
+    }
+
+    /// <summary>Opens the song of the resume card, without playing.</summary>
+    [RelayCommand]
+    private void OpenResume()
+    {
+        if (resume is { Path.Length: > 0 } r)
+            PlayRequested?.Invoke(r.Path);
+    }
 
     /// <summary>Opens a library song in the song screen.</summary>
     [RelayCommand]
@@ -139,6 +313,9 @@ public partial class LibraryViewModel : ViewModelBase
             return false;
         }
     }
+
+    [RelayCommand]
+    private void ClearStatus() => SetStatus("");
 
     private void SetStatus(string message, bool error = false)
     {

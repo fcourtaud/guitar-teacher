@@ -420,4 +420,17 @@ public sealed class LiveTranscriptionTests(ITestOutputHelper output)
             Assert.True(same >= expected.Count * 0.9, $"{same}/{expected.Count}");
         }
     }
+
+    [Fact]
+    public void Editor_ShowsTheOriginalPageByPage_AndRemindsTheCodes()
+    {
+        var vm = new ImportViewModel();
+        Assert.Equal("", vm.PageText);
+        Assert.Null(vm.CurrentPage);
+        Assert.False(vm.HasPages);
+        Assert.False(vm.PreviousPageCommand.CanExecute(null));
+        Assert.False(vm.NextPageCommand.CanExecute(null));
+        Assert.Equal(["3.2", "(0.1 2.2)", ":8", "r", "-.2", "|"], vm.CodeHints.Select(c => c.Code));
+        Assert.All(vm.CodeHints, c => Assert.NotEmpty(c.Hint));
+    }
 }

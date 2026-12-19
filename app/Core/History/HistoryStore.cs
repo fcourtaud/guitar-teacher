@@ -24,6 +24,10 @@ public sealed record SessionRecord
     public int Missed { get; init; }
     public int Extra { get; init; }
     public int Incomplete { get; init; }
+
+    /// <summary>Lot 19: the last bar judged (number as printed, from 1); null for sessions saved before.</summary>
+    public int? LastBar { get; init; }
+
     public IReadOnlyList<FaultRecord> Faults { get; init; } = [];
 }
 
@@ -128,6 +132,9 @@ public sealed class HistoryStore : IHistory, ISongLibrary
         foreach (var (name, type) in LibraryColumns)
             if (!columns.Contains(name))
                 Execute(db, $"ALTER TABLE songs ADD COLUMN {name} {type};");
+        // Lot 19: where a session stopped (to resume there); empty for the sessions saved before.
+        if (!Columns(db, "sessions").Contains("last_bar"))
+            Execute(db, "ALTER TABLE sessions ADD COLUMN last_bar INTEGER;");
     }
 
     private static readonly (string Name, string Type)[] LibraryColumns =
@@ -324,14 +331,15 @@ public sealed class HistoryStore : IHistory, ISongLibrary
         using var transaction = db.BeginTransaction();
         using var insert = Command(db, """
             INSERT INTO sessions(song_id, started_at, duration_s, tempo_percent, tolerance, wait_mode, loop_from, loop_to,
-                                 score, correct, wrong, timing, missed, extra, incomplete)
-            VALUES ($song, $at, $duration, $tempo, $tolerance, $wait, $from, $to, $score, $correct, $wrong, $timing, $missed, $extra, $incomplete);
+                                 score, correct, wrong, timing, missed, extra, incomplete, last_bar)
+            VALUES ($song, $at, $duration, $tempo, $tolerance, $wait, $from, $to, $score, $correct, $wrong, $timing, $missed, $extra, $incomplete, $last);
             SELECT last_insert_rowid();
             """,
             ("$song", songId), ("$at", s.StartedAt.ToString("O")), ("$duration", s.DurationSeconds), ("$tempo", s.TempoPercent),
             ("$tolerance", s.Tolerance), ("$wait", s.WaitMode ? 1 : 0), ("$from", (object?)s.LoopFromBar ?? DBNull.Value),
             ("$to", (object?)s.LoopToBar ?? DBNull.Value), ("$score", s.Score), ("$correct", s.Correct), ("$wrong", s.Wrong),
-            ("$timing", s.Timing), ("$missed", s.Missed), ("$extra", s.Extra), ("$incomplete", s.Incomplete));
+            ("$timing", s.Timing), ("$missed", s.Missed), ("$extra", s.Extra), ("$incomplete", s.Incomplete),
+            ("$last", (object?)s.LastBar ?? DBNull.Value));
         insert.Transaction = transaction;
         long id = (long)insert.ExecuteScalar()!;
 
@@ -372,7 +380,7 @@ public sealed class HistoryStore : IHistory, ISongLibrary
         using var db = Open();
         using var query = Command(db, """
             SELECT id, started_at, duration_s, tempo_percent, tolerance, wait_mode, loop_from, loop_to,
-                   score, correct, wrong, timing, missed, extra, incomplete
+                   score, correct, wrong, timing, missed, extra, incomplete, last_bar
             FROM sessions WHERE song_id = $song ORDER BY started_at;
             """, ("$song", songId));
         using var r = query.ExecuteReader();
@@ -386,7 +394,7 @@ public sealed class HistoryStore : IHistory, ISongLibrary
                 WaitMode = r.GetInt32(5) != 0, LoopFromBar = r.IsDBNull(6) ? null : r.GetInt32(6),
                 LoopToBar = r.IsDBNull(7) ? null : r.GetInt32(7), Score = r.GetDouble(8), Correct = r.GetInt32(9),
                 Wrong = r.GetInt32(10), Timing = r.GetInt32(11), Missed = r.GetInt32(12), Extra = r.GetInt32(13),
-                Incomplete = r.GetInt32(14),
+                Incomplete = r.GetInt32(14), LastBar = r.IsDBNull(15) ? null : r.GetInt32(15),
             });
         return list;
     }

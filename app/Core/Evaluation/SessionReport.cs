@@ -24,6 +24,12 @@ public static class SessionReports
             .Concat(results.Extras.Select(r => new FaultRecord(-1, BarAt(song, r.Position), r.Kind, r.OffsetMs, r.PlayedMidi, r.Position)))
             .OrderBy(f => f.Position)
             .ToList();
+        // Where the session stopped: the bar of the last note judged.
+        int? lastBar = results.ByExpected.Values
+            .Where(r => byId.ContainsKey(r.ExpectedId))
+            .OrderBy(r => byId[r.ExpectedId].TimeSeconds)
+            .Select(r => (int?)byId[r.ExpectedId].BarIndex + 1)
+            .LastOrDefault();
 
         return new SessionRecord
         {
@@ -41,6 +47,7 @@ public static class SessionReports
             Missed = results.Count(FaultKind.Missed),
             Extra = results.Extras.Count,
             Incomplete = results.Count(FaultKind.IncompleteChord),
+            LastBar = lastBar,
             Faults = faults,
         };
     }

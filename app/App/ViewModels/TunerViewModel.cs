@@ -114,8 +114,9 @@ public partial class TunerViewModel : ViewModelBase
     private void RebuildStrings()
     {
         Strings.Clear();
-        foreach (int midi in SelectedTuning.LowToHigh)
-            Strings.Add(new TunerString(NoteNames.Name(midi)));
+        var notes = SelectedTuning.LowToHigh;
+        for (int i = 0; i < notes.Count; i++)
+            Strings.Add(new TunerString(NoteNames.Name(notes[i]), notes.Count - i));
     }
 
     [ObservableProperty] private bool hasPitch;
@@ -139,8 +140,17 @@ public partial class TunerViewModel : ViewModelBase
 
     public bool ShowBar => !ShowVuMeter;
 
-    /// <summary>The list of recognised notes: folded by default, it is of little use day to day.</summary>
-    [ObservableProperty] private bool showNotes;
+    /// <summary>The column of recognised notes (lot 19: shown by default, it can be folded).</summary>
+    [ObservableProperty] private bool showNotes = true;
+
+    /// <summary>The advice in words: « Juste, passe à la corde suivante », « Trop bas : serre doucement ».</summary>
+    [ObservableProperty] private string verdict = "";
+
+    /// <summary>Within this many cents a string is in tune.</summary>
+    public const double InTuneCents = 5;
+
+    /// <summary>Up to this many cents away the string is only « un peu » off.</summary>
+    public const double SlightlyCents = 20;
 
     [RelayCommand]
     private void ShowVuMeterView() => ShowVuMeter = true;
@@ -160,8 +170,14 @@ public partial class TunerViewModel : ViewModelBase
             Strings[i].IsActive = i == value;
     }
 
+    /// <summary>A recognised note: its name, its gap in cents and the full line (solfège, time).</summary>
+    public sealed record RecognizedNote(string Note, string Cents, bool InTune, string Detail);
+
+    /// <summary>How many recognised notes the column keeps.</summary>
+    public const int RecentCount = 10;
+
     /// <summary>Last recognised notes, newest first.</summary>
-    public ObservableCollection<string> RecentNotes { get; } = [];
+    public ObservableCollection<RecognizedNote> RecentNotes { get; } = [];
 
     public void OnEngineEvent(in GtEvent e)
     {
@@ -171,9 +187,10 @@ public partial class TunerViewModel : ViewModelBase
                 ShowPitch(e);
                 break;
             case GtEventType.NoteOn:
-                RecentNotes.Insert(0, string.Create(French,
-                    $"{NoteNames.Name(e.Midi)} ({NoteNames.Solfege(e.Midi)}) à {e.TimeSeconds:0.000} s, {e.Cents:+0;-0;0} cents"));
-                while (RecentNotes.Count > 12)
+                RecentNotes.Insert(0, new RecognizedNote(NoteNames.Name(e.Midi), string.Create(French, $"{e.Cents:+0;−0;0} c"),
+                    Math.Abs(e.Cents) < InTuneCents,
+                    string.Create(French, $"{NoteNames.Name(e.Midi)} ({NoteNames.Solfege(e.Midi)}) à {e.TimeSeconds:0.000} s, {e.Cents:+0;-0;0} cents")));
+                while (RecentNotes.Count > RecentCount)
                     RecentNotes.RemoveAt(RecentNotes.Count - 1);
                 break;
             case GtEventType.Level when HasPitch && e.TimeSeconds - lastPitchTime > HoldSeconds:
@@ -195,11 +212,31 @@ public partial class TunerViewModel : ViewModelBase
         CentsText = string.Create(French, $"{smoothedCents:+0;-0;0} cents");
         NeedleOffset = Math.Clamp(smoothedCents, -50, 50) / 50.0 * NeedleHalfWidth;
         NeedleAngle = Math.Clamp(smoothedCents, -50, 50);
-        InTune = Math.Abs(smoothedCents) < 5;
+        InTune = Math.Abs(smoothedCents) < InTuneCents;
         ShowString(e.Midi + smoothedCents / 100.0);
         if (StringHint.Length > 0)
             InTune = false; // in tune with E2 is not in tune for a string meant to be D2
+        Verdict = ClosestString < 0 ? "" : VerdictFor(StringHint.Length > 0 ? (e.Midi - SelectedTuning.LowToHigh[ClosestString]) * 100 + smoothedCents : smoothedCents);
+        if (ClosestString >= 0)
+            Strings[ClosestString].State = StringHint.Length > 0
+                ? (e.Midi > SelectedTuning.LowToHigh[ClosestString] ? TunerStringState.TooHigh : TunerStringState.TooLow)
+                : StateFor(smoothedCents);
     }
+
+    /// <summary>The state of a string from its gap to the note it should sound, in cents.</summary>
+    public static TunerStringState StateFor(double cents) =>
+        Math.Abs(cents) < InTuneCents ? TunerStringState.InTune : cents > 0 ? TunerStringState.TooHigh : TunerStringState.TooLow;
+
+    /// <summary>
+    /// What to do, in words: tighten a string that is too low (its pitch goes up), loosen one that is
+    /// too high.
+    /// </summary>
+    public static string VerdictFor(double cents) => StateFor(cents) switch
+    {
+        TunerStringState.InTune => "Juste, passe à la corde suivante",
+        TunerStringState.TooHigh => Math.Abs(cents) <= SlightlyCents ? "Un peu trop haut : desserre doucement" : "Trop haut : desserre",
+        _ => Math.Abs(cents) <= SlightlyCents ? "Un peu trop bas : serre doucement" : "Trop bas : serre",
+    };
 
     /// <summary>
     /// The string of the chosen tuning closest to the pitch (up to 3 semitones away: a string being
@@ -223,10 +260,34 @@ public partial class TunerViewModel : ViewModelBase
             : $"Corde {targets.Count - index} ({NoteNames.Name(targets[index])}) : {(away > 0 ? "descendre" : "monter")} {amount}";
     }
 
-    public sealed partial class TunerString(string name) : ObservableObject
+    /// <summary>An open string of the chosen tuning, as its tile shows it.</summary>
+    public sealed partial class TunerString(string name, int number = 0) : ObservableObject
     {
         public string Name { get; } = name;
+
+        /// <summary>The string's number, 1 (highest) to 6 (lowest) on a six-string guitar.</summary>
+        public int Number { get; } = number;
+
+        public string NumberText => $"Corde {Number}";
+
         [ObservableProperty] private bool isActive;
+
+        /// <summary>Unheard until the string is played: nothing is said of a string not heard.</summary>
+        [ObservableProperty]
+        [NotifyPropertyChangedFor(nameof(StateText), nameof(IsInTune), nameof(IsOff), nameof(IsHeard))]
+        private TunerStringState state;
+
+        public bool IsHeard => State != TunerStringState.Unheard;
+        public bool IsInTune => State == TunerStringState.InTune;
+        public bool IsOff => State is TunerStringState.TooHigh or TunerStringState.TooLow;
+
+        public string StateText => State switch
+        {
+            TunerStringState.InTune => "Juste",
+            TunerStringState.TooHigh => "Trop haut, desserre",
+            TunerStringState.TooLow => "Trop bas, serre",
+            _ => "Pas encore jouée",
+        };
     }
 
     private void Clear()
@@ -241,5 +302,9 @@ public partial class TunerViewModel : ViewModelBase
         InTune = false;
         ClosestString = -1;
         StringHint = "";
+        Verdict = "";
     }
 }
+
+/// <summary>What the tuner last heard of a string.</summary>
+public enum TunerStringState { Unheard, InTune, TooHigh, TooLow }

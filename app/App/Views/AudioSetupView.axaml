@@ -4,45 +4,288 @@
              xmlns:interop="using:GuitarTeacher.Interop"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="1176" d:DesignHeight="640"
+             mc:Ignorable="d" d:DesignWidth="1300" d:DesignHeight="860"
              x:Class="GuitarTeacher.App.Views.AudioSetupView"
              x:DataType="vm:AudioSetupViewModel">
 
     <UserControl.Styles>
         <Style Selector="ComboBox">
             <Setter Property="HorizontalAlignment" Value="Stretch"/>
-            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="MinHeight" Value="36"/>
+        </Style>
+        <!-- A step of the sound path. -->
+        <Style Selector="Border.etape">
+            <Setter Property="Background" Value="{StaticResource GtCarteHaute}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDivider}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="Padding" Value="14,8"/>
+        </Style>
+        <Style Selector="Border.etape.ecoute">
+            <Setter Property="Background" Value="{StaticResource GtAccent100}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtInfoBord}"/>
+        </Style>
+        <Style Selector="Border.etape TextBlock.titre-etape">
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="LetterSpacing" Value="0.6"/>
+            <Setter Property="Foreground" Value="{StaticResource GtMuted}"/>
+        </Style>
+        <Style Selector="Border.etape TextBlock.nom-etape">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style Selector="Border.etape TextBlock.note-etape">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{StaticResource GtMuted}"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style Selector="Path.fleche">
+            <Setter Property="Stroke" Value="{StaticResource GtHoverBorder}"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="StrokeLineCap" Value="Round"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="6,0"/>
+        </Style>
+        <Style Selector="Border.etat-audio">
+            <Setter Property="CornerRadius" Value="999"/>
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="Background" Value="{StaticResource GtSurface}"/>
+        </Style>
+        <!-- Compact (short window): the plugin path, the status lines and the headphone level fold into tooltips. -->
+        <Style Selector=":is(UserControl).compact TextBox#EffectPath, :is(UserControl).compact TextBlock.etat-son, :is(UserControl).compact DockPanel#OutputRow, :is(UserControl).compact TextBlock#CalibrationStatus">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector=":is(UserControl).compact Border.bloc">
+            <Setter Property="Padding" Value="16,10"/>
+        </Style>
+        <Style Selector=":is(UserControl).compact Border.etape">
+            <Setter Property="Padding" Value="12,5"/>
+        </Style>
+        <Style Selector=":is(UserControl).compact Panel#InputNote">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector=":is(UserControl).compact Border.etape TextBlock.note-etape">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector=":is(UserControl).compact ComboBox">
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <Style Selector=":is(UserControl).compact Border.tuile Button.ghost">
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="FontSize" Value="12.5"/>
+        </Style>
+        <Style Selector="Border.etat-audio.ouvert">
+            <Setter Property="Background" Value="{StaticResource GtOkFond}"/>
         </Style>
     </UserControl.Styles>
 
-    <!-- Four cards on a 2 × 2 grid: everything fits without scrolling. -->
-    <Border Classes="cellule" Margin="0,0,0,6">
-        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,*" ColumnSpacing="10" RowSpacing="10">
-
-            <!-- Device -->
-            <Border Classes="carte">
-                <StackPanel Spacing="10">
-                    <Border Classes="carte-titre" Margin="0,0,0,2">
-                        <DockPanel>
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
-                                <Button Classes="ghost" Command="{Binding ShowDriverPanelCommand}"
-                                        ToolTip.Tip="Panneau du pilote ASIO (ex. ASIO4ALL : activer l'entrée du câble)">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Path Classes="icone" Data="{StaticResource IconReglages}" Width="14" Height="14"/>
-                                        <TextBlock Text="Réglages du pilote"/>
-                                    </StackPanel>
-                                </Button>
-                                <Button Classes="ghost" Command="{Binding RefreshCommand}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Path Classes="icone" Data="{StaticResource IconRafraichir}" Width="14" Height="14"/>
-                                        <TextBlock Text="Rafraîchir la liste"/>
-                                    </StackPanel>
-                                </Button>
+    <!-- Lot 19, mockup « Audio » (« Ton matériel »): the sound path, the level with a gain advice, the
+         interface, the sounds, the time calibration; the developer's tools behind « Outils ». -->
+    <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="14" Margin="0,0,0,4">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Border Classes="etat-audio" Classes.ouvert="{Binding IsOpen}" ToolTip.Tip="{Binding LatencyText}" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Ellipse Width="8" Height="8" Fill="{StaticResource GtNoteJuste}" IsVisible="{Binding IsOpen}" VerticalAlignment="Center"/>
+                        <Ellipse Width="8" Height="8" Fill="{StaticResource GtFaint}" IsVisible="{Binding !IsOpen}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding HeaderStatus}" FontWeight="SemiBold" Foreground="{StaticResource GtOkEncre}" IsVisible="{Binding IsOpen}"/>
+                        <TextBlock Text="{Binding HeaderStatus}" FontWeight="SemiBold" Foreground="{StaticResource GtMuted}" IsVisible="{Binding !IsOpen}"/>
+                    </StackPanel>
+                </Border>
+                <Button Classes="ghost" MinHeight="44" Content="Fermer l'audio" Command="{Binding CloseCommand}" IsEnabled="{Binding IsOpen}"/>
+                <Button Classes="ghost" MinHeight="44" AutomationProperties.Name="Outils pour le développeur : enregistrements, rejouer un WAV, mode contributeur, export"
+                        ToolTip.Tip="Pour le développeur : enregistrer la guitare brute, rejouer un WAV, le mode contributeur">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Path Classes="icone" Data="M14.7 6.3a4 4 0 0 0 -5.4 5.4L3 18l3 3l6.3 -6.3a4 4 0 0 0 5.4 -5.4l-2.5 2.5l-2.4 -0.6l-0.6 -2.4z" Width="16" Height="16"/>
+                        <TextBlock Text="Outils"/>
+                    </StackPanel>
+                    <Button.Flyout>
+                        <Flyout Placement="BottomEdgeAlignedRight">
+                            <StackPanel Width="440" Spacing="10" Margin="6">
+                                <TextBlock Classes="section" Text="Outils"/>
+                                <TextBlock Classes="label" Text="Enregistrer la guitare brute (sans effet), telle que la détection l'entend"/>
+                                <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                    <Button Content="{Binding RecordButtonText}" Command="{Binding ToggleRecordingCommand}"
+                                            ToolTip.Tip="Enregistre la guitare brute (sans effet), telle que la détection l'entend, dans un fichier WAV"/>
+                                    <Button Command="{Binding OpenRecordingFolderCommand}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Path Classes="icone" Data="{StaticResource IconDossier}" Width="14" Height="14"/>
+                                            <TextBlock Text="Ouvrir le dossier"/>
+                                        </StackPanel>
+                                    </Button>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding RecordingText}" Classes="meta" TextWrapping="Wrap"
+                                           IsVisible="{Binding RecordingText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                <Separator Margin="0"/>
+                                <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                    <Button Content="Rejouer un fichier WAV…" Click="OnSimulateInputClick" IsEnabled="{Binding IsOpen}"
+                                            ToolTip.Tip="Le fichier remplace la guitare : utile pour vérifier la détection sur un enregistrement"/>
+                                    <Button Content="Arrêter le fichier" Command="{Binding StopSimulationCommand}" IsVisible="{Binding IsSimulating}"/>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding SimulationText}" Classes="meta" TextWrapping="Wrap"
+                                           IsVisible="{Binding SimulationText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                <!-- Lot 17: sessions recorded for the developer. -->
+                                <StackPanel Spacing="6" IsVisible="{Binding Contributor, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <Separator Margin="0"/>
+                                    <WrapPanel ItemSpacing="12" LineSpacing="6">
+                                        <CheckBox Classes="option" Content="Mode contributeur" IsChecked="{Binding Contributor.Enabled, FallbackValue=False}" VerticalAlignment="Center"
+                                                  ToolTip.Tip="Enregistre chaque séance de l'écran Morceau (guitare brute, notes entendues et jugées) pour que le développeur rejoue les fautes signalées"/>
+                                        <Button Content="Exporter pour le développeur…" Command="{Binding Contributor.ExportCommand, FallbackValue={x:Null}}"
+                                                ToolTip.Tip="Écrit les séances en attente dans un zip sur le Bureau"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding Contributor.PendingText, FallbackValue=''}" Classes="meta" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <Separator Margin="0"/>
+                                <TextBlock Text="{Binding GuitarSoundsText}" Classes="meta" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding ClockText}" Classes="meta"/>
                             </StackPanel>
-                            <TextBlock Classes="carte-titre" Text="Périphérique audio"/>
-                        </DockPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </StackPanel>
+            <TextBlock Classes="ecran-titre" Text="Ton matériel"/>
+        </DockPanel>
+
+        <!-- The sound path: the notes are recognised on the raw guitar, before the effect. -->
+        <Border Grid.Row="1" Classes="bloc" CornerRadius="22" Padding="14,12">
+            <Grid ColumnDefinitions="*,Auto,*,Auto,*,Auto,*,Auto,*">
+                <Border Classes="etape">
+                    <StackPanel Spacing="1">
+                        <TextBlock Classes="titre-etape" Text="GUITARE"/>
+                        <TextBlock Classes="nom-etape" Text="Ta guitare"/>
+                        <TextBlock Classes="note-etape" Text="câble jack"/>
+                    </StackPanel>
+                </Border>
+                <Path Grid.Column="1" Classes="fleche" Data="M2 8h22 M18 3l6 5l-6 5" Width="28" Height="16"/>
+                <Border Grid.Column="2" Classes="etape" ToolTip.Tip="{Binding ChainInput}">
+                    <StackPanel Spacing="1">
+                        <TextBlock Classes="titre-etape" Text="ENTRÉE"/>
+                        <TextBlock Classes="nom-etape" Text="{Binding ChainInput}"/>
+                        <Panel x:Name="InputNote">
+                            <TextBlock Classes="note-etape" Text="{Binding ChainInputNote}" Foreground="{StaticResource GtNoteJuste}" IsVisible="{Binding IsOpen}"/>
+                            <TextBlock Classes="note-etape" Text="{Binding ChainInputNote}" IsVisible="{Binding !IsOpen}"/>
+                        </Panel>
+                    </StackPanel>
+                </Border>
+                <Path Grid.Column="3" Classes="fleche" Data="M2 8h22 M18 3l6 5l-6 5" Width="28" Height="16"/>
+                <Border Grid.Column="4" Classes="etape ecoute" ToolTip.Tip="La détection travaille toujours sur le signal brut, avant l'effet">
+                    <StackPanel Spacing="1">
+                        <TextBlock Classes="titre-etape" Text="ÉCOUTE"/>
+                        <TextBlock Classes="nom-etape" Text="Détection des notes"/>
+                        <TextBlock Classes="note-etape" Text="sur le son brut, avant l'effet" Foreground="{StaticResource GtAccentInk}"/>
+                    </StackPanel>
+                </Border>
+                <Path Grid.Column="5" Classes="fleche" Data="M2 8h22 M18 3l6 5l-6 5" Width="28" Height="16"/>
+                <Border Grid.Column="6" Classes="etape">
+                    <StackPanel Spacing="1">
+                        <TextBlock Classes="titre-etape" Text="EFFET"/>
+                        <TextBlock Classes="nom-etape" Text="{Binding ChainEffect}"/>
+                        <TextBlock Classes="note-etape" Text="{Binding ChainEffectNote}"/>
+                    </StackPanel>
+                </Border>
+                <Path Grid.Column="7" Classes="fleche" Data="M2 8h22 M18 3l6 5l-6 5" Width="28" Height="16"/>
+                <Border Grid.Column="8" Classes="etape" ToolTip.Tip="{Binding ChainOutput}">
+                    <StackPanel Spacing="1">
+                        <TextBlock Classes="titre-etape" Text="SORTIE"/>
+                        <TextBlock Classes="nom-etape" Text="Casque"/>
+                        <TextBlock Classes="note-etape" Text="{Binding ChainOutput}"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Classes="alerte" Classes.erreur="{Binding HasError}" IsVisible="{Binding HasError}">
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+        </Border>
+
+        <Grid Grid.Row="3" ColumnDefinitions="3*,2*" RowDefinitions="*,*" ColumnSpacing="16" RowSpacing="16">
+            <!-- Level of the guitar, with a gain advice from the loudest attacks. -->
+            <Border Classes="bloc" Padding="20,14">
+                <StackPanel Spacing="10">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Classes="chiffre muted" FontSize="13" Text="{Binding InputLevelText}" VerticalAlignment="Center"/>
+                        <TextBlock Classes="section" Text="Niveau de la guitare"/>
+                    </DockPanel>
+                    <StackPanel Spacing="6">
+                        <Border CornerRadius="8" ClipToBounds="True" Height="24">
+                            <Viewbox Stretch="Fill">
+                                <Canvas Width="100" Height="24">
+                                    <Rectangle Width="90" Height="24" Fill="{StaticResource GtOkFond}"/>
+                                    <Rectangle Canvas.Left="90" Width="5" Height="24" Fill="{StaticResource GtAccent100}"/>
+                                    <Rectangle Canvas.Left="95" Width="5" Height="24" Fill="{StaticResource GtErreurFond}"/>
+                                    <Rectangle Width="{Binding InputLevelPercent}" Height="24" Fill="{StaticResource GtNoteJuste}"/>
+                                    <Rectangle Canvas.Left="{Binding PeakPercent}" Width="0.6" Height="24" Fill="{StaticResource GtAccent}" IsVisible="{Binding HasPeak}"/>
+                                </Canvas>
+                            </Viewbox>
+                        </Border>
+                        <Grid ColumnDefinitions="*,*,*,*">
+                            <Grid.Styles>
+                                <Style Selector="TextBlock">
+                                    <Setter Property="FontFamily" Value="{StaticResource GtFontMono}"/>
+                                    <Setter Property="FontSize" Value="11.5"/>
+                                    <Setter Property="Foreground" Value="{StaticResource GtFaint}"/>
+                                </Style>
+                            </Grid.Styles>
+                            <TextBlock Text="−60 dB"/>
+                            <TextBlock Grid.Column="1" Text="−45"/>
+                            <TextBlock Grid.Column="2" Text="−30"/>
+                            <TextBlock Grid.Column="3" Text="−15"/>
+                            <TextBlock Grid.Column="3" Text="0 dB" HorizontalAlignment="Right"/>
+                        </Grid>
+                    </StackPanel>
+                    <Border Classes="conseil">
+                        <TextBlock Text="{Binding GainAdvice}"/>
                     </Border>
-                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="14" RowSpacing="8">
+                    <DockPanel x:Name="OutputRow">
+                        <TextBlock DockPanel.Dock="Right" Classes="chiffre muted" FontSize="12.5" Text="{Binding OutputLevelText}" Width="56" TextAlignment="Right"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Text="Niveau au casque" Width="140" VerticalAlignment="Center"/>
+                        <ProgressBar Minimum="0" Maximum="1" Height="8" MinHeight="8" Value="{Binding OutputLevelFraction}" Margin="0,0,12,0"
+                                     VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding Monitoring}" OnContent="" OffContent="" MinWidth="0"
+                                      AutomationProperties.Name="T'entendre au casque"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="T'entendre au casque"/>
+                            <TextBlock Classes="meta" Text="Ta guitare passe par l'effet puis dans le casque"/>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- The audio interface. -->
+            <Border Grid.Column="1" Classes="bloc" Padding="20,14">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Margin="0,0,0,8" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                            <Button Classes="plat" Command="{Binding ShowDriverPanelCommand}" FontSize="13" Foreground="{StaticResource GtAccentInk}"
+                                    AutomationProperties.Name="Réglages du pilote" ToolTip.Tip="Réglages du pilote : le panneau du pilote ASIO (ex. ASIO4ALL : activer l'entrée du câble)" Width="36" Height="36">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Path Classes="icone" Data="{StaticResource IconReglages}" Width="14" Height="14"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="plat" Command="{Binding RefreshCommand}" FontSize="13" Foreground="{StaticResource GtAccentInk}"
+                                    AutomationProperties.Name="Rafraîchir" ToolTip.Tip="Rafraîchir : relit la liste des interfaces audio" Width="36" Height="36">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Path Classes="icone" Data="{StaticResource IconRafraichir}" Width="14" Height="14"/>
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="inverse" Content="Appliquer" Command="{Binding ApplyCommand}" Padding="16,0" MinHeight="36" Margin="8,0,0,0"
+                                    ToolTip.Tip="Ouvre l'interface avec ces réglages"/>
+                        </StackPanel>
+                        <TextBlock Classes="section" Text="Interface audio" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                    </Grid>
+                    <Panel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <TextBlock Classes="meta etat-son" FontSize="12.5" TextWrapping="Wrap" VerticalAlignment="Center"
+                                   Text="{Binding Status}" IsVisible="{Binding !HasError}"/>
+                    </Panel>
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
                         <StackPanel>
                             <TextBlock Classes="label" Text="Type de pilote"/>
                             <ComboBox ItemsSource="{Binding DeviceTypes}" SelectedItem="{Binding SelectedType}">
@@ -63,8 +306,7 @@
                         </StackPanel>
                         <StackPanel Grid.Row="1" Grid.Column="1">
                             <TextBlock Classes="label" Text="Sortie (casque)"/>
-                            <ComboBox ItemsSource="{Binding Outputs}" SelectedItem="{Binding SelectedOutput}"
-                                      IsEnabled="{Binding OutputSelectable}"/>
+                            <ComboBox ItemsSource="{Binding Outputs}" SelectedItem="{Binding SelectedOutput}" IsEnabled="{Binding OutputSelectable}"/>
                         </StackPanel>
                         <StackPanel Grid.Row="2">
                             <TextBlock Classes="label" Text="Fréquence"/>
@@ -75,138 +317,89 @@
                             <ComboBox ItemsSource="{Binding BufferSizes}" SelectedItem="{Binding SelectedBufferSize}"/>
                         </StackPanel>
                     </Grid>
+                </DockPanel>
+            </Border>
 
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Content="Appliquer" Command="{Binding ApplyCommand}" Classes="principal"/>
-                        <Button Content="Fermer" Command="{Binding CloseCommand}" IsEnabled="{Binding IsOpen}"/>
-                        <ToggleSwitch IsChecked="{Binding Monitoring}" OnContent="Écoute au casque" OffContent="Écoute coupée"
-                                      Margin="14,0,0,0" FontWeight="SemiBold"/>
-                    </StackPanel>
+            <!-- Sounds: the effect on the guitar (Guitar Rig), the instrument that plays the score (lot 13). -->
+            <Border Grid.Row="1" Classes="bloc" Padding="20,14">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="section" Text="Sons"/>
+                    <Border Classes="tuile" Padding="14,10" DataContext="{Binding Effect}" x:DataType="vm:EffectViewModel" ToolTip.Tip="{Binding Status}">
+                        <StackPanel Spacing="6">
+                            <WrapPanel ItemSpacing="12" LineSpacing="8">
 
-                    <Border Classes="alerte" Classes.succes="{Binding IsOpen}" Classes.erreur="{Binding HasError}">
-                        <StackPanel Spacing="2">
-                            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" FontWeight="SemiBold"/>
-                            <TextBlock Text="{Binding LatencyText}" TextWrapping="Wrap" Classes="meta" IsVisible="{Binding IsOpen}"/>
+                                <StackPanel Spacing="2" MinWidth="150">
+                                    <TextBlock Classes="meta" Text="Effet de ta guitare"/>
+                                    <TextBlock Text="{Binding PluginName}" FontWeight="SemiBold" Foreground="{StaticResource GtTitle}" IsVisible="{Binding IsLoaded}"/>
+                                    <TextBlock Text="Aucun effet" FontWeight="SemiBold" Foreground="{StaticResource GtTitle}" IsVisible="{Binding !IsLoaded}"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Button Classes="ghost" Content="Charger" Command="{Binding LoadCommand}" IsVisible="{Binding !IsLoaded}"/>
+                                    <Button Classes="ghost" Content="Ouvrir l'éditeur" Command="{Binding ShowEditorCommand}" IsVisible="{Binding IsLoaded}"/>
+                                    <CheckBox Content="Son clair" IsChecked="{Binding Bypass}" IsEnabled="{Binding IsLoaded}" VerticalAlignment="Center"
+                                              ToolTip.Tip="Contourne l'effet : la guitare au casque sans traitement"/>
+                                    <Button Classes="ghost" Content="Retirer" Command="{Binding UnloadCommand}" IsVisible="{Binding IsLoaded}"/>
+                                </StackPanel>
+                            </WrapPanel>
+                            <TextBox x:Name="EffectPath" Text="{Binding PluginPath}" IsEnabled="{Binding !IsLoaded}" FontSize="12" MinHeight="30"
+                                     AutomationProperties.Name="Plugin VST3 de l'effet" ToolTip.Tip="Le plugin VST3 de l'effet"/>
+                            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Classes="meta etat-son" Classes.error="{Binding HasError}" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="tuile" Padding="14,10" DataContext="{Binding Instrument}" x:DataType="vm:InstrumentViewModel" ToolTip.Tip="{Binding Status}"
+                            IsVisible="{Binding $parent[UserControl].((vm:AudioSetupViewModel)DataContext).Instrument, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <StackPanel Spacing="6">
+                            <WrapPanel ItemSpacing="12" LineSpacing="8">
+
+                                <StackPanel Spacing="2" MinWidth="150">
+                                    <TextBlock Classes="meta" Text="Instrument de la partition"/>
+                                    <TextBlock Text="{Binding SourceText}" FontWeight="SemiBold" Foreground="{StaticResource GtTitle}" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Button Classes="ghost" Content="Charger" Command="{Binding LoadCommand}"
+                                            ToolTip.Tip="{Binding PluginName, StringFormat='Charge {0} : le son va directement au casque, avec son propre ampli'}"/>
+                                    <Button Classes="ghost" Content="Choisir le son…" Command="{Binding ChooseSoundCommand}"
+                                            ToolTip.Tip="Ouvre la fenêtre de l'instrument ; le son est mémorisé à sa fermeture"/>
+                                    <Button Classes="ghost" Content="Retirer" Command="{Binding UnloadCommand}"
+                                            ToolTip.Tip="La partition est alors jouée par les notes FreePats"/>
+                                </StackPanel>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Classes="meta etat-son" Classes.error="{Binding HasError}" MaxLines="2" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
             </Border>
 
-            <!-- Levels and recording -->
-            <Border Grid.Column="1" Classes="carte">
-                <StackPanel Spacing="12">
-                    <Border Classes="carte-titre" Margin="0,0,0,2">
+            <!-- Lot 5: the time calibration. -->
+            <Border Grid.Row="1" Grid.Column="1" Classes="bloc" Padding="20,14">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="section" Text="Calage du temps"/>
+                    <Border Classes="conseil" IsVisible="{Binding !IsOpen}">
+                        <TextBlock Text="Ouvre l'interface audio pour caler le temps."/>
+                    </Border>
+                    <Border Classes="conseil attention" IsVisible="{Binding NeedsCalibration}">
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding ClockText}" Classes="meta" VerticalAlignment="Center"/>
-                            <TextBlock Classes="carte-titre" Text="Niveaux et enregistrement"/>
+                            <Ellipse DockPanel.Dock="Left" Width="10" Height="10" Fill="{StaticResource GtAccent}" VerticalAlignment="Top" Margin="0,5,12,0"/>
+                            <TextBlock Text="{Binding CalibrationWarning}" TextWrapping="Wrap" Foreground="{StaticResource GtTitle}" FontSize="13"/>
                         </DockPanel>
                     </Border>
-                    <Grid ColumnDefinitions="120,*,70" RowDefinitions="Auto,Auto" RowSpacing="10" ColumnSpacing="12">
-                        <TextBlock Classes="label" Text="Niveau guitare" VerticalAlignment="Center" Margin="0"/>
-                        <ProgressBar Grid.Column="1" Minimum="0" Maximum="1" Height="12" MinHeight="12" Value="{Binding InputLevelFraction}"/>
-                        <TextBlock Grid.Column="2" Text="{Binding InputLevelText}" VerticalAlignment="Center"/>
-
-                        <TextBlock Grid.Row="1" Classes="label" Text="Niveau casque" VerticalAlignment="Center" Margin="0"/>
-                        <ProgressBar Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="1" Height="12" MinHeight="12" Value="{Binding OutputLevelFraction}"/>
-                        <TextBlock Grid.Row="1" Grid.Column="2" Text="{Binding OutputLevelText}" VerticalAlignment="Center"/>
-                    </Grid>
-
-                    <Border BorderBrush="{StaticResource GtDivider}" BorderThickness="0,1,0,0" Padding="0,12,0,0">
-                        <StackPanel Spacing="10">
-                            <WrapPanel ItemSpacing="8" LineSpacing="6">
-                                <Button Content="{Binding RecordButtonText}" Command="{Binding ToggleRecordingCommand}"
-                                        ToolTip.Tip="Enregistre la guitare brute (sans effet), telle que la détection l'entend, dans un fichier WAV"/>
-                                <Button Command="{Binding OpenRecordingFolderCommand}">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <Path Classes="icone" Data="{StaticResource IconDossier}" Width="14" Height="14"/>
-                                        <TextBlock Text="Ouvrir le dossier"/>
-                                    </StackPanel>
-                                </Button>
-                            </WrapPanel>
-                            <TextBlock Text="{Binding RecordingText}" Classes="meta" TextWrapping="Wrap"/>
-                            <TextBlock Text="{Binding GuitarSoundsText}" Classes="meta" TextWrapping="Wrap"/>
-                            <WrapPanel ItemSpacing="8" LineSpacing="6">
-                                <Button Content="Rejouer un fichier WAV…" Click="OnSimulateInputClick" IsEnabled="{Binding IsOpen}"
-                                        ToolTip.Tip="Le fichier remplace la guitare : utile pour vérifier la détection sur un enregistrement"/>
-                                <Button Content="Arrêter le fichier" Command="{Binding StopSimulationCommand}" IsVisible="{Binding IsSimulating}"/>
-                            </WrapPanel>
-                            <TextBlock Text="{Binding SimulationText}" Classes="meta" TextWrapping="Wrap"/>
-                            <!-- Lot 17: sessions recorded for the developer. -->
-                            <StackPanel Spacing="4" IsVisible="{Binding Contributor, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                <Separator Margin="0"/>
-                                <WrapPanel ItemSpacing="12" LineSpacing="6">
-                                    <CheckBox Classes="option" Content="Mode contributeur" IsChecked="{Binding Contributor.Enabled, FallbackValue=False}" VerticalAlignment="Center"
-                                              ToolTip.Tip="Enregistre chaque séance de l'écran Morceau (guitare brute, notes entendues et jugées) pour que le développeur rejoue les fautes signalées"/>
-                                    <Button Content="Exporter pour le développeur…" Command="{Binding Contributor.ExportCommand, FallbackValue={x:Null}}"
-                                            ToolTip.Tip="Écrit les séances en attente dans un zip sur le Bureau"/>
-                                </WrapPanel>
-                                <TextBlock Text="{Binding Contributor.PendingText, FallbackValue=''}" Classes="meta" TextWrapping="Wrap"/>
-                            </StackPanel>
-                        </StackPanel>
+                    <Border Classes="conseil" IsVisible="{Binding CalibratedLatency, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <TextBlock Text="{Binding LatencyStatus}"/>
                     </Border>
-                </StackPanel>
-            </Border>
-
-            <!-- Lot 8: effect plugin (Guitar Rig); lot 13: the instrument that plays the song (Kontakt) -->
-            <Border Grid.Row="1" Classes="carte">
-              <StackPanel Spacing="12">
-                <StackPanel Spacing="10" DataContext="{Binding Effect}" x:DataType="vm:EffectViewModel">
-                    <Border Classes="carte-titre" Margin="0,0,0,2">
-                        <TextBlock Classes="carte-titre" Text="Effet (Guitar Rig)"/>
-                    </Border>
-                    <StackPanel>
-                        <TextBlock Classes="label" Text="Plugin VST3"/>
-                        <TextBox Text="{Binding PluginPath}" IsEnabled="{Binding !IsLoaded}"/>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Content="Charger" Command="{Binding LoadCommand}" Classes="principal"/>
-                        <Button Content="Ouvrir l'éditeur" Command="{Binding ShowEditorCommand}"/>
-                        <Button Content="Retirer" Command="{Binding UnloadCommand}"/>
-                        <CheckBox Content="Contourner (son clair)" IsChecked="{Binding Bypass}" IsEnabled="{Binding IsLoaded}"
-                                  VerticalAlignment="Center" Margin="12,0,0,0"/>
-                    </StackPanel>
-                    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Classes="meta" Classes.error="{Binding HasError}"/>
-                </StackPanel>
-                <StackPanel Spacing="8" DataContext="{Binding Instrument}" x:DataType="vm:InstrumentViewModel"
-                            IsVisible="{Binding $parent[UserControl].((vm:AudioSetupViewModel)DataContext).Instrument, Converter={x:Static ObjectConverters.IsNotNull}}">
-                    <TextBlock Classes="label" Text="Instrument qui joue la partition (« Entendre la partition »)"/>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <Button Content="{Binding PluginName, StringFormat='Charger {0}'}" Command="{Binding LoadCommand}"
-                                ToolTip.Tip="Le son va directement au casque : la guitare de l'instrument a son propre ampli"/>
-                        <Button Content="Choisir le son…" Command="{Binding ChooseSoundCommand}"
-                                ToolTip.Tip="Ouvre la fenêtre de l'instrument ; le son est mémorisé à sa fermeture"/>
-                        <Button Content="Retirer" Command="{Binding UnloadCommand}"
-                                ToolTip.Tip="La partition est alors jouée par les notes FreePats"/>
-                    </StackPanel>
-                    <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Classes="meta" Classes.error="{Binding HasError}"/>
-                </StackPanel>
-              </StackPanel>
-            </Border>
-
-            <!-- Lot 5: latency calibration -->
-            <Border Grid.Row="1" Grid.Column="1" Classes="carte">
-                <StackPanel Spacing="10">
-                    <Border Classes="carte-titre" Margin="0,0,0,2">
-                        <TextBlock Classes="carte-titre" Text="Calibration de la latence"/>
-                    </Border>
-                    <TextBlock Text="Ouvrir le périphérique audio pour calibrer." Classes="meta" IsVisible="{Binding !IsOpen}"/>
                     <Panel IsVisible="{Binding IsOpen}">
                     <StackPanel Spacing="10" DataContext="{Binding Calibration}" x:DataType="vm:CalibrationViewModel">
-                        <Border Classes="alerte">
-                            <TextBlock Text="{Binding $parent[UserControl].((vm:AudioSetupViewModel)DataContext).LatencyStatus}" TextWrapping="Wrap"/>
-                        </Border>
-                        <StackPanel Orientation="Horizontal" Spacing="8">
-                            <Button Content="Calibrer" Command="{Binding CalibrateCommand}" Classes="principal"/>
-                            <Button Content="Vérifier" Command="{Binding VerifyCommand}"/>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Classes="principal" Content="Caler maintenant" Command="{Binding CalibrateCommand}"/>
+                            <Button Classes="ghost" MinHeight="40" Content="Vérifier le calage" Command="{Binding VerifyCommand}"/>
                             <TextBlock Text="{Binding ClickProgress}" VerticalAlignment="Center" FontWeight="Bold"/>
                         </StackPanel>
-                        <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding Result}" TextWrapping="Wrap" FontWeight="Bold" Classes.ok="{Binding Passed}"/>
+                        <TextBlock x:Name="CalibrationStatus" Text="{Binding Status}" TextWrapping="Wrap" Classes="meta" FontSize="12.5"/>
+                        <TextBlock Text="{Binding Result}" TextWrapping="Wrap" FontWeight="Bold" Classes.ok="{Binding Passed}"
+                                   IsVisible="{Binding Result, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                     </StackPanel>
                     </Panel>
                 </StackPanel>
             </Border>
         </Grid>
-    </Border>
-
+    </Grid>
 </UserControl>

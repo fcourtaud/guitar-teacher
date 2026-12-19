@@ -3,87 +3,215 @@
              xmlns:vm="using:GuitarTeacher.App.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="1176" d:DesignHeight="640"
+             mc:Ignorable="d" d:DesignWidth="1300" d:DesignHeight="860"
              x:Class="GuitarTeacher.App.Views.RecordView"
              x:DataType="vm:RecordViewModel">
 
-    <Border Classes="cellule" Margin="0,0,0,6">
-        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
-            <Border Classes="entete">
-                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                    <TextBlock Classes="entete-titre" Text="Enregistrer une partition"/>
-                    <TextBlock Classes="meta" VerticalAlignment="Center" TextWrapping="Wrap"
-                               Text="Jouer au métronome : l'appli écrit la tablature de ce qu'elle entend, à corriger ensuite dans l'éditeur."/>
-                </StackPanel>
-            </Border>
+    <UserControl.Styles>
+        <!-- Exclusive choices (time signature, grid) as segments. -->
+        <Style Selector="ListBox.segments">
+            <Setter Property="Background" Value="{StaticResource GtPage}"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="3"/>
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+        </Style>
+        <Style Selector="ListBox.segments ListBoxItem">
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Padding" Value="2,0"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{StaticResource GtMuted}"/>
+            <Setter Property="FontSize" Value="13"/>
+        </Style>
+        <Style Selector="ListBox.segments ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtAccent100}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+        <!-- The record button: a coral ring, filled while recording. -->
+        <Style Selector="Button.rond">
+            <Setter Property="Width" Value="72"/>
+            <Setter Property="Height" Value="72"/>
+            <Setter Property="MinHeight" Value="72"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="CornerRadius" Value="36"/>
+            <Setter Property="BorderThickness" Value="3"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtNoteFausse}"/>
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.rond:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="BorderBrush" Value="{StaticResource GtNoteFausse}"/>
+            <Setter Property="Background" Value="{StaticResource GtErreurFond}"/>
+        </Style>
+        <Style Selector="Button.rond.enregistre">
+            <Setter Property="Background" Value="{StaticResource GtNoteFausse}"/>
+        </Style>
+        <Style Selector="Button.rond.enregistre:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtNoteFausse}"/>
+        </Style>
+        <Style Selector="Border.temps">
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="{StaticResource GtCarteHaute}"/>
+        </Style>
+        <Style Selector="Border.temps TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource GtFaint}"/>
+        </Style>
+        <Style Selector="Border.temps.courant">
+            <Setter Property="Background" Value="{StaticResource GtAccent}"/>
+        </Style>
+        <Style Selector="Border.temps.courant TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource GtOnAccent}"/>
+        </Style>
+    </UserControl.Styles>
 
-            <Border Grid.Row="1" Classes="alerte" Classes.erreur="{Binding HasError}"
-                    IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
-            </Border>
+    <!-- Lot 19, mockup « Enregistrer »: set the take on the left, play on the right. -->
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16" Margin="0,0,0,4">
+        <StackPanel Orientation="Horizontal" Spacing="16">
+            <TextBlock Classes="ecran-titre" Text="Enregistrer une idée"/>
+            <TextBlock Classes="muted" VerticalAlignment="Center" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"
+                       Text="Joue au métronome : l'appli écrit la tablature de ce qu'elle entend. Tu la corriges ensuite dans l'éditeur."/>
+        </StackPanel>
 
-            <Grid Grid.Row="2" ColumnDefinitions="340,12,*">
-                <!-- Settings: small, set once before playing. -->
-                <Border Classes="carte" Padding="16,12,16,16" IsEnabled="{Binding IsIdle}">
-                    <StackPanel Spacing="12">
-                        <Border Classes="carte-titre">
-                            <TextBlock Classes="carte-titre" Text="Réglages de la prise"/>
-                        </Border>
-                        <StackPanel Spacing="4">
-                            <TextBlock Classes="label" Text="Titre"/>
-                            <TextBox Text="{Binding Title}" Watermark="Enregistrement du jour"/>
-                        </StackPanel>
-                        <StackPanel Spacing="4">
-                            <TextBlock Classes="label" Text="Tempo (noires par minute)"/>
-                            <NumericUpDown Value="{Binding Tempo}" Minimum="30" Maximum="300" Increment="2" FormatString="0"
-                                           AutomationProperties.Name="Tempo"/>
-                        </StackPanel>
-                        <Grid ColumnDefinitions="*,12,*">
-                            <StackPanel Spacing="4">
-                                <TextBlock Classes="label" Text="Mesure"/>
-                                <ComboBox ItemsSource="{Binding TimeSignatures}" SelectedItem="{Binding SelectedTimeSignature}"
-                                          HorizontalAlignment="Stretch" AutomationProperties.Name="Mesure"/>
+        <Border Grid.Row="1" Classes="alerte" Classes.erreur="{Binding HasError}"
+                IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+        </Border>
+
+        <Grid Grid.Row="2" ColumnDefinitions="390,*" ColumnSpacing="16">
+            <!-- Settings: set once, before playing. -->
+            <Border Classes="bloc" Padding="20,16" IsEnabled="{Binding IsIdle}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Bottom" Classes="conseil" Padding="12,10">
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Ce que l'appli écrit bien" FontWeight="SemiBold" Foreground="{StaticResource GtTitle}" FontSize="12.5"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Ellipse Width="8" Height="8" Fill="{StaticResource GtNoteJuste}" VerticalAlignment="Center"/>
+                                <TextBlock FontSize="12.5" Text="Notes seules et arpèges, même laissés sonner"/>
                             </StackPanel>
-                            <StackPanel Grid.Column="2" Spacing="4">
-                                <TextBlock Classes="label" Text="Rythme calé sur"/>
-                                <ComboBox ItemsSource="{Binding Grids}" SelectedItem="{Binding SelectedGrid}"
-                                          HorizontalAlignment="Stretch" AutomationProperties.Name="Grille rythmique"
-                                          ToolTip.Tip="La plus petite valeur écrite : chaque note est placée sur la plus proche"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Ellipse Width="8" Height="8" Fill="{StaticResource GtNoteDecalee}" VerticalAlignment="Center"/>
+                                <TextBlock FontSize="12.5" Text="Accords : reconnus, mais à vérifier"/>
                             </StackPanel>
-                        </Grid>
-                        <CheckBox Content="Métronome au casque" IsChecked="{Binding MetronomeOn}"/>
-                        <TextBlock Classes="meta" TextWrapping="Wrap"
-                                   Text="Les notes seules sont les plus sûres, arpèges laissés sonner compris. Les accords sont reconnus, mais à vérifier. Pas de bends, glissés ni hammer-ons : à ajouter à la correction."/>
-                    </StackPanel>
-                </Border>
-
-                <!-- What is used while playing: big. -->
-                <Border Grid.Column="2" Classes="carte" Padding="24">
-                    <Grid RowDefinitions="*,Auto,Auto,*" HorizontalAlignment="Center">
-                        <StackPanel Grid.Row="1" Spacing="6" HorizontalAlignment="Center" Margin="0,0,0,28">
-                            <TextBlock Text="{Binding Counter}" FontSize="72" FontWeight="Bold" HorizontalAlignment="Center"
-                                       Foreground="{StaticResource GtAccentInk}" MinHeight="86"/>
-                            <TextBlock Text="{Binding CounterDetail}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center"
-                                       Foreground="{StaticResource GtLabel}" MinHeight="22"/>
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Ellipse Width="8" Height="8" Fill="{StaticResource GtNoteFausse}" VerticalAlignment="Center"/>
+                                <TextBlock FontSize="12.5" Text="Bends, glissés, hammer-ons : à ajouter à la main"/>
+                            </StackPanel>
                         </StackPanel>
-                        <StackPanel Grid.Row="2" Spacing="12" HorizontalAlignment="Center">
-                            <Button Classes="principal" Command="{Binding RecordCommand}" Width="260" Height="84"
-                                    HorizontalAlignment="Center" AutomationProperties.Name="{Binding RecordWord}">
-                                <StackPanel Orientation="Horizontal" Spacing="12">
-                                    <Panel Width="24" Height="24">
-                                        <Path Classes="icone plein" Data="{StaticResource IconRec}" Width="22" Height="22" Fill="#E5534B"
-                                              IsVisible="{Binding !IsRecording}"/>
-                                        <Path Classes="icone plein" Data="{StaticResource IconStop}" Width="20" Height="20"
-                                              IsVisible="{Binding IsRecording}"/>
-                                    </Panel>
-                                    <TextBlock Text="{Binding RecordWord}" FontSize="22" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Spacing="14">
+                        <TextBlock Classes="section" Text="Prépare ta prise"/>
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="meta" Text="Titre"/>
+                            <TextBox Text="{Binding Title}" PlaceholderText="Enregistrement du jour"/>
+                        </StackPanel>
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Background="{StaticResource GtPage}" CornerRadius="10" Padding="3">
+                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                    <Button Classes="plat" Width="34" Height="34" Content="−" FontSize="17" Command="{Binding SlowerCommand}" AutomationProperties.Name="Ralentir"/>
+                                    <NumericUpDown Value="{Binding Tempo}" Minimum="30" Maximum="300" Increment="2" FormatString="0" ShowButtonSpinner="False"
+                                                   Width="64" MinHeight="34" HorizontalContentAlignment="Center" FontFamily="{StaticResource GtFontMono}"
+                                                   Background="Transparent" BorderThickness="0" AutomationProperties.Name="Tempo"/>
+                                    <TextBlock Text="bpm" Classes="chiffre muted" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                    <Button Classes="plat" Width="34" Height="34" Content="+" FontSize="17" Command="{Binding FasterCommand}" AutomationProperties.Name="Accélérer"/>
                                 </StackPanel>
-                            </Button>
-                            <ProgressBar IsIndeterminate="True" Width="260" IsVisible="{Binding IsTranscribing}"/>
+                            </Border>
+                            <TextBlock Text="Tempo" VerticalAlignment="Center" ToolTip.Tip="Noires par minute"/>
+                        </DockPanel>
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Mesure"/>
+                            <ListBox Classes="segments" ItemsSource="{Binding TimeSignatures}" SelectedItem="{Binding SelectedTimeSignature}"
+                                     AutomationProperties.Name="Mesure">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:Choice`1"><TextBlock Text="{Binding Label}"/></DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
                         </StackPanel>
-                    </Grid>
-                </Border>
-            </Grid>
+                        <StackPanel Spacing="6">
+                            <TextBlock Text="Notes les plus courtes"/>
+                            <ListBox Classes="segments" ItemsSource="{Binding Grids}" SelectedItem="{Binding SelectedGrid}"
+                                     AutomationProperties.Name="Grille rythmique">
+                                <ListBox.ItemsPanel>
+                                    <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                                </ListBox.ItemsPanel>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:Choice`1"><TextBlock Text="{Binding Label}"/></DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <TextBlock Classes="meta" Text="Chaque note est placée sur la plus proche de cette grille." TextWrapping="Wrap"/>
+                        </StackPanel>
+                        <DockPanel>
+                            <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding MetronomeOn}" OnContent="" OffContent="" MinWidth="0"
+                                          AutomationProperties.Name="Métronome au casque"/>
+                            <TextBlock Text="Métronome au casque" VerticalAlignment="Center"/>
+                        </DockPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- The take: big, it is what is used while playing. -->
+            <Border Grid.Column="1" Classes="bloc" Padding="24,18">
+                <Grid RowDefinitions="Auto,*,Auto" RowSpacing="14">
+                    <DockPanel>
+                        <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Beats}" VerticalAlignment="Center"
+                                      ToolTip.Tip="Les temps de la mesure, pendant la prise">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:RecordViewModel+BeatLight">
+                                    <Border Classes="temps" Classes.courant="{Binding IsCurrent}">
+                                        <TextBlock Classes="chiffre" FontWeight="SemiBold" Text="{Binding Number}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button DockPanel.Dock="Left" Classes="rond" Classes.enregistre="{Binding IsRecording}" Command="{Binding RecordCommand}"
+                                AutomationProperties.Name="{Binding RecordWord}" ToolTip.Tip="{Binding RecordWord}" Margin="0,0,20,0">
+                            <Panel>
+                                <Ellipse Width="26" Height="26" Fill="{StaticResource GtNoteFausse}" IsVisible="{Binding !IsRecording}"/>
+                                <Rectangle Width="22" Height="22" RadiusX="5" RadiusY="5" Fill="{StaticResource GtTitle}" IsVisible="{Binding IsRecording}"/>
+                            </Panel>
+                        </Button>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="{Binding Headline}" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource GtTitle}"/>
+                            <TextBlock Classes="muted" Text="{Binding HeadlineNote}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Border Grid.Row="1" Background="{StaticResource GtPage}" CornerRadius="14">
+                        <Panel>
+                            <StackPanel Spacing="6" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsRecording}">
+                                <TextBlock Text="{Binding Counter}" FontSize="72" FontFamily="{StaticResource GtFontMono}" FontWeight="Bold" HorizontalAlignment="Center"
+                                           Foreground="{StaticResource GtAccentInk}"/>
+                                <TextBlock Text="{Binding CounterDetail}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                           Foreground="{StaticResource GtLabel}"/>
+                            </StackPanel>
+                            <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding IsTranscribing}">
+                                <ProgressBar IsIndeterminate="True" Width="260"/>
+                                <TextBlock Classes="muted" Text="L'appli écoute la prise et écrit la tablature…" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                            <StackPanel Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520" IsVisible="{Binding IsIdle}">
+                                <TextBlock Classes="section" Text="Ce que l'appli écrit" HorizontalAlignment="Center"/>
+                                <TextBlock Classes="muted" TextWrapping="Wrap" TextAlignment="Center"
+                                           Text="Pendant la prise, la mesure et le temps s'affichent ici. À l'arrêt, l'appli écoute la prise et écrit un brouillon de tablature, qui s'ouvre dans l'éditeur."/>
+                            </StackPanel>
+                        </Panel>
+                    </Border>
+
+                    <DockPanel Grid.Row="2">
+                        <Button DockPanel.Dock="Right" Classes="inverse" Content="Corriger dans l'éditeur" Command="{Binding OpenDraftCommand}" MinHeight="44" Padding="18,0"
+                                ToolTip.Tip="Rouvre le brouillon de la dernière prise dans l'éditeur"/>
+                        <TextBlock Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"
+                                   Text="La prise brute est gardée : un fichier WAV à côté du brouillon, dans le dossier des partitions."/>
+                    </DockPanel>
+                </Grid>
+            </Border>
         </Grid>
-    </Border>
+    </Grid>
 </UserControl>

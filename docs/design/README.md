@@ -31,3 +31,12 @@ L'histoire détaillée est dans `docs/lots/LOT-18.md`. Ce fichier résume les r�
 - **Cartes** à angles de 12 à 20 px, bordure fine ; un seul bouton plein (accent) par zone.
 - **Interrupteurs** pour les réglages tout/rien, **segments** pour les choix exclusifs (précision, mode d'affichage).
 - **Accordeur** : le vumètre à cadran crème est gardé, à la demande de l'utilisateur.
+
+## Écrans redessinés au lot 19
+
+Bibliothèque, Accordeur, Historique, Audio, Enregistrer et Éditeur suivent leurs maquettes (`docs/lots/LOT-19.md`) :
+
+- **Listes par pages** (`Pager<T>`) : la vue règle la taille de la page sur la place disponible ; jamais de barre de défilement.
+- **Mode compact** sous 720 px de haut : les éléments secondaires se replient.
+- **Styles partagés** dans `App.axaml` : `ecran-titre`, `surtitre`, `section`, `bloc`, `tuile`, `conseil`, `puce`, `filtre`, `inverse`, `page`, `carte-bouton`.
+- **Rien d'inventé** : ce que l'historique ne contient pas est masqué ou dit « pas encore de séance ».

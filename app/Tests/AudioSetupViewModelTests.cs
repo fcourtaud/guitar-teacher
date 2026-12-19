@@ -238,6 +238,63 @@ public sealed class AudioSetupViewModelTests : IDisposable
     }
 
     [Fact]
+    public void GainAdvice_HoldsTheLoudestAttackOfTheLastSeconds()
+    {
+        Store.Save(new AppSettings
+        {
+            Audio = new AudioSettings
+            {
+                DeviceType = "Windows Audio (Exclusive Mode)", InputDevice = "Rocksmith", OutputDevice = "Realtek",
+                InputChannel = 0, SampleRate = 48000, BufferSize = 480,
+            },
+        });
+        var vm = new AudioSetupViewModel(engine, Store);
+        Assert.Equal("Ouvre l'interface audio pour voir le niveau de la guitare.", vm.GainAdvice);
+        vm.Start();
+        Assert.StartsWith("Pas de son de la guitare", vm.GainAdvice);
+        Assert.True(vm.NeedsCalibration);
+        Assert.Contains("Pas encore calé avec cette interface", vm.CalibrationWarning);
+
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Level, InputPeak = 0.355f, TimeSeconds = 1 }); // −9 dB
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Level, InputPeak = 0.01f, TimeSeconds = 2 });
+        Assert.Equal(-9, vm.PeakDb!.Value, precision: 0);
+        Assert.Equal("Bon niveau : tes attaques montent à −9 dB.", vm.GainAdvice);
+        Assert.Equal(85, vm.PeakPercent, precision: 0);
+
+        // Past the hold, the quiet playing is what counts.
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Level, InputPeak = 0.01f, TimeSeconds = 1 + AudioSetupViewModel.PeakHoldSeconds + 0.5 });
+        Assert.Equal("Niveau faible : tes attaques montent à −40 dB. Monte le gain de l'interface.", vm.GainAdvice);
+
+        vm.SaveLatency(0.012);
+        Assert.False(vm.NeedsCalibration);
+        vm.CloseCommand.Execute(null);
+        Assert.Null(vm.PeakDb);
+        Assert.Equal("Audio fermée", vm.HeaderStatus);
+    }
+
+    [Theory]
+    [InlineData(-55.0, "Pas de son de la guitare")]
+    [InlineData(-35.0, "Niveau faible : tes attaques montent à −35 dB")]
+    [InlineData(-6.0, "Bon niveau : tes attaques montent à −6 dB")]
+    [InlineData(-3.0, "Un peu fort : tes attaques montent à −3 dB")]
+    [InlineData(0.0, "Trop fort : ça sature (0 dB)")]
+    public void GainAdvice_FromTheLoudestAttack(double db, string start) =>
+        Assert.StartsWith(start, AudioSetupViewModel.AdviseGain(db));
+
+    [Fact]
+    public void SoundPath_NamesTheInputTheEffectAndTheOutput()
+    {
+        var vm = new AudioSetupViewModel(engine, Store);
+        Assert.Equal("Pas d'effet", vm.ChainEffect);
+        Assert.Equal("audio fermé", vm.ChainInputNote);
+        vm.Start();
+        vm.SelectedInput = vm.Inputs[0];
+        Assert.Equal(vm.Inputs[0], vm.ChainInput);
+        vm.Monitoring = false;
+        Assert.Equal("écoute au casque coupée", vm.ChainEffectNote);
+    }
+
+    [Fact]
     public void Monitoring_IsSentToTheEngineAndRemembered()
     {
         var vm = new AudioSetupViewModel(engine, Store);

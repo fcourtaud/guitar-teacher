@@ -125,6 +125,9 @@ public sealed class SessionReportTests : IDisposable
 
         var record = Assert.Single(history.Sessions(history.Songs()[0].Id));
         Assert.Equal(64.3, record.Score, precision: 1);
+        // Lot 19: where the session stopped, the bar of the last note judged.
+        var last = vm.Song!.Events.Where(e => e.Id <= 12).MaxBy(e => e.TimeSeconds)!;
+        Assert.Equal(last.BarIndex + 1, record.LastBar);
     }
 
     [Fact]

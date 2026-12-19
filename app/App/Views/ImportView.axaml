@@ -9,83 +9,96 @@
              x:Class="GuitarTeacher.App.Views.ImportView"
              x:DataType="vm:ImportViewModel">
 
+    <UserControl.Styles>
+        <!-- Compact (short window): the draft's help loses its introduction. -->
+        <Style Selector=":is(UserControl).compact TextBlock#DraftIntro">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+    </UserControl.Styles>
+
     <Border Classes="cellule" Margin="0,0,0,6">
-        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
-            <Border Classes="entete">
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <Button Click="OnChooseClick" IsEnabled="{Binding !IsConverting}" Classes.principal="{Binding !HasSource}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Path Classes="icone" Data="{StaticResource IconDossier}" Width="14" Height="14"/>
-                                <TextBlock Text="Choisir un PDF…"/>
-                            </StackPanel>
-                        </Button>
-                        <ProgressBar IsIndeterminate="True" Width="110" IsVisible="{Binding IsConverting}" VerticalAlignment="Center"/>
-                        <Button Content="Annuler" Command="{Binding ConvertCancelCommand}" IsVisible="{Binding IsConverting}"/>
-                        <Button Command="{Binding OpenAiSettingsCommand}" IsEnabled="{Binding !IsConverting}"
-                                ToolTip.Tip="Service, clé d'API et modèle utilisés pour convertir les partitions">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Path Classes="icone" Data="{StaticResource IconReglages}" Width="14" Height="14"/>
-                                <TextBlock Text="Modèle d'IA"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Classes="principal" Command="{Binding ConvertCommand}" IsVisible="{Binding IsSheet}"
-                                ToolTip.Tip="Transcrit la partition en tablature jouable avec un modèle de vision (Claude)">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Path Classes="icone" Data="{StaticResource IconConvertir}" Width="14" Height="14"/>
-                                <TextBlock Text="Convertir"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Command="{Binding UndoCommand}" IsVisible="{Binding HasSource}"
-                                ToolTip.Tip="Défait la dernière modification (à la main ou par Claude)">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Path Classes="icone" Data="{StaticResource IconDefaire}" Width="14" Height="14"/>
-                                <TextBlock Text="Défaire"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Command="{Binding RedoCommand}" IsVisible="{Binding HasSource}"
-                                ToolTip.Tip="Refait la modification défaite">
-                            <Path Classes="icone" Data="{StaticResource IconRefaire}" Width="14" Height="14"/>
-                        </Button>
-                        <Button Command="{Binding SaveCommand}"
-                                ToolTip.Tip="{Binding TexPath, StringFormat='Enregistre le texte dans {0}'}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Path Classes="icone" Data="{StaticResource IconEnregistrer}" Width="14" Height="14"/>
-                                <TextBlock Text="Enregistrer"/>
-                            </StackPanel>
-                        </Button>
-                        <Button Command="{Binding PlayCommand}"
-                                ToolTip.Tip="Enregistre puis ouvre le morceau dans l'écran « Morceau »">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Path Classes="icone plein" Data="{StaticResource IconLecture}" Width="12" Height="12"/>
-                                <TextBlock Text="Jouer ce morceau"/>
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                        <TextBlock Classes="entete-titre" Text="{Binding SourceName}"/>
-                        <TextBlock Classes="meta" Text="{Binding RemoteControl}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
-                                   IsVisible="{Binding RemoteControl, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                   ToolTip.Tip="Serveur MCP de l'appli : Claude Code ou Claude Desktop peut lire et corriger la tablature ouverte ici (voir docs/mcp.md)"/>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14">
+            <!-- Lot 19, mockup « Éditeur »: the title and every action in one header line. -->
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Classes="ghost" MinHeight="42" Click="OnChooseClick" IsEnabled="{Binding !IsConverting}" Classes.principal="{Binding !HasSource}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Classes="icone" Data="{StaticResource IconDossier}" Width="14" Height="14"/>
+                            <TextBlock Text="Choisir un PDF…"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="ghost" MinHeight="42" Command="{Binding OpenAiSettingsCommand}" IsEnabled="{Binding !IsConverting}"
+                            ToolTip.Tip="Service, clé d'API et modèle utilisés pour convertir les partitions">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Classes="icone" Data="{StaticResource IconReglages}" Width="14" Height="14"/>
+                            <TextBlock Text="Modèle d'IA"/>
+                        </StackPanel>
+                    </Button>
+                    <ProgressBar IsIndeterminate="True" Width="110" IsVisible="{Binding IsConverting}" VerticalAlignment="Center"/>
+                    <Button Classes="ghost" MinHeight="42" Content="Annuler" Command="{Binding ConvertCancelCommand}" IsVisible="{Binding IsConverting}"/>
+                    <Button Classes="ghost" MinHeight="42" Command="{Binding ConvertCommand}" IsVisible="{Binding IsSheet}"
+                            BorderBrush="{StaticResource GtInfoBord}" Foreground="{StaticResource GtAccentInk}"
+                            ToolTip.Tip="Transcrit la partition en tablature jouable avec un modèle de vision (Claude)">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Classes="icone" Data="{StaticResource IconConvertir}" Width="14" Height="14"/>
+                            <TextBlock Text="Convertir"/>
+                        </StackPanel>
+                    </Button>
+                    <Border Width="1" Height="28" Background="{StaticResource GtDividerFort}" Margin="2,0" IsVisible="{Binding HasSource}"/>
+                    <Button Classes="ghost" Width="42" MinHeight="42" Padding="0" Command="{Binding UndoCommand}" IsVisible="{Binding HasSource}"
+                            AutomationProperties.Name="Défaire" ToolTip.Tip="Défait la dernière modification (à la main ou par Claude)">
+                        <Path Classes="icone" Data="{StaticResource IconDefaire}" Width="15" Height="15"/>
+                    </Button>
+                    <Button Classes="ghost" Width="42" MinHeight="42" Padding="0" Command="{Binding RedoCommand}" IsVisible="{Binding HasSource}"
+                            AutomationProperties.Name="Refaire" ToolTip.Tip="Refait la modification défaite">
+                        <Path Classes="icone" Data="{StaticResource IconRefaire}" Width="15" Height="15"/>
+                    </Button>
+                    <Button Classes="ghost" MinHeight="42" Command="{Binding SaveCommand}"
+                            ToolTip.Tip="{Binding TexPath, StringFormat='Enregistre le texte dans {0}'}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Classes="icone" Data="{StaticResource IconEnregistrer}" Width="14" Height="14"/>
+                            <TextBlock Text="Enregistrer"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="principal" MinHeight="42" Command="{Binding PlayCommand}"
+                            ToolTip.Tip="Enregistre puis ouvre le morceau dans l'écran « Morceau »">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <Path Classes="icone plein" Data="{StaticResource IconLecture}" Width="12" Height="12"/>
+                            <TextBlock Text="Jouer ce morceau"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Classes="ecran-titre" Text="{Binding SourceName}" IsVisible="{Binding HasSource}"/>
+                    <TextBlock Classes="ecran-titre" Text="Éditeur" IsVisible="{Binding !HasSource}"/>
+                    <TextBlock Classes="muted" FontSize="13" Text="Importé d'un PDF ou d'une photo : la transcription est un brouillon à vérifier"
+                               TextTrimming="CharacterEllipsis">
+                        <TextBlock.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="IsSheet"/>
+                                <Binding Path="HasSource"/>
+                            </MultiBinding>
+                        </TextBlock.IsVisible>
+                    </TextBlock>
+                    <TextBlock Classes="muted" FontSize="13" Text="Brouillon de tablature, à corriger dans le texte"
+                               IsVisible="{Binding IsDraft}" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+            </DockPanel>
 
             <Border Grid.Row="1" Classes="alerte" Classes.erreur="{Binding HasError}"
                     IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                 <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
             </Border>
 
-            <Grid Grid.Row="2" ColumnDefinitions="*,10,*" IsVisible="{Binding HasSource}">
+            <Grid Grid.Row="2" ColumnDefinitions="2*,14,3*" IsVisible="{Binding HasSource}">
                 <!-- Left, for a tablature without a sheet (a recording's draft): how to correct it. -->
-                <Border Classes="carte" Padding="16,10,16,12" IsVisible="{Binding IsDraft}">
+                <Border Classes="bloc" CornerRadius="18" Padding="16,12" IsVisible="{Binding IsDraft}">
                     <DockPanel>
                         <Border DockPanel.Dock="Top" Classes="carte-titre" Margin="0,0,0,10">
                             <TextBlock Classes="carte-titre" Text="Corriger le brouillon"/>
                         </Border>
-                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-                            <StackPanel Spacing="10">
-                                <TextBlock TextWrapping="Wrap" Text="Le rythme est calé sur la grille choisie, les cordes et les cases sont devinées : c'est un brouillon. Le rendu sous le texte suit chaque correction."/>
+                            <StackPanel Spacing="10" ClipToBounds="True">
+                                <TextBlock x:Name="DraftIntro" TextWrapping="Wrap" Text="Le rythme est calé sur la grille choisie, les cordes et les cases sont devinées : c'est un brouillon. Le rendu sous le texte suit chaque correction."/>
                                 <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="6">
                                     <Grid.Styles>
                                         <Style Selector="TextBlock.code">
@@ -114,81 +127,107 @@
                                 </Grid>
                                 <TextBlock Classes="meta" TextWrapping="Wrap" Text="Pour l'écouter : « Jouer ce morceau », puis cocher « Entendre la partition » dans l'écran Morceau. Le texte reste modifiable ici, et « Jouer ce morceau » met la bibliothèque à jour."/>
                             </StackPanel>
-                        </ScrollViewer>
                     </DockPanel>
                 </Border>
 
-                <!-- Left: the original -->
-                <Border Classes="carte" Padding="12,10,12,12" IsVisible="{Binding IsSheet}">
+                <!-- Left: the original, one page at a time, fitted to the card. -->
+                <Border Classes="bloc" CornerRadius="18" Padding="14,12" IsVisible="{Binding IsSheet}">
                     <DockPanel>
-                        <Border DockPanel.Dock="Top" Classes="carte-titre" Margin="4,0,4,8">
-                            <TextBlock Classes="carte-titre" Text="Original"/>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                                <TextBlock Classes="chiffre muted" FontSize="12.5" Text="{Binding PageText}" VerticalAlignment="Center"/>
+                                <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding PreviousPageCommand}" IsVisible="{Binding HasPages}"
+                                        AutomationProperties.Name="Page précédente">
+                                    <Path Classes="icone" Data="{StaticResource IconChevronGauche}" Width="11" Height="11"/>
+                                </Button>
+                                <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding NextPageCommand}" IsVisible="{Binding HasPages}"
+                                        AutomationProperties.Name="Page suivante">
+                                    <Path Classes="icone" Data="{StaticResource IconChevronDroite}" Width="11" Height="11"/>
+                                </Button>
+                            </StackPanel>
+                            <TextBlock Classes="section" FontSize="14" Text="Original" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <Border Background="White" CornerRadius="10" ClipToBounds="True" BorderBrush="{StaticResource GtDivider}" BorderThickness="1">
+                            <Image Source="{Binding CurrentPage}" Stretch="Uniform"/>
                         </Border>
-                        <!-- Pages fit the column width: the splitter in the middle acts as the zoom. -->
-                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-                            <ItemsControl ItemsSource="{Binding Pages}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Spacing="8"/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="imaging:Bitmap">
-                                        <Border Background="White" CornerRadius="4" BorderBrush="{StaticResource GtDivider}" BorderThickness="1">
-                                            <Image Source="{Binding}" Stretch="Uniform"/>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
                     </DockPanel>
                 </Border>
 
                 <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent"/>
 
-                <!-- Right: the transcription, editable, and its rendering -->
-                <Border Grid.Column="2" Classes="carte" Padding="12,10,12,12">
-                    <Grid RowDefinitions="Auto,*,Auto,Auto,8,*">
-                        <Border Classes="carte-titre" Margin="4,0,4,8">
-                            <TextBlock Classes="carte-titre" Text="Tablature (alphaTex, modifiable)"/>
-                        </Border>
-                        <TextBox Grid.Row="1" Text="{Binding AlphaTex}" AcceptsReturn="True" TextWrapping="NoWrap"
-                                 FontFamily="Cascadia Mono,Consolas,monospace" FontSize="13"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
-                        <ScrollViewer Grid.Row="2" MaxHeight="90" IsVisible="{Binding HasCheckError}" Margin="0,6,0,0">
-                            <Border Classes="alerte erreur">
-                                <SelectableTextBlock Text="{Binding CheckError}" TextWrapping="Wrap" FontSize="12"/>
-                            </Border>
-                        </ScrollViewer>
-                        <TextBlock Grid.Row="3" Text="{Binding Summary}" Classes="meta" Margin="2,6,0,0"/>
-                        <GridSplitter Grid.Row="4" ResizeDirection="Rows" Background="Transparent"/>
-                        <ScrollViewer Grid.Row="5" x:Name="RenderScroller" HorizontalScrollBarVisibility="Disabled">
-                            <Border Background="White" CornerRadius="4" HorizontalAlignment="Left"
-                                    BorderBrush="{StaticResource GtDivider}" BorderThickness="1"
-                                    IsVisible="{Binding Rendered, Converter={x:Static ObjectConverters.IsNotNull}}">
-                                <ItemsControl ItemsSource="{Binding Rendered.Parts}"
-                                              Width="{Binding Rendered.Width}" Height="{Binding Rendered.Height}">
+                <!-- Right: the text of the tablature, editable, then its rendering (which follows each change). -->
+                <Grid Grid.Column="2" RowDefinitions="*,8,*">
+                    <Border Classes="bloc" CornerRadius="18" Padding="14,12">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding CodeHints}">
                                     <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <Canvas/>
-                                        </ItemsPanelTemplate>
+                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6"/></ItemsPanelTemplate>
                                     </ItemsControl.ItemsPanel>
-                                    <ItemsControl.Styles>
-                                        <Style Selector="ContentPresenter" x:DataType="services:RenderedPart">
-                                            <Setter Property="Canvas.Left" Value="{Binding X}"/>
-                                            <Setter Property="Canvas.Top" Value="{Binding Y}"/>
-                                        </Style>
-                                    </ItemsControl.Styles>
                                     <ItemsControl.ItemTemplate>
-                                        <DataTemplate x:DataType="services:RenderedPart">
-                                            <Image Source="{Binding Image}" Width="{Binding Width}" Height="{Binding Height}"/>
+                                        <DataTemplate x:DataType="vm:ImportViewModel+CodeHint">
+                                            <Border Background="{StaticResource GtCarteHaute}" BorderBrush="{StaticResource GtDividerFort}" BorderThickness="1"
+                                                    CornerRadius="7" Padding="8,3" ToolTip.Tip="{Binding Hint}">
+                                                <TextBlock Classes="chiffre" FontSize="12" Foreground="{StaticResource GtLabel}" Text="{Binding Code}"/>
+                                            </Border>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                            </Border>
-                        </ScrollViewer>
-                    </Grid>
-                </Border>
+                                <TextBlock Classes="section" FontSize="14" Text="Tablature en texte" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,8,0,0">
+                                <Border Classes="alerte erreur" IsVisible="{Binding HasCheckError}" ToolTip.Tip="{Binding CheckError}">
+                                    <SelectableTextBlock Text="{Binding CheckError}" TextWrapping="Wrap" FontSize="12" MaxLines="3" TextTrimming="CharacterEllipsis"/>
+                                </Border>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Classes="meta" Text="{Binding RemoteControl}" TextTrimming="CharacterEllipsis" MaxWidth="360"
+                                               IsVisible="{Binding RemoteControl, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                               ToolTip.Tip="Serveur MCP de l'appli : Claude Code ou Claude Desktop peut lire et corriger la tablature ouverte ici (voir docs/mcp.md)"/>
+                                    <TextBlock Text="{Binding Summary}" Classes="meta" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+                                </DockPanel>
+                            </StackPanel>
+                            <TextBox Text="{Binding AlphaTex}" AcceptsReturn="True" TextWrapping="NoWrap"
+                                     FontFamily="{StaticResource GtFontMono}" FontSize="13" Background="{StaticResource GtRail}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                     AutomationProperties.Name="Texte de la tablature (alphaTex)"/>
+                        </DockPanel>
+                    </Border>
+                    <GridSplitter Grid.Row="1" ResizeDirection="Rows" Background="Transparent"/>
+                    <Border Grid.Row="2" Classes="bloc" CornerRadius="18" Padding="14,10">
+                        <DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                <TextBlock DockPanel.Dock="Right" Classes="meta" Text="suit chaque modification" VerticalAlignment="Center"/>
+                                <TextBlock Classes="section" FontSize="14" Text="Rendu"/>
+                            </DockPanel>
+                            <!-- The score moves in its frame, as on the song screen. -->
+                            <ScrollViewer x:Name="RenderScroller" HorizontalScrollBarVisibility="Disabled">
+                                <Border Background="White" CornerRadius="4" HorizontalAlignment="Left"
+                                        BorderBrush="{StaticResource GtDivider}" BorderThickness="1"
+                                        IsVisible="{Binding Rendered, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <ItemsControl ItemsSource="{Binding Rendered.Parts}"
+                                                  Width="{Binding Rendered.Width}" Height="{Binding Rendered.Height}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <Canvas/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.Styles>
+                                            <Style Selector="ContentPresenter" x:DataType="services:RenderedPart">
+                                                <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                                                <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                                            </Style>
+                                        </ItemsControl.Styles>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="services:RenderedPart">
+                                                <Image Source="{Binding Image}" Width="{Binding Width}" Height="{Binding Height}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </Grid>
             </Grid>
         </Grid>
     </Border>

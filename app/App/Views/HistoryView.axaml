@@ -1,121 +1,385 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:GuitarTeacher.App.ViewModels"
-             xmlns:controls="using:GuitarTeacher.App.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="1176" d:DesignHeight="640"
+             mc:Ignorable="d" d:DesignWidth="1300" d:DesignHeight="860"
              x:Class="GuitarTeacher.App.Views.HistoryView"
              x:DataType="vm:HistoryViewModel">
 
-    <Border Classes="cellule" Margin="0,0,0,6">
-        <Grid ColumnDefinitions="320,*" ColumnSpacing="10">
-            <!-- Master: the songs played -->
-            <Border Classes="carte" Padding="8,12,8,8">
-                <DockPanel>
-                    <Border DockPanel.Dock="Top" Classes="carte-titre" Margin="6,0,6,4">
-                        <TextBlock Classes="carte-titre" Text="Morceaux joués"/>
-                    </Border>
-                    <TextBlock DockPanel.Dock="Top" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" Classes="meta" Margin="6,4"
-                               Text="Aucune séance enregistrée : jouer un morceau jusqu'au bout (ou « Bilan ») pour la voir ici."/>
-                    <ListBox ItemsSource="{Binding Songs}" SelectedItem="{Binding SelectedSong}">
-                        <ListBox.Styles>
-                            <Style Selector="ListBoxItem">
-                                <Setter Property="Padding" Value="8,8"/>
-                            </Style>
-                        </ListBox.Styles>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="vm:HistoryViewModel+SongLine">
-                                <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </DockPanel>
+    <UserControl.Styles>
+        <Style Selector="TextBlock.note-chiffre">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{StaticResource GtMuted}"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style Selector="TextBlock.note-chiffre.bon">
+            <Setter Property="Foreground" Value="{StaticResource GtNoteJuste}"/>
+        </Style>
+        <Style Selector="TextBlock.score">
+            <Setter Property="FontFamily" Value="{StaticResource GtFontMono}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtAccentInk}"/>
+        </Style>
+        <Style Selector="TextBlock.score.pret">
+            <Setter Property="Foreground" Value="{StaticResource GtNoteJuste}"/>
+        </Style>
+        <Style Selector="Border.barre-score">
+            <Setter Property="Background" Value="{StaticResource GtNoteJuste}"/>
+            <Setter Property="Opacity" Value="0.55"/>
+            <Setter Property="CornerRadius" Value="6,6,2,2"/>
+            <Setter Property="MaxWidth" Value="44"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+        </Style>
+        <Style Selector="Border.barre-score.pret">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <!-- The songs: rows, the chosen one framed in the accent. -->
+        <Style Selector="Button.ligne-morceau">
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="MinHeight" Value="50"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Background" Value="{StaticResource GtCarteHaute}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+        <Style Selector="Button.ligne-morceau.choisi">
+            <Setter Property="Background" Value="{StaticResource GtAccent100}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtAccent}"/>
+        </Style>
+        <Style Selector="Button.ligne-morceau.choisi:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtAccent100}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtAccent}"/>
+        </Style>
+        <!-- Calendar: a day not played in the surface tone, played days in the accent (more opaque = longer). -->
+        <Style Selector="Border.jour">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="CornerRadius" Value="7"/>
+            <Setter Property="Background" Value="{StaticResource GtSurface}"/>
+        </Style>
+        <Style Selector="Border.jour.hors">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Border.jour.aujourdhui">
+            <Setter Property="BorderBrush" Value="{StaticResource GtTitle}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style Selector=":is(UserControl).compact Border.jour">
+            <Setter Property="Height" Value="20"/>
+        </Style>
+        <Style Selector=":is(UserControl).compact TextBlock#Legend">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <!-- Compact (short window): no notes under the figures, a flatter chart, legends folded into tooltips. -->
+        <Style Selector=":is(UserControl).compact TextBlock.note-chiffre">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector="Viewbox#ChartBox">
+            <Setter Property="Height" Value="{x:Static vm:HistoryViewModel.ChartHeight}"/>
+        </Style>
+        <Style Selector=":is(UserControl).compact Viewbox#ChartBox">
+            <Setter Property="Height" Value="96"/>
+        </Style>
+        <Style Selector=":is(UserControl).compact StackPanel#ReadyLegend">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector=":is(UserControl).compact Panel#WorstLegend">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+    </UserControl.Styles>
+
+    <!-- Lot 19, mockup « Historique »: nothing scrolls, the lists go page by page. -->
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="14" Margin="0,0,0,4">
+        <DockPanel>
+            <Border DockPanel.Dock="Right" Classes="inter" Background="{StaticResource GtCarte}" BorderBrush="{StaticResource GtDividerFort}" BorderThickness="1">
+                <StackPanel Orientation="Horizontal">
+                    <Button Classes="segment" Classes.actif="{Binding IsWeek}" Content="7 jours" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:HistoryPeriod.Week}"/>
+                    <Button Classes="segment" Classes.actif="{Binding IsMonth}" Content="30 jours" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:HistoryPeriod.Month}"/>
+                    <Button Classes="segment" Classes.actif="{Binding IsAll}" Content="Depuis le début" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:HistoryPeriod.All}"/>
+                </StackPanel>
             </Border>
+            <TextBlock Classes="ecran-titre" Text="Ta progression"/>
+        </DockPanel>
 
-            <!-- Detail -->
-            <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="10"
-                  IsVisible="{Binding SelectedSong, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <Border Classes="entete">
-                    <StackPanel Orientation="Horizontal" Spacing="12">
-                        <TextBlock Classes="entete-titre" Text="{Binding SelectedSong.Song.Title}"/>
-                        <TextBlock Text="{Binding Summary}" Classes="meta" VerticalAlignment="Center" TextWrapping="Wrap"/>
-                    </StackPanel>
-                </Border>
-
-                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
-                    <Border Classes="carte">
-                        <StackPanel>
-                            <Border Classes="carte-titre" Margin="0,0,0,6">
-                                <TextBlock Classes="carte-titre" Text="Progression"/>
-                            </Border>
-                            <controls:ScoreChart Scores="{Binding Scores}" Height="150"/>
+        <!-- The figures of the period. -->
+        <ItemsControl Grid.Row="1" ItemsSource="{Binding Figures}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="14"/></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:HistoryViewModel+Figure">
+                    <Border Classes="bloc" CornerRadius="18" Padding="18,12">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="muted" FontSize="12.5" Text="{Binding Label}"/>
+                            <TextBlock Classes="grand" FontSize="26" Text="{Binding Value}"/>
+                            <TextBlock Classes="note-chiffre" Classes.bon="{Binding IsGood}" Text="{Binding Note}"/>
                         </StackPanel>
                     </Border>
-                    <Border Grid.Column="1" Classes="carte">
-                        <StackPanel>
-                            <Border Classes="carte-titre" Margin="0,0,0,6">
-                                <TextBlock Classes="carte-titre" Text="Passages les plus ratés (toutes séances)"/>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Grid.Row="2" IsVisible="{Binding IsEmpty}" Classes="muted" FontSize="15" TextWrapping="Wrap" TextAlignment="Center"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560"
+                   Text="Pas encore de séance : joue un morceau jusqu'au bout (ou « Terminer la séance ») pour la voir ici."/>
+
+        <Grid Grid.Row="2" ColumnDefinitions="380,*" ColumnSpacing="16" IsVisible="{Binding !IsEmpty}">
+            <!-- Left: the songs, the days played. -->
+            <Grid RowDefinitions="*,Auto" RowSpacing="16">
+                <Border Classes="bloc" Padding="16,14">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" IsVisible="{Binding SongPages.HasPages}">
+                                <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding SongPages.PreviousCommand}" AutomationProperties.Name="Morceaux précédents">
+                                    <Path Classes="icone" Data="{StaticResource IconChevronGauche}" Width="11" Height="11"/>
+                                </Button>
+                                <TextBlock Classes="chiffre muted" FontSize="12" Text="{Binding SongPages.PageText}" VerticalAlignment="Center"/>
+                                <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding SongPages.NextCommand}" AutomationProperties.Name="Morceaux suivants">
+                                    <Path Classes="icone" Data="{StaticResource IconChevronDroite}" Width="11" Height="11"/>
+                                </Button>
+                            </StackPanel>
+                            <TextBlock Classes="section" Text="Par morceau" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ItemsControl x:Name="SongList" ItemsSource="{Binding SongPages.Items}" ClipToBounds="True">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Spacing="6"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HistoryViewModel+SongLine">
+                                    <Button Classes="ligne-morceau" Classes.choisi="{Binding IsSelected}" ToolTip.Tip="{Binding Label}"
+                                            Command="{Binding $parent[UserControl].((vm:HistoryViewModel)DataContext).SelectSongCommand}" CommandParameter="{Binding}">
+                                        <DockPanel VerticalAlignment="Center">
+                                            <TextBlock DockPanel.Dock="Right" Classes="score" Classes.pret="{Binding IsReady}" Text="{Binding Best}" VerticalAlignment="Center"
+                                                       Margin="10,0,0,0"/>
+                                            <StackPanel Spacing="1">
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource GtTitle}" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Classes="meta" Text="{Binding Meta}"/>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </DockPanel>
+                </Border>
+
+                <Border Grid.Row="1" Classes="bloc" Padding="16,14">
+                    <StackPanel Spacing="8">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="12.5" Text="{Binding CalendarSpan}" VerticalAlignment="Center"/>
+                            <TextBlock Classes="section" Text="Tes jours de jeu"/>
+                        </DockPanel>
+                        <Grid ColumnDefinitions="28,*">
+                            <UniformGrid Grid.Column="1" Rows="1" ColumnSpacing="6">
+                                <UniformGrid.Styles>
+                                    <Style Selector="TextBlock">
+                                        <Setter Property="FontSize" Value="11.5"/>
+                                        <Setter Property="Foreground" Value="{StaticResource GtFaint}"/>
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    </Style>
+                                </UniformGrid.Styles>
+                                <TextBlock Text="lun"/><TextBlock Text="mar"/><TextBlock Text="mer"/><TextBlock Text="jeu"/>
+                                <TextBlock Text="ven"/><TextBlock Text="sam"/><TextBlock Text="dim"/>
+                            </UniformGrid>
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Calendar}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Spacing="6"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HistoryViewModel+WeekRow">
+                                    <Grid ColumnDefinitions="28,*">
+                                        <TextBlock FontSize="11" Foreground="{StaticResource GtFaint}" Text="{Binding Label}" VerticalAlignment="Center"/>
+                                        <ItemsControl Grid.Column="1" ItemsSource="{Binding Days}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="6"/></ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:HistoryViewModel+DayCell">
+                                                    <Panel ToolTip.Tip="{Binding Tip}">
+                                                        <Border Classes="jour" Classes.hors="{Binding !InSpan}"/>
+                                                        <Border Classes="jour" Background="{StaticResource GtAccent}" Opacity="{Binding Opacity}"/>
+                                                        <Border Classes="jour" Background="Transparent" Classes.aujourdhui="{Binding IsToday}"/>
+                                                    </Panel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <StackPanel x:Name="LegendRow" Orientation="Horizontal" Spacing="6" ToolTip.Tip="Moins de 15 min, de 15 à 40 min, 40 min et plus">
+                            <TextBlock x:Name="Legend" Classes="muted" FontSize="12" Text="moins" VerticalAlignment="Center"/>
+                            <Border Width="14" Height="14" CornerRadius="4" Background="{StaticResource GtSurface}"/>
+                            <Border Width="14" Height="14" CornerRadius="4" Background="{StaticResource GtAccent}" Opacity="0.3"/>
+                            <Border Width="14" Height="14" CornerRadius="4" Background="{StaticResource GtAccent}" Opacity="0.6"/>
+                            <Border Width="14" Height="14" CornerRadius="4" Background="{StaticResource GtAccent}"/>
+                            <TextBlock Classes="muted" FontSize="12" Text="plus" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Right: the selected song, then the last sessions. -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,*" RowSpacing="16">
+                <Border Classes="bloc" Padding="20,14">
+                    <Grid ColumnDefinitions="3*,2*" ColumnSpacing="20">
+                        <StackPanel Spacing="8">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Border Width="10" Height="10" CornerRadius="3" Background="{StaticResource GtNoteJuste}"/>
+                                        <TextBlock Classes="meta" Text="score"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <Ellipse Width="10" Height="10" Fill="{StaticResource GtAccent}"/>
+                                        <TextBlock Classes="meta" Text="tempo"/>
+                                    </StackPanel>
+                                    <StackPanel x:Name="ReadyLegend" Orientation="Horizontal" Spacing="6" ToolTip.Tip="Une séance au-dessus de 90 % : le tempo peut monter">
+                                        <Border Width="14" Height="1" Background="{StaticResource GtHoverBorder}" VerticalAlignment="Center"/>
+                                        <TextBlock Classes="meta" Text="90 % : prêt à accélérer"/>
+                                    </StackPanel>
+                                </StackPanel>
+                                <TextBlock Classes="section" Text="{Binding SelectedSong.Title, StringFormat='{}{0}, séance après séance', FallbackValue=''}"
+                                           TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Summary}"/>
+                            </DockPanel>
+                            <Border BorderBrush="{StaticResource GtDividerFort}" BorderThickness="0,0,0,1" Padding="4,0">
+                                <Viewbox x:Name="ChartBox" Stretch="Fill">
+                                <Panel Height="{x:Static vm:HistoryViewModel.ChartHeight}" Width="{Binding $parent[Border].Bounds.Width}">
+                                    <Border VerticalAlignment="Top" Margin="{Binding ReadyLineMargin}" BorderBrush="{StaticResource GtHoverBorder}"
+                                            BorderThickness="0,1,0,0"/>
+                                    <ItemsControl ItemsSource="{Binding Chart}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="10"/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="vm:HistoryViewModel+ChartColumn">
+                                                <Panel ToolTip.Tip="{Binding Tip}" Background="Transparent">
+                                                    <Border Classes="barre-score" Classes.pret="{Binding IsReady}" Height="{Binding ScoreHeight}"/>
+                                                    <Ellipse Width="10" Height="10" Fill="{StaticResource GtAccent}" VerticalAlignment="Bottom"
+                                                             HorizontalAlignment="Center" Margin="{Binding TempoMargin}"/>
+                                                </Panel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Panel>
+                                </Viewbox>
                             </Border>
-                            <ItemsControl ItemsSource="{Binding WorstBars}">
+                            <ItemsControl ItemsSource="{Binding Chart}" Margin="4,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="10"/></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="x:String">
-                                        <Border BorderBrush="{StaticResource GtRowDivider}" BorderThickness="0,0,0,1" Padding="0,6">
-                                            <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                    <DataTemplate x:DataType="vm:HistoryViewModel+ChartColumn">
+                                        <TextBlock Classes="chiffre" FontSize="11" Foreground="{StaticResource GtFaint}" Text="{Binding Label}" HorizontalAlignment="Center"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Border Classes="conseil" IsVisible="{Binding Advice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <TextBlock Text="{Binding Advice}"/>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Spacing="6">
+                            <TextBlock Classes="section" Text="Passages qui résistent"/>
+                            <TextBlock Classes="muted" FontSize="12.5" TextWrapping="Wrap" IsVisible="{Binding !Worst.Count}"
+                                       Text="Aucune faute enregistrée sur ce morceau."/>
+                            <ItemsControl ItemsSource="{Binding Worst}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><StackPanel Spacing="6"/></ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:HistoryViewModel+WorstLine">
+                                        <Border Classes="tuile" Padding="12,8" ToolTip.Tip="{Binding Counts}">
+                                            <StackPanel Spacing="5">
+                                                <DockPanel>
+                                                    <Button DockPanel.Dock="Right" Classes="plat" Content="Boucler" FontSize="12.5" Foreground="{StaticResource GtAccentInk}"
+                                                            Command="{Binding $parent[UserControl].((vm:HistoryViewModel)DataContext).LoopBarCommand}" CommandParameter="{Binding}"
+                                                            ToolTip.Tip="Ouvre le morceau avec cette mesure en boucle"/>
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource GtTitle}" VerticalAlignment="Center"/>
+                                                </DockPanel>
+                                                <Border CornerRadius="4" ClipToBounds="True" Height="8" Background="{StaticResource GtSurface}">
+                                                    <Viewbox Stretch="Fill">
+                                                        <StackPanel Orientation="Horizontal" Width="100" Height="8">
+                                                            <Border Width="{Binding Wrong}" Background="{StaticResource GtNoteFausse}"/>
+                                                            <Border Width="{Binding Timing}" Background="{StaticResource GtNoteDecalee}"/>
+                                                            <Border Width="{Binding NotHeard}" Background="{StaticResource GtNoteOubliee}"/>
+                                                        </StackPanel>
+                                                    </Viewbox>
+                                                </Border>
+                                                <TextBlock Classes="meta" Text="{Binding Detail}" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
                                         </Border>
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                            <Panel x:Name="WorstLegend">
+                            <WrapPanel ItemSpacing="12" IsVisible="{Binding Worst.Count}">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Border Width="9" Height="9" CornerRadius="2" Background="{StaticResource GtNoteFausse}"/>
+                                    <TextBlock Classes="muted" FontSize="11.5" Text="fausses ou en trop"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Border Width="9" Height="9" CornerRadius="2" Background="{StaticResource GtNoteDecalee}"/>
+                                    <TextBlock Classes="muted" FontSize="11.5" Text="hors du temps"/>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Border Width="9" Height="9" CornerRadius="2" Background="{StaticResource GtNoteOubliee}"/>
+                                    <TextBlock Classes="muted" FontSize="11.5" Text="non entendues"/>
+                                </StackPanel>
+                            </WrapPanel>
+                            </Panel>
                         </StackPanel>
-                    </Border>
-                </Grid>
+                    </Grid>
+                </Border>
 
-                <!-- Sessions: a table with its header in the accent. -->
-                <Border Grid.Row="2" Classes="carte" Padding="12,10,12,8">
+                <!-- The last sessions, page by page. -->
+                <Border Grid.Row="1" Classes="bloc" Padding="20,14">
                     <DockPanel>
-                        <Border DockPanel.Dock="Top" Classes="carte-titre" Margin="4,0,4,8">
-                            <TextBlock Classes="carte-titre" Text="Séances"/>
-                        </Border>
-                        <Border DockPanel.Dock="Top" Background="{StaticResource GtCarteHaute}" CornerRadius="10,10,0,0" Padding="10,7">
-                            <Grid ColumnDefinitions="140,70,60,*" ColumnSpacing="10">
-                                <Grid.Styles>
-                                    <Style Selector="TextBlock">
-                                        <Setter Property="Foreground" Value="{StaticResource GtMuted}"/>
-                                        <Setter Property="FontWeight" Value="Bold"/>
-                                        <Setter Property="FontSize" Value="12.5"/>
-                                    </Style>
-                                </Grid.Styles>
-                                <TextBlock Text="Date"/>
-                                <TextBlock Grid.Column="1" Text="Tempo"/>
-                                <TextBlock Grid.Column="2" Text="Score"/>
-                                <TextBlock Grid.Column="3" Text="Détail"/>
-                            </Grid>
-                        </Border>
-                        <Border BorderBrush="{StaticResource GtDivider}" BorderThickness="1,0,1,1" CornerRadius="0,0,6,6">
-                            <ListBox ItemsSource="{Binding Sessions}">
-                                <ListBox.Styles>
-                                    <Style Selector="ListBoxItem">
-                                        <Setter Property="Padding" Value="10,0"/>
-                                        <Setter Property="MinHeight" Value="38"/>
-                                        <Setter Property="BorderBrush" Value="{StaticResource GtRowDivider}"/>
-                                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
-                                    </Style>
-                                </ListBox.Styles>
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:HistoryViewModel+SessionLine">
-                                        <Grid ColumnDefinitions="140,70,60,*" ColumnSpacing="10" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding Date}" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="1" Text="{Binding Tempo}" Classes="muted" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="2" Text="{Binding Score}" FontWeight="Bold" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="3" Text="{Binding Details}" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
+                                <Border Classes="inter">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Classes="segment" Classes.actif="{Binding RecentAllSongs}" Content="Tous les morceaux" MinHeight="30" Command="{Binding ShowRecentOfAllCommand}"/>
+                                        <Button Classes="segment" Classes.actif="{Binding RecentOfSong}" Content="Ce morceau" MinHeight="30" Command="{Binding ShowRecentOfSongCommand}"/>
+                                    </StackPanel>
+                                </Border>
+                                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding RecentPages.HasPages}">
+                                    <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding RecentPages.PreviousCommand}" AutomationProperties.Name="Séances plus récentes">
+                                        <Path Classes="icone" Data="{StaticResource IconChevronGauche}" Width="11" Height="11"/>
+                                    </Button>
+                                    <TextBlock Classes="chiffre muted" FontSize="12" Text="{Binding RecentPages.PageText}" VerticalAlignment="Center"/>
+                                    <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding RecentPages.NextCommand}" AutomationProperties.Name="Séances plus anciennes">
+                                        <Path Classes="icone" Data="{StaticResource IconChevronDroite}" Width="11" Height="11"/>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                            <TextBlock Classes="section" Text="Dernières séances" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ItemsControl x:Name="RecentList" ItemsSource="{Binding RecentPages.Items}" ClipToBounds="True">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Spacing="6"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:HistoryViewModel+SessionLine">
+                                    <Border Classes="tuile" Padding="12,0" Height="40" CornerRadius="10" ToolTip.Tip="{Binding Details}">
+                                        <Grid ColumnDefinitions="140,*,56,80,56,Auto" ColumnSpacing="12">
+                                            <TextBlock Classes="muted" FontSize="13" Text="{Binding Date}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Song}" Foreground="{StaticResource GtTitle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Classes="chiffre" FontSize="13" Foreground="{StaticResource GtLabel}" Text="{Binding Tempo}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="3" Classes="muted" FontSize="13" Text="{Binding Mode}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="4" Classes="score" Classes.pret="{Binding IsReady}" FontSize="13" Text="{Binding Score}" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="5" Classes="plat" Content="Ouvrir" FontSize="12.5" Foreground="{StaticResource GtAccentInk}"
+                                                    Command="{Binding $parent[UserControl].((vm:HistoryViewModel)DataContext).OpenSessionCommand}" CommandParameter="{Binding}"
+                                                    ToolTip.Tip="Ouvre ce morceau dans l'écran Morceau"/>
                                         </Grid>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                        </Border>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </DockPanel>
                 </Border>
             </Grid>
         </Grid>
-    </Border>
+    </Grid>
 </UserControl>

@@ -13,6 +13,8 @@ public partial class ImportView : UserControl
     public ImportView()
     {
         InitializeComponent();
+        // Below this height the screen is compact (lot 19).
+        SizeChanged += (_, e) => Classes.Set("compact", e.NewSize.Height < 720);
         resizeDebounce = new DispatcherTimer(TimeSpan.FromMilliseconds(250), DispatcherPriority.Background, (_, _) => RenderNow());
         RenderScroller.SizeChanged += (_, _) => RenderSoon();
         // A tablature opened while another screen shows (a recording's draft) renders once this one is laid out.

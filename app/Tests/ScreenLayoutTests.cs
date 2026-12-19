@@ -121,7 +121,7 @@ public class ScreenLayoutTests
         var vm = new TunerViewModel();
         Assert.True(vm.ShowVuMeter);
         Assert.False(vm.ShowBar);
-        Assert.False(vm.ShowNotes);
+        Assert.True(vm.ShowNotes); // lot 19: the column of recognised notes is shown, and can be folded
         Assert.Equal(TunerViewModel.NeedleRestAngle, vm.NeedleAngle);
 
         vm.OnEngineEvent(new GtEvent { Type = GtEventType.Pitch, Midi = 45, Cents = 12, TimeSeconds = 1 });
@@ -135,6 +135,6 @@ public class ScreenLayoutTests
         vm.ShowBarViewCommand.Execute(null);
         Assert.True(vm.ShowBar);
         vm.ToggleNotesCommand.Execute(null);
-        Assert.True(vm.ShowNotes);
+        Assert.False(vm.ShowNotes);
     }
 }

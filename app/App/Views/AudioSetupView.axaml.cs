@@ -10,6 +10,8 @@ public partial class AudioSetupView : UserControl
     public AudioSetupView()
     {
         InitializeComponent();
+        // Below this height the screen is compact (lot 19): secondary lines fold into tooltips.
+        SizeChanged += (_, e) => Classes.Set("compact", e.NewSize.Height < 720);
     }
 
     private async void OnSimulateInputClick(object? sender, RoutedEventArgs e)

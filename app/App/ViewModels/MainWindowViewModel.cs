@@ -36,6 +36,9 @@ public partial class MainWindowViewModel : ViewModelBase
             SelectedTabIndex = TabNames.ToList().IndexOf("ai");
         };
         AiSettings.BackRequested += () => SelectedTabIndex = TabNames.ToList().IndexOf("import");
+        Library.ContinueRequested += (path, from, to) => PlayFrom(path, from, to);
+        if (History is { } h)
+            h.PlayRequested += (path, from, to) => PlayFrom(path, from, to, play: false);
         Record = record ?? new RecordViewModel();
         // Recording borrows the transport from the song, then gives it back.
         Record.EngineLent += lent => Song.LendEngine(lent);
@@ -55,6 +58,30 @@ public partial class MainWindowViewModel : ViewModelBase
             // All strings in tune: the guitar is in the song's tuning.
             Song.TuningVerified += tuning => t.SelectedTuning = t.Choice(tuning);
         }
+    }
+
+    /// <summary>
+    /// Lot 19: opens a song on the song screen, on a loop of bars if given (clamped to the song), and
+    /// with <paramref name="play"/> plays it full screen (« Continuer » of the library).
+    /// </summary>
+    public void PlayFrom(string path, int? fromBar, int? toBar, bool play = true)
+    {
+        if (!Song.Open(path))
+        {
+            SelectedTabIndex = TabNames.ToList().IndexOf("song"); // the song screen says why
+            return;
+        }
+        SelectedTabIndex = TabNames.ToList().IndexOf("song"); // first: leaving a tab leaves full screen
+        if (fromBar is { } from && Song.BarCount > 0)
+        {
+            int start = Math.Clamp(from, 1, Song.BarCount);
+            int end = Math.Clamp(toBar ?? from, start, Song.BarCount);
+            Song.LoopFromBar = start;
+            Song.LoopToBar = end;
+            Song.LoopEnabled = true;
+        }
+        if (play)
+            Song.StartPlayingCommand.Execute(null);
     }
 
     /// <summary>Recording a tablature by playing (lot 11).</summary>

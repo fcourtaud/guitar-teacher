@@ -190,6 +190,19 @@ Vérifié en automatique avec une horloge simulée. Reste à faire avec la guita
 - [ ] Mode attente : laisser la partition attendre 2 minutes sans jouer, puis finir la séance. La durée du bilan ne doit compter qu'environ 30 s de cette attente.
 - [ ] Une séance avec une longue pause au milieu : la durée affichée dans l'Historique ne compte pas la pause.
 
+## 19/12 — lot 19 : Bibliothèque, Accordeur, Historique, Audio, Enregistrer, Éditeur redessinés
+
+Vérifié par captures (sombre, clair, 1440 × 900 et 1100 × 700) et par les tests ; l'interface audio ne s'ouvrait pas pendant l'essai (Focusrite, erreur 0x54f). Reste à faire avec la guitare :
+
+- [ ] Bibliothèque : après une séance, la carte « Reprendre » montre ce morceau, « arrêtée mesure N » (ou la boucle jouée) et les mesures à revoir ; « Continuer » ouvre le morceau en plein écran, sur la boucle de la dernière séance, et lance la lecture.
+- [ ] Accordeur : jouer chaque corde à vide. La case de la corde s'encadre, dit « Juste », « Trop haut, desserre » ou « Trop bas, serre », et la consigne en clair suit le vumètre. Les cases gardent leur état quand la note s'arrête.
+- [ ] Accordeur : « Notes reconnues » suit le jeu, avec l'écart en cents en vert quand il est juste.
+- [ ] Historique : la séance jouée apparaît dans « Dernières séances », dans le calendrier (aujourd'hui) et dans le graphique du morceau ; « Boucler » sur une mesure qui résiste ouvre le morceau avec cette mesure en boucle.
+- [ ] Audio : le niveau de la guitare bouge, le trait ambre garde l'attaque la plus forte quelques secondes, et le conseil de gain correspond au voyant de la Scarlett (vert, orange au plus fort, jamais rouge).
+- [ ] Audio : sur une interface jamais calée, l'encadré « Pas encore calé avec cette interface » s'affiche ; après « Caler maintenant », il laisse place à la latence calibrée.
+- [ ] Audio : « Outils » ouvre l'enregistrement brut, le WAV rejoué et le mode contributeur ; tout marche comme avant.
+- [ ] Enregistrer : pendant la prise, les temps de la mesure s'allument l'un après l'autre au rythme du métronome ; à l'arrêt, le brouillon s'ouvre dans l'éditeur, et « Corriger dans l'éditeur » le rouvre.
+
 ## 19/12 — écran « Modèle d'IA » (sans la guitare)
 
 - [ ] Éditeur → « Modèle d'IA » : choisir le service, coller la clé, « Enregistrer ». La clé disparaît du champ et « Clé enregistrée dans le Gestionnaire d'identifiants de Windows » s'affiche.

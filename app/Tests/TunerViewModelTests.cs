@@ -45,9 +45,59 @@ public class TunerViewModelTests
         vm.OnEngineEvent(new GtEvent { Type = GtEventType.NoteOn, Midi = 40, TimeSeconds = 0.5 });
         vm.OnEngineEvent(new GtEvent { Type = GtEventType.NoteOn, Midi = 52, TimeSeconds = 1.0 });
 
-        Assert.StartsWith("E3", vm.RecentNotes[0]);
-        Assert.StartsWith("E2", vm.RecentNotes[1]);
+        Assert.StartsWith("E3", vm.RecentNotes[0].Detail);
+        Assert.StartsWith("E2", vm.RecentNotes[1].Detail);
     }
+
+    [Fact]
+    public void RecognisedNotes_SayTheirGap_AndKeepTheLastTen()
+    {
+        var vm = new TunerViewModel();
+        for (int i = 0; i < 12; i++)
+            vm.OnEngineEvent(new GtEvent { Type = GtEventType.NoteOn, Midi = 45, Cents = i == 11 ? -9 : 2, TimeSeconds = i });
+
+        Assert.Equal(TunerViewModel.RecentCount, vm.RecentNotes.Count);
+        Assert.Equal(("A2", "−9 c", false), (vm.RecentNotes[0].Note, vm.RecentNotes[0].Cents, vm.RecentNotes[0].InTune));
+        Assert.Equal(("+2 c", true), (vm.RecentNotes[1].Cents, vm.RecentNotes[1].InTune));
+    }
+
+    [Fact]
+    public void Strings_KeepTheirStateOnceHeard_AndTheAdviceSaysWhichWayToTurn()
+    {
+        var vm = new TunerViewModel();
+        Assert.Equal(["Corde 6", "Corde 5", "Corde 4", "Corde 3", "Corde 2", "Corde 1"], vm.Strings.Select(s => s.NumberText));
+        Assert.All(vm.Strings, s => Assert.Equal("Pas encore jouée", s.StateText));
+
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Pitch, Midi = 40, Cents = -2, TimeSeconds = 1 }); // E2, in tune
+        Assert.Equal("Juste, passe à la corde suivante", vm.Verdict);
+        Assert.Equal("Juste", vm.Strings[0].StateText);
+
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Pitch, Midi = 45, Cents = 18, TimeSeconds = 2 }); // A2, a bit high
+        Assert.Equal("Un peu trop haut : desserre doucement", vm.Verdict);
+        Assert.Equal("Trop haut, desserre", vm.Strings[1].StateText);
+        Assert.True(vm.Strings[1].IsOff);
+
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Pitch, Midi = 50, Cents = -31, TimeSeconds = 3 }); // D3, low
+        Assert.Equal("Trop bas : serre", vm.Verdict);
+        Assert.Equal("Trop bas, serre", vm.Strings[2].StateText);
+
+        // The display clears, the strings keep what was heard.
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Level, TimeSeconds = 4 });
+        Assert.Equal("", vm.Verdict);
+        Assert.True(vm.Strings[0].IsInTune);
+        Assert.False(vm.Strings[3].IsHeard);
+
+        // A new tuning starts unheard.
+        vm.SelectedTuning = vm.Choices[1];
+        Assert.All(vm.Strings, s => Assert.False(s.IsHeard));
+    }
+
+    [Theory]
+    [InlineData(4.9, "Juste, passe à la corde suivante")]
+    [InlineData(-12, "Un peu trop bas : serre doucement")]
+    [InlineData(35, "Trop haut : desserre")]
+    public void Verdict_TightensWhatIsLow_AndLoosensWhatIsHigh(double cents, string verdict) =>
+        Assert.Equal(verdict, TunerViewModel.VerdictFor(cents));
 }
 
 public class NoteNamesTests

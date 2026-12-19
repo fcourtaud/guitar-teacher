@@ -3,108 +3,217 @@
              xmlns:vm="using:GuitarTeacher.App.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="1176" d:DesignHeight="640"
+             mc:Ignorable="d" d:DesignWidth="1300" d:DesignHeight="860"
              x:Class="GuitarTeacher.App.Views.LibraryView"
              x:DataType="vm:LibraryViewModel">
 
-    <Border Classes="cellule" Margin="0,0,0,6">
-        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
-            <Border Classes="entete">
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                        <TextBox Text="{Binding Filter}" Width="280" Watermark="Rechercher un titre, un artiste, un fichier"
-                                 VerticalContentAlignment="Center"/>
-                        <Button Classes="principal" Click="OnAddClick"
-                                ToolTip.Tip="Ajoute un fichier Guitar Pro ou alphaTex : il est gardé dans la base locale">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <Path Classes="icone" Data="{StaticResource IconDossier}" Width="14" Height="14"/>
-                                <TextBlock Text="Ajouter un morceau…"/>
+    <UserControl.Styles>
+        <Style Selector="Border.barre-tendance">
+            <Setter Property="Background" Value="{StaticResource GtAccent}"/>
+            <Setter Property="Opacity" Value="0.35"/>
+            <Setter Property="CornerRadius" Value="5,5,2,2"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+        </Style>
+        <Style Selector="Border.barre-tendance.derniere">
+            <Setter Property="Opacity" Value="1"/>
+        </Style>
+        <!-- Compact (short window): the resume card loses its passages. -->
+        <Style Selector=":is(UserControl).compact ItemsControl#ResumeBarsList">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+        <Style Selector=":is(UserControl).compact TextBlock#ResumeTitleText">
+            <Setter Property="FontSize" Value="24"/>
+        </Style>
+    </UserControl.Styles>
+
+    <!-- Lot 19, mockup « Bibliothèque »: resume card, filter pills, cards shown page by page (nothing scrolls). -->
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="14" Margin="0,0,0,4">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <TextBox Text="{Binding Filter}" Width="320" MinHeight="44" PlaceholderText="Titre, artiste, fichier"
+                         VerticalContentAlignment="Center" AutomationProperties.Name="Rechercher">
+                    <TextBox.InnerLeftContent>
+                        <Path Classes="icone" Data="M11 4a7 7 0 1 0 0.01 0z M20 20l-3.5 -3.5" Stroke="{StaticResource GtMuted}"
+                              Width="16" Height="16" Margin="12,0,0,0"/>
+                    </TextBox.InnerLeftContent>
+                </TextBox>
+                <Button Classes="principal" Click="OnAddClick" MinHeight="44"
+                        ToolTip.Tip="Ajoute un fichier Guitar Pro ou alphaTex : il est gardé dans la base locale">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Path Classes="icone" Data="M12 5v14 M5 12h14" Width="14" Height="14" StrokeThickness="2.4"/>
+                        <TextBlock Text="Ajouter un morceau"/>
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                <TextBlock Classes="ecran-titre" Text="Ton répertoire"/>
+                <TextBlock Classes="meta" Text="{Binding CountText}" VerticalAlignment="Center" FontSize="13"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Classes="alerte" Classes.erreur="{Binding HasError}"
+                IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Classes="plat" Command="{Binding ClearStatusCommand}" AutomationProperties.Name="Fermer le message">
+                    <Path Classes="icone" Data="{StaticResource IconFermer}" Width="12" Height="12"/>
+                </Button>
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Resume where the last session stopped. -->
+        <Border Grid.Row="2" Classes="bloc" Padding="22,18" CornerRadius="24" BorderBrush="{StaticResource GtInfoBord}"
+                IsVisible="{Binding HasResume}">
+            <Grid ColumnDefinitions="2*,*" ColumnSpacing="24">
+                <StackPanel Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Classes="surtitre" Text="REPRENDRE LÀ OÙ TU T'ES ARRÊTÉ"/>
+                    <StackPanel Spacing="4">
+                        <TextBlock x:Name="ResumeTitleText" Classes="grand" FontSize="30" Text="{Binding ResumeTitle}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Classes="muted" Text="{Binding ResumeDetail}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                    <ItemsControl x:Name="ResumeBarsList" ItemsSource="{Binding ResumeBars}"
+                                  ToolTip.Tip="Les mesures où l'historique compte le plus de fautes">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="6"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Border Classes="puce claire" Padding="12,6"><TextBlock Text="{Binding}"/></Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,2,0,0">
+                        <Button Classes="principal" Command="{Binding ContinueCommand}" MinHeight="48" Padding="22,0"
+                                ToolTip.Tip="Ouvre le morceau et le joue en plein écran, sur la boucle de la dernière séance s'il y en avait une">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Path Classes="icone plein" Data="{StaticResource IconLecture}" Width="14" Height="14"/>
+                                <TextBlock Text="{Binding ContinueText}" FontSize="15"/>
                             </StackPanel>
                         </Button>
+                        <Button Classes="ghost" MinHeight="48" Padding="18,0" Content="Ouvrir sans jouer" FontSize="14"
+                                Command="{Binding OpenResumeCommand}" ToolTip.Tip="Ouvre le morceau dans l'écran Morceau, pour préparer la séance"/>
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                        <TextBlock Classes="entete-titre" Text="Bibliothèque"/>
-                        <TextBlock Classes="meta" Text="{Binding CountText}" VerticalAlignment="Center"/>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
+                </StackPanel>
+                <Border x:Name="TrendPanel" Grid.Column="1" Background="{StaticResource GtPage}" CornerRadius="18" Padding="20,16">
+                    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="10">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Classes="meta" FontSize="12.5" Text="score"/>
+                            <TextBlock Classes="section" FontSize="14" Text="{Binding TrendTitle}"/>
+                        </DockPanel>
+                        <ItemsControl Grid.Row="1" ItemsSource="{Binding Trend}" Height="96" VerticalAlignment="Bottom">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="8"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:LibraryViewModel+TrendBar">
+                                    <StackPanel VerticalAlignment="Bottom" Spacing="4">
+                                        <TextBlock Classes="chiffre meta" FontSize="10.5" Text="{Binding Value}" HorizontalAlignment="Center"/>
+                                        <Border Classes="barre-tendance" Classes.derniere="{Binding IsLast}" Height="{Binding Height}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Grid.Row="2" Classes="meta" FontSize="12.5" Text="{Binding TrendCaption}" TextWrapping="Wrap"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
 
-            <Border Grid.Row="1" Classes="alerte" Classes.erreur="{Binding HasError}"
-                    IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
-                <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
-            </Border>
+        <!-- Filter pills, and the page arrows. -->
+        <DockPanel Grid.Row="3" IsVisible="{Binding !IsEmpty}">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <TextBlock Classes="muted" FontSize="13" Text="Trié par dernière séance" VerticalAlignment="Center"/>
+                <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding Pages.HasPages}">
+                    <Button Classes="page" Command="{Binding Pages.PreviousCommand}" AutomationProperties.Name="Page précédente">
+                        <Path Classes="icone" Data="{StaticResource IconChevronGauche}" Width="12" Height="12"/>
+                    </Button>
+                    <TextBlock Classes="chiffre" FontSize="13" Text="{Binding Pages.PageText}" VerticalAlignment="Center"/>
+                    <Button Classes="page" Command="{Binding Pages.NextCommand}" AutomationProperties.Name="Page suivante">
+                        <Path Classes="icone" Data="{StaticResource IconChevronDroite}" Width="12" Height="12"/>
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Shelves}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LibraryViewModel+ShelfChip">
+                        <Button Classes="filtre" Classes.choisi="{Binding IsSelected}"
+                                Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).PickShelfCommand}"
+                                CommandParameter="{Binding Shelf}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Label}"/>
+                                <TextBlock Classes="chiffre" FontSize="12" Opacity="0.7" Text="{Binding Count}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </DockPanel>
 
-            <Border Grid.Row="2" Classes="carte" Padding="12,12,12,8">
-                <Panel>
-                    <TextBlock IsVisible="{Binding IsEmpty}" Classes="meta" FontSize="14" TextWrapping="Wrap" TextAlignment="Center"
-                               HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520"
-                               Text="La bibliothèque est vide. « Ajouter un morceau… », ou ouvrir un morceau depuis l'écran Morceau : il y est gardé, avec son historique."/>
-                    <DockPanel IsVisible="{Binding !IsEmpty}">
-                        <!-- Table: header in the accent, rows of 44 px; double-click or « Jouer » opens the song. -->
-                        <Border DockPanel.Dock="Top" Background="{StaticResource GtCarteHaute}" CornerRadius="10,10,0,0" Padding="12,7">
-                            <Grid ColumnDefinitions="*,170,60,90,64,70,130,170" ColumnSpacing="10">
-                                <Grid.Styles>
-                                    <Style Selector="TextBlock">
-                                        <Setter Property="Foreground" Value="{StaticResource GtMuted}"/>
-                                        <Setter Property="FontWeight" Value="Bold"/>
-                                        <Setter Property="FontSize" Value="12.5"/>
-                                    </Style>
-                                </Grid.Styles>
-                                <TextBlock Text="Titre"/>
-                                <TextBlock Grid.Column="1" Text="Artiste"/>
-                                <TextBlock Grid.Column="2" Text="Format"/>
-                                <TextBlock Grid.Column="3" Text="Ajouté le"/>
-                                <TextBlock Grid.Column="4" Text="Séances"/>
-                                <TextBlock Grid.Column="5" Text="Meilleur"/>
-                                <TextBlock Grid.Column="6" Text="Dernière séance"/>
+        <!-- The cards of the page: as many columns and rows as the room allows (set by the code-behind). -->
+        <Panel Grid.Row="4" x:Name="CardsArea">
+            <TextBlock IsVisible="{Binding IsEmpty}" Classes="muted" FontSize="15" TextWrapping="Wrap" TextAlignment="Center"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560"
+                       Text="Ta bibliothèque est vide. « Ajouter un morceau », ou ouvrir un morceau depuis l'écran Morceau : il y est gardé, avec son historique."/>
+            <TextBlock IsVisible="{Binding NoMatch}" Classes="muted" FontSize="15" TextWrapping="Wrap" TextAlignment="Center"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560"
+                       Text="Aucun morceau ne correspond à cette recherche ou à ce filtre."/>
+            <ItemsControl x:Name="Cards" ItemsSource="{Binding Pages.Items}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid x:Name="CardsGrid" Columns="4" Rows="2" ColumnSpacing="14" RowSpacing="14"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LibraryViewModel+LibraryLine">
+                        <Button Classes="carte-bouton" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).PlayCommand}"
+                                CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}">
+                            <ToolTip.Tip>
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{Binding Details}"/>
+                                    <TextBlock Classes="meta" Text="Clic droit : retirer de la bibliothèque (l'historique est gardé)"/>
+                                </StackPanel>
+                            </ToolTip.Tip>
+                            <Button.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="{Binding Action}" Click="OnPlayMenuClick"/>
+                                    <MenuItem Header="Retirer de la bibliothèque" Click="OnRemoveMenuClick" ToolTip.Tip="Son historique est gardé"/>
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                            <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="8">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                    <StackPanel Spacing="2">
+                                        <TextBlock Classes="grand" FontSize="19" Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Classes="muted" FontSize="13" Text="{Binding Artist}" TextTrimming="CharacterEllipsis"
+                                                   IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                        <TextBlock Classes="muted" FontSize="13" Text="{Binding FileName}" TextTrimming="CharacterEllipsis"
+                                                   IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Classes="puce" Classes.accent="{Binding IsPlayed}" Classes.juste="{Binding IsMastered}"
+                                            VerticalAlignment="Top">
+                                        <TextBlock Text="{Binding Tag}" FontSize="12" FontWeight="SemiBold"/>
+                                    </Border>
+                                </Grid>
+                                <StackPanel Grid.Row="2" Spacing="6">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Classes="chiffre" FontSize="12.5" Foreground="{StaticResource GtTitle}" Text="{Binding Best}"/>
+                                        <TextBlock Classes="muted" FontSize="12.5" Text="{Binding ProgressLabel}"/>
+                                    </DockPanel>
+                                    <ProgressBar Minimum="0" Maximum="1" Value="{Binding BestFraction}" Height="6" MinHeight="6" CornerRadius="3"
+                                                 Classes="accent" Classes.juste="{Binding IsMastered}"/>
+                                </StackPanel>
+                                <DockPanel Grid.Row="3">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Text="{Binding Action}" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource GtAccentInk}"/>
+                                        <Path Classes="icone plein" Data="{StaticResource IconLecture}" Width="10" Height="10" Fill="{StaticResource GtAccentInk}"/>
+                                    </StackPanel>
+                                    <TextBlock Classes="muted" FontSize="12.5" Text="{Binding Meta}" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
                             </Grid>
-                        </Border>
-                        <Border BorderBrush="{StaticResource GtDivider}" BorderThickness="1,0,1,1" CornerRadius="0,0,6,6">
-                            <ListBox x:Name="SongList" ItemsSource="{Binding Songs}" SelectedItem="{Binding SelectedSong}"
-                                     DoubleTapped="OnSongDoubleTapped">
-                                <ListBox.Styles>
-                                    <Style Selector="ListBoxItem">
-                                        <Setter Property="Padding" Value="12,0"/>
-                                        <Setter Property="MinHeight" Value="44"/>
-                                        <Setter Property="BorderBrush" Value="{StaticResource GtRowDivider}"/>
-                                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
-                                    </Style>
-                                </ListBox.Styles>
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:LibraryViewModel+LibraryLine">
-                                        <Grid ColumnDefinitions="*,170,60,90,64,70,130,170" ColumnSpacing="10" VerticalAlignment="Center">
-                                            <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                                <TextBlock Text="{Binding FileName}" Classes="meta" TextTrimming="CharacterEllipsis"/>
-                                            </StackPanel>
-                                            <TextBlock Grid.Column="1" Text="{Binding Artist}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
-                                            <TextBlock Grid.Column="2" Text="{Binding Format}" Classes="muted" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="3" Text="{Binding Added}" Classes="muted" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="4" Text="{Binding Sessions}" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="5" Text="{Binding Best}" FontWeight="Bold" VerticalAlignment="Center"/>
-                                            <TextBlock Grid.Column="6" Text="{Binding LastPlayed}" Classes="muted" VerticalAlignment="Center"/>
-                                            <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                <Button Classes="principal" MinHeight="28" Padding="10,0" FontSize="13"
-                                                        Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).PlayCommand}"
-                                                        CommandParameter="{Binding}" AutomationProperties.Name="Jouer">
-                                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                                        <Path Classes="icone plein" Data="{StaticResource IconLecture}" Width="10" Height="10"/>
-                                                        <TextBlock Text="Jouer"/>
-                                                    </StackPanel>
-                                                </Button>
-                                                <Button Classes="ghost" Content="Retirer"
-                                                        Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).RemoveCommand}"
-                                                        CommandParameter="{Binding}"
-                                                        ToolTip.Tip="Retire le morceau de la bibliothèque ; son historique est gardé"/>
-                                            </StackPanel>
-                                        </Grid>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                        </Border>
-                    </DockPanel>
-                </Panel>
-            </Border>
-        </Grid>
-    </Border>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Panel>
+    </Grid>
 </UserControl>

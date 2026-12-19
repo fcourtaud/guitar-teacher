@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -43,6 +44,83 @@ public partial class RecordViewModel : ViewModelBase
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GuitarTeacher", "partitions");
         selectedTimeSignature = TimeSignatures[0];
         selectedGrid = Grids[0];
+        RebuildBeats();
+    }
+
+    // --- Lot 19: the screen redrawn from the mockup --------------------------------------------------
+
+    /// <summary>Tempo step of the − and + buttons, in beats per minute.</summary>
+    public const int TempoStep = 4;
+
+    public const int MinTempo = 30, MaxTempo = 300;
+
+    /// <summary>A beat of the bar, lit while it is played.</summary>
+    public sealed partial class BeatLight(int number) : ObservableObject
+    {
+        public int Number { get; } = number;
+        [ObservableProperty] private bool isCurrent;
+    }
+
+    /// <summary>The beats of the bar (lit one by one during a take).</summary>
+    public ObservableCollection<BeatLight> Beats { get; } = [];
+
+    /// <summary>The draft of the last take, to open it again in the editor.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(OpenDraftCommand))]
+    private string? lastDraftPath;
+
+    /// <summary>The headline next to the record button.</summary>
+    public string Headline => IsRecording ? "Prise en cours" : IsTranscribing ? "L'appli écoute ta prise…" : "Prêt à enregistrer";
+
+    public string HeadlineNote => IsRecording
+        ? (MetronomeOn ? "Le métronome bat au casque. Arrête quand tu veux." : "Joue, puis arrête quand tu veux.")
+        : IsTranscribing ? "Les notes sont placées sur la grille choisie."
+        : "Une mesure de décompte, puis joue.";
+
+    [RelayCommand]
+    private void Slower() => Tempo = Math.Max(MinTempo, Tempo - TempoStep);
+
+    [RelayCommand]
+    private void Faster() => Tempo = Math.Min(MaxTempo, Tempo + TempoStep);
+
+    private bool HasDraft() => LastDraftPath is not null && IsIdle;
+
+    /// <summary>Opens the last draft in the editor again.</summary>
+    [RelayCommand(CanExecute = nameof(HasDraft))]
+    private void OpenDraft()
+    {
+        if (LastDraftPath is { } path)
+            DraftReady?.Invoke(path);
+    }
+
+    partial void OnSelectedTimeSignatureChanged(Choice<(int Beats, int Unit)> value) => RebuildBeats();
+
+    partial void OnMetronomeOnChanged(bool value) => OnPropertyChanged(nameof(HeadlineNote));
+
+    partial void OnIsRecordingChanged(bool value) => OnTakeChanged();
+
+    partial void OnIsTranscribingChanged(bool value) => OnTakeChanged();
+
+    private void OnTakeChanged()
+    {
+        OnPropertyChanged(nameof(Headline));
+        OnPropertyChanged(nameof(HeadlineNote));
+        OpenDraftCommand.NotifyCanExecuteChanged();
+        if (!IsRecording)
+            LightBeat(0);
+    }
+
+    private void RebuildBeats()
+    {
+        Beats.Clear();
+        for (int i = 1; i <= SelectedTimeSignature.Value.Beats; i++)
+            Beats.Add(new BeatLight(i));
+    }
+
+    private void LightBeat(int beat)
+    {
+        foreach (var b in Beats)
+            b.IsCurrent = b.Number == beat;
     }
 
     public string DraftDirectory { get; }
@@ -208,7 +286,10 @@ public partial class RecordViewModel : ViewModelBase
                 : $"{draft.EventCount} notes ou accords sur {draft.BarCount} mesure(s), ouverts dans l'éditeur pour les corriger.{changes}",
                 error: draft.EventCount == 0);
             if (draft.EventCount > 0)
+            {
+                LastDraftPath = texPath;
                 DraftReady?.Invoke(texPath);
+            }
         }
         catch (Exception ex) when (ex is EngineException or IOException or UnauthorizedAccessException or ArgumentException)
         {
@@ -228,6 +309,7 @@ public partial class RecordViewModel : ViewModelBase
         double position = e.PositionSeconds;
         int perBar = SelectedTimeSignature.Value.Beats;
         int beatIndex = (int)Math.Floor(position / BeatSeconds + 1e-6);
+        LightBeat(((beatIndex % perBar) + perBar) % perBar + 1);
         if (position < 0)
         {
             Counter = (-beatIndex).ToString(French);

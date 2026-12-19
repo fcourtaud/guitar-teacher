@@ -4,12 +4,19 @@
              xmlns:controls="using:GuitarTeacher.App.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="1176" d:DesignHeight="640"
+             mc:Ignorable="d" d:DesignWidth="1300" d:DesignHeight="860"
              x:Class="GuitarTeacher.App.Views.TunerView"
              x:DataType="vm:TunerViewModel">
 
     <UserControl.Styles>
         <Style Selector="TextBlock.intune">
+            <Setter Property="Foreground" Value="{StaticResource GtNoteJuste}"/>
+        </Style>
+        <!-- Gap and advice: amber while off, green once in tune. -->
+        <Style Selector="TextBlock.etat">
+            <Setter Property="Foreground" Value="{StaticResource GtAccentInk}"/>
+        </Style>
+        <Style Selector="TextBlock.etat.intune">
             <Setter Property="Foreground" Value="{StaticResource GtNoteJuste}"/>
         </Style>
         <Style Selector="Border.needle">
@@ -18,91 +25,79 @@
         <Style Selector="Border.needle.intune">
             <Setter Property="Background" Value="{StaticResource GtNoteJuste}"/>
         </Style>
-        <Style Selector="Border.string">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="CornerRadius" Value="4"/>
+        <!-- A string tile: the one being played framed in the accent. -->
+        <Style Selector="Border.corde">
+            <Setter Property="Background" Value="{StaticResource GtCarte}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDivider}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="CornerRadius" Value="18"/>
+            <Setter Property="MinHeight" Value="88"/>
         </Style>
-        <Style Selector="Border.string TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource GtLabel}"/>
+        <Style Selector="Border.corde.active">
+            <Setter Property="Background" Value="{StaticResource GtAccent100}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtAccent}"/>
+        </Style>
+        <Style Selector="TextBlock.etat-corde">
+            <Setter Property="Foreground" Value="{StaticResource GtFaint}"/>
+            <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
         </Style>
-        <Style Selector="Border.string.active">
-            <Setter Property="Background" Value="{StaticResource GtAccent}"/>
+        <Style Selector="TextBlock.etat-corde.fausse">
+            <Setter Property="Foreground" Value="{StaticResource GtAccentInk}"/>
         </Style>
-        <Style Selector="Border.string.active TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource GtOnAccent}"/>
-            <Setter Property="FontWeight" Value="Bold"/>
+        <Style Selector="TextBlock.etat-corde.juste">
+            <Setter Property="Foreground" Value="{StaticResource GtNoteJuste}"/>
+        </Style>
+        <!-- Compact (short window): smaller string tiles. -->
+        <Style Selector=":is(UserControl).compact Border.corde">
+            <Setter Property="MinHeight" Value="64"/>
+        </Style>
+        <Style Selector=":is(UserControl).compact TextBlock#NoteHelp">
+            <Setter Property="IsVisible" Value="False"/>
         </Style>
     </UserControl.Styles>
 
-    <Border Classes="cellule" Margin="0,0,0,6">
-        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
-            <Border Classes="carte">
-                <DockPanel>
-                    <Border DockPanel.Dock="Top" Classes="carte-titre">
-                        <DockPanel>
-                            <Border DockPanel.Dock="Right" Classes="inter">
-                                <StackPanel Orientation="Horizontal">
-                                    <Button Classes="segment" Classes.actif="{Binding ShowVuMeter}" Content="Vumètre" Command="{Binding ShowVuMeterViewCommand}"/>
-                                    <Button Classes="segment" Classes.actif="{Binding ShowBar}" Content="Barre" Command="{Binding ShowBarViewCommand}"/>
-                                </StackPanel>
-                            </Border>
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <TextBlock Classes="carte-titre" Text="Accordeur"/>
-                                <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedTuning}" MinWidth="230"
-                                          VerticalAlignment="Center" ToolTip.Tip="Accordage visé : les cordes à vide et le sens où tourner la clé"
-                                          AutomationProperties.Name="Accordage">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate x:DataType="vm:TunerViewModel+TuningChoice">
-                                            <TextBlock Text="{Binding Label}"/>
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                            </StackPanel>
-                        </DockPanel>
-                    </Border>
-
-                    <StackPanel DockPanel.Dock="Bottom" Spacing="12" HorizontalAlignment="Center" Margin="0,8,0,4">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="24">
-                            <TextBlock Text="{Binding CentsText}" FontSize="18" FontWeight="Bold"/>
-                            <TextBlock Text="{Binding Solfege}" FontSize="18" Classes="muted"/>
-                            <TextBlock Text="{Binding FrequencyText}" FontSize="18" Classes="muted"/>
-                            <Border Classes="pastille succes" IsVisible="{Binding InTune}">
-                                <TextBlock Text="Juste"/>
-                            </Border>
-                        </StackPanel>
-                        <Border Classes="inter" Padding="4">
-                            <ItemsControl ItemsSource="{Binding Strings}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" Spacing="4"/>
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:TunerViewModel+TunerString">
-                                        <Border Width="56" Height="36" Classes="string" Classes.active="{Binding IsActive}">
-                                            <TextBlock Text="{Binding Name}" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </Border>
-                        <TextBlock Text="{Binding StringHint}" IsVisible="{Binding StringHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                   FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                        <TextBlock Text="Jouer une corde à vide : la note, l'écart en cents et la corde la plus proche s'affichent."
-                                   Classes="meta" HorizontalAlignment="Center"/>
+    <!-- Lot 19, mockup « Accordeur »: the VU meter kept, the six strings in big tiles, the advice in words. -->
+    <Grid RowDefinitions="Auto,*,Auto" RowSpacing="16" Margin="0,0,0,4">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedTuning}" MinWidth="260" MinHeight="44"
+                          VerticalContentAlignment="Center" ToolTip.Tip="Accordage visé : les cordes à vide et le sens où tourner la clé"
+                          AutomationProperties.Name="Accordage">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TunerViewModel+TuningChoice">
+                            <TextBlock Text="{Binding Label, StringFormat='Accordage : {0}'}"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Border Classes="puce" Padding="12,8" ToolTip.Tip="Le diapason de l'accordeur">
+                    <TextBlock Text="La = 440 Hz" FontSize="13"/>
+                </Border>
+                <Border Classes="inter" Background="{StaticResource GtCarte}" BorderBrush="{StaticResource GtDividerFort}" BorderThickness="1">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Classes="segment" Classes.actif="{Binding ShowVuMeter}" Content="Vumètre" Command="{Binding ShowVuMeterViewCommand}"/>
+                        <Button Classes="segment" Classes.actif="{Binding ShowBar}" Content="Barre" Command="{Binding ShowBarViewCommand}"/>
                     </StackPanel>
+                </Border>
+            </StackPanel>
+            <TextBlock Classes="ecran-titre" Text="Accordeur"/>
+        </DockPanel>
 
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="20">
+            <!-- The note heard. -->
+            <Border Classes="bloc" CornerRadius="24" Padding="24,18">
+                <Grid RowDefinitions="*,Auto,Auto" RowSpacing="10">
                     <Panel>
-                        <!-- Analogue VU meter (default). -->
+                        <!-- Analogue VU meter (default): its cream dial is kept, as the player asked. -->
                         <controls:VuMeterControl IsVisible="{Binding ShowVuMeter}" Angle="{Binding NeedleAngle}"
-                                                 Note="{Binding NoteName}" InTune="{Binding InTune}" MaxWidth="560"/>
+                                                 Note="{Binding NoteName}" InTune="{Binding InTune}" MaxWidth="660"/>
 
                         <!-- Linear gauge: ±50 cents over 400 px, centre = in tune. -->
                         <StackPanel IsVisible="{Binding ShowBar}" Spacing="18" HorizontalAlignment="Center" VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="16">
-                                <TextBlock Text="{Binding NoteName}" FontSize="84" FontWeight="Bold" Classes.intune="{Binding InTune}"/>
-                                <TextBlock Text="{Binding Solfege}" FontSize="30" Classes="muted" VerticalAlignment="Bottom" Margin="0,0,0,16"/>
+                                <TextBlock Classes="grand" Text="{Binding NoteName}" FontSize="96" Classes.intune="{Binding InTune}"/>
+                                <TextBlock Text="{Binding Solfege}" FontSize="22" Classes="muted" VerticalAlignment="Bottom" Margin="0,0,0,18"/>
                             </StackPanel>
                             <Canvas Width="420" Height="56" HorizontalAlignment="Center">
                                 <Border Canvas.Left="10" Canvas.Top="24" Width="400" Height="8" CornerRadius="4" Background="{StaticResource GtSurface}"/>
@@ -120,10 +115,25 @@
                             </Canvas>
                         </StackPanel>
                     </Panel>
-                </DockPanel>
+
+                    <!-- Gap, frequency and the advice in words. -->
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="18" IsVisible="{Binding HasPitch}">
+                        <TextBlock Classes="chiffre etat" Classes.intune="{Binding InTune}" Text="{Binding CentsText}" FontSize="26" FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock Classes="muted" Text="{Binding Solfege}" FontSize="15" VerticalAlignment="Center" IsVisible="{Binding ShowVuMeter}"/>
+                        <TextBlock Classes="chiffre muted" Text="{Binding FrequencyText}" FontSize="15" VerticalAlignment="Center"/>
+                        <TextBlock Classes="etat" Classes.intune="{Binding InTune}" Text="{Binding Verdict}" FontSize="17" FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <TextBlock Grid.Row="1" Classes="muted" FontSize="15" HorizontalAlignment="Center" IsVisible="{Binding !HasPitch}"
+                               Text="Joue une corde à vide : la note, l'écart en cents et ce qu'il faut faire s'affichent."/>
+                    <TextBlock Grid.Row="2" Text="{Binding StringHint}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center"
+                               Foreground="{StaticResource GtAccentInk}"
+                               IsVisible="{Binding StringHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                </Grid>
             </Border>
 
-            <!-- Recognised notes: folded into a rail by default. -->
+            <!-- Recognised notes, in a column (it folds into a rail). -->
             <Panel Grid.Column="1">
                 <Button Classes="rail" Command="{Binding ToggleNotesCommand}" IsVisible="{Binding !ShowNotes}"
                         ToolTip.Tip="Afficher les notes reconnues" AutomationProperties.Name="Afficher les notes reconnues">
@@ -137,22 +147,29 @@
                         </LayoutTransformControl>
                     </StackPanel>
                 </Button>
-                <Border Classes="carte" Width="300" IsVisible="{Binding ShowNotes}">
+                <Border Classes="bloc" CornerRadius="24" Padding="20" Width="280" IsVisible="{Binding ShowNotes}" ClipToBounds="True">
                     <DockPanel>
-                        <Border DockPanel.Dock="Top" Classes="carte-titre">
-                            <DockPanel>
-                                <Button DockPanel.Dock="Right" Classes="plat" Command="{Binding ToggleNotesCommand}"
-                                        ToolTip.Tip="Replier" AutomationProperties.Name="Replier les notes reconnues">
-                                    <Path Classes="icone" Data="{StaticResource IconChevronDroite}" Width="14" Height="14"/>
-                                </Button>
-                                <TextBlock Classes="carte-titre" Text="Notes reconnues"/>
-                            </DockPanel>
-                        </Border>
+                        <DockPanel DockPanel.Dock="Top">
+                            <Button DockPanel.Dock="Right" Classes="plat" Command="{Binding ToggleNotesCommand}"
+                                    ToolTip.Tip="Replier" AutomationProperties.Name="Replier les notes reconnues">
+                                <Path Classes="icone" Data="{StaticResource IconChevronDroite}" Width="14" Height="14"/>
+                            </Button>
+                            <TextBlock Classes="section" Text="Notes reconnues" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBlock x:Name="NoteHelp" DockPanel.Dock="Top" Classes="muted" FontSize="12.5" TextWrapping="Wrap" Margin="0,6,0,10"
+                                   Text="Les dernières notes entendues, pour vérifier que la détection suit ton jeu."/>
                         <ItemsControl ItemsSource="{Binding RecentNotes}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><StackPanel Spacing="8"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="x:String">
-                                    <Border BorderBrush="{StaticResource GtRowDivider}" BorderThickness="0,0,0,1" Padding="0,5">
-                                        <TextBlock Text="{Binding}" FontSize="13"/>
+                                <DataTemplate x:DataType="vm:TunerViewModel+RecognizedNote">
+                                    <Border Classes="tuile" Padding="12,7" ToolTip.Tip="{Binding Detail}">
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Classes="chiffre etat" Classes.intune="{Binding InTune}" FontSize="13"
+                                                       Text="{Binding Cents}" VerticalAlignment="Center"/>
+                                            <TextBlock Classes="grand" FontSize="16" Text="{Binding Note}"/>
+                                        </DockPanel>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -161,5 +178,31 @@
                 </Border>
             </Panel>
         </Grid>
-    </Border>
+
+        <!-- The strings of the chosen tuning: each keeps what was last heard of it. -->
+        <StackPanel Grid.Row="2" Spacing="12">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="13" VerticalAlignment="Bottom"
+                           Text="Joue une corde à vide : sa case dit si elle est juste, trop haute ou trop basse"/>
+                <TextBlock Classes="section" Text="Tes cordes"/>
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding Strings}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><UniformGrid Rows="1" ColumnSpacing="12"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TunerViewModel+TunerString">
+                        <Border Classes="corde" Classes.active="{Binding IsActive}">
+                            <StackPanel Spacing="3" VerticalAlignment="Center">
+                                <TextBlock Classes="muted" FontSize="12" Text="{Binding NumberText}" HorizontalAlignment="Center"/>
+                                <TextBlock Classes="grand" FontSize="28" Text="{Binding Name}" HorizontalAlignment="Center"/>
+                                <TextBlock Classes="etat-corde" Classes.juste="{Binding IsInTune}" Classes.fausse="{Binding IsOff}"
+                                           Text="{Binding StateText}"/>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Grid>
 </UserControl>
