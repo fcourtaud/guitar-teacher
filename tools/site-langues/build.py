@@ -10,6 +10,8 @@ root=os.path.join(sys.argv[1],'site')
 SITE='https://guitar-teacher.cheapbutsmart.com'
 LANGS=['fr','en','de','es']
 NAMES={'fr':'Français','en':'English','de':'Deutsch','es':'Español'}
+# The flag shown for each language (English: the United Kingdom's).
+FLAGS={'fr':'fr','en':'gb','de':'de','es':'es'}
 def load(lang):
     spec=importlib.util.spec_from_file_location('tr_'+lang,os.path.join(HERE,f'tr_{lang}.py'))
     m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); return m
@@ -29,7 +31,7 @@ def add_extras(s,lang,page):
     links+=f'\n<link rel="alternate" hreflang="x-default" href="{url("fr",page)}">'
     s=s.replace('<link rel="stylesheet" href="/style.css">','<link rel="stylesheet" href="/style.css">'+links,1)
     rel=page.replace('index.html','') if page.endswith('index.html') else page
-    langs=''.join(f'<a href="{"/" if l=="fr" else "/"+l+"/"}{rel}" hreflang="{l}" lang="{l}" title="{NAMES[l]}"'+(' aria-current="true"' if l==lang else '')+f'>{l.upper()}</a>' for l in LANGS)
+    langs=''.join(f'<a href="{"/" if l=="fr" else "/"+l+"/"}{rel}" hreflang="{l}" lang="{l}" title="{NAMES[l]}"'+(' aria-current="true"' if l==lang else '')+f'><img src="/images/drapeaux/{FLAGS[l]}.svg" width="24" height="16" alt="{NAMES[l]}"></a>' for l in LANGS)
     s=re.sub(r'(<nav class="site" aria-label="[^"]*">)',r'\1'+f'<span class="langues" role="group" aria-label="Language / Langue">{langs}</span>',s,count=1)
     return s
 def relink(s,lang):
