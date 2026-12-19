@@ -1,0 +1,126 @@
+# Lot 20: publication of a version, started by pushing a tag vX.Y.Z (git tag v0.20.0 && git push origin v0.20.0).
+# Build and tests in Release, Velopack packages, upload of the feed and the web site to the
+# publication server (SFTP), GitHub release with the same files.
+# SignPath signatures (SignPath Foundation, free for open source): steps present but off until
+# the project is accepted; turn them on with the repository variable SIGNPATH_ENABLED = true.
+name: Publication
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write   # the GitHub release
+  actions: read     # SignPath reads the job and its artifacts
+
+concurrency:
+  group: publication
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-2025
+    timeout-minutes: 180
+    env:
+      DOTNET_NOLOGO: 'true'
+      DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Version from the tag
+        id: version
+        shell: pwsh
+        run: |
+          $version = '${{ github.ref_name }}'.TrimStart('v')
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "The tag must be vX.Y.Z (got ${{ github.ref_name }})" }
+          "value=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Build, tests and publish (Release)
+        shell: pwsh
+        run: ./tools/publier.ps1 -Version ${{ steps.version.outputs.value }} -Step Publish
+
+      # --- SignPath: the app's own binaries, before packing ----------------------------------
+      - name: Unsigned app for SignPath
+        id: unsigned-app
+        if: vars.SIGNPATH_ENABLED == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-unsigned
+          path: dist/velopack/publish/
+          if-no-files-found: error
+
+      - name: Sign the app (SignPath, approved by hand)
+        if: vars.SIGNPATH_ENABLED == 'true'
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: app
+          github-artifact-id: ${{ steps.unsigned-app.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: dist/velopack/publish
+
+      - name: Velopack packages and web site
+        shell: pwsh
+        run: ./tools/publier.ps1 -Version ${{ steps.version.outputs.value }} -Step Pack
+
+      # --- SignPath: the installer, after packing ---------------------------------------------
+      - name: Unsigned installer for SignPath
+        id: unsigned-setup
+        if: vars.SIGNPATH_ENABLED == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: setup-unsigned
+          path: dist/velopack/Releases/GuitarTeacher-win-Setup.exe
+          if-no-files-found: error
+
+      - name: Sign the installer (SignPath, approved by hand)
+        if: vars.SIGNPATH_ENABLED == 'true'
+        uses: signpath/github-action-submit-signing-request@v2
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          artifact-configuration-slug: setup
+          github-artifact-id: ${{ steps.unsigned-setup.outputs.artifact-id }}
+          wait-for-completion-timeout-in-seconds: 3600
+          output-artifact-directory: dist/velopack/Releases
+
+      # --- Publication server -----------------------------------------------------------------
+      - name: Upload to the publication server (SFTP)
+        shell: pwsh
+        env:
+          SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
+          SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
+        run: |
+          if (-not $env:SFTP_PRIVATE_KEY -or -not $env:SFTP_KNOWN_HOSTS) { throw 'Secrets SFTP_PRIVATE_KEY and SFTP_KNOWN_HOSTS are required' }
+          $key = Join-Path $env:RUNNER_TEMP 'sftp_key'
+          $hosts = Join-Path $env:RUNNER_TEMP 'known_hosts'
+          [IO.File]::WriteAllText($key, ($env:SFTP_PRIVATE_KEY.Trim() -replace "`r", '') + "`n")
+          [IO.File]::WriteAllText($hosts, $env:SFTP_KNOWN_HOSTS.Trim() + "`n")
+          # OpenSSH refuses a private key readable by others.
+          icacls $key /inheritance:r /grant:r "$($env:USERNAME):(R)" | Out-Null
+          try {
+            ./tools/publier.ps1 -Version ${{ steps.version.outputs.value }} -Step Upload `
+              -SshTarget 'guitarpub@152.228.236.56' -IdentityFile $key -KnownHostsFile $hosts
+          }
+          finally { Remove-Item $key, $hosts -Force -ErrorAction SilentlyContinue }
+
+      - name: GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = '${{ steps.version.outputs.value }}'
+          $files = Get-ChildItem dist/velopack/Releases -File | Where-Object {
+            $_.Extension -ne '.nupkg' -or $_.Name.Contains("-$version-")
+          } | ForEach-Object FullName
+          gh release create '${{ github.ref_name }}' $files --verify-tag --title "Guitar Teacher $version" `
+            --notes "Installateur : GuitarTeacher-win-Setup.exe. Les copies installées se mettent à jour seules. Site et aide : https://guitar-teacher.cheapbutsmart.com"
