@@ -100,6 +100,9 @@ public sealed record AppSettings
     public McpSettings Mcp { get; init; } = new();
     public AppearanceSettings Appearance { get; init; } = new();
 
+    /// <summary>Lot 22: « fr », « en », « de », « es », or « system » (Windows' language when supported, else English).</summary>
+    public string Language { get; init; } = GuitarTeacher.Core.Localization.Lang.System;
+
     /// <summary>The vision model that converts a sheet (« Modèle d'IA » screen). Keys are never kept here.</summary>
     public AiSettings Ai { get; init; } = new();
 

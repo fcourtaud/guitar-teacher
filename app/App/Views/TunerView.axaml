@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:r="using:GuitarTeacher.App.Resources"
              xmlns:vm="using:GuitarTeacher.App.ViewModels"
              xmlns:controls="using:GuitarTeacher.App.Controls"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -63,25 +64,25 @@
         <DockPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <ComboBox ItemsSource="{Binding Choices}" SelectedItem="{Binding SelectedTuning}" MinWidth="260" MinHeight="44"
-                          VerticalContentAlignment="Center" ToolTip.Tip="Accordage visé : les cordes à vide et le sens où tourner la clé"
-                          AutomationProperties.Name="Accordage">
+                          VerticalContentAlignment="Center" ToolTip.Tip="{x:Static r:Ui.Tuner_AccordageViseCordesVideSens}"
+                          AutomationProperties.Name="{x:Static r:Ui.Tuner_Accordage}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:TunerViewModel+TuningChoice">
                             <TextBlock Text="{Binding Label, StringFormat='Accordage : {0}'}"/>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <Border Classes="puce" Padding="12,8" ToolTip.Tip="Le diapason de l'accordeur">
-                    <TextBlock Text="La = 440 Hz" FontSize="13"/>
+                <Border Classes="puce" Padding="12,8" ToolTip.Tip="{x:Static r:Ui.Tuner_DiapasonAccordeur}">
+                    <TextBlock Text="{x:Static r:Ui.Tuner_440Hz}" FontSize="13"/>
                 </Border>
                 <Border Classes="inter" Background="{StaticResource GtCarte}" BorderBrush="{StaticResource GtDividerFort}" BorderThickness="1">
                     <StackPanel Orientation="Horizontal">
-                        <Button Classes="segment" Classes.actif="{Binding ShowVuMeter}" Content="Vumètre" Command="{Binding ShowVuMeterViewCommand}"/>
-                        <Button Classes="segment" Classes.actif="{Binding ShowBar}" Content="Barre" Command="{Binding ShowBarViewCommand}"/>
+                        <Button Classes="segment" Classes.actif="{Binding ShowVuMeter}" Content="{x:Static r:Ui.Tuner_Vumetre}" Command="{Binding ShowVuMeterViewCommand}"/>
+                        <Button Classes="segment" Classes.actif="{Binding ShowBar}" Content="{x:Static r:Ui.Tuner_Barre}" Command="{Binding ShowBarViewCommand}"/>
                     </StackPanel>
                 </Border>
             </StackPanel>
-            <TextBlock Classes="ecran-titre" Text="Accordeur"/>
+            <TextBlock Classes="ecran-titre" Text="{x:Static r:Ui.Tuner_Accordeur}"/>
         </DockPanel>
 
         <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="20">
@@ -126,7 +127,7 @@
                                    VerticalAlignment="Center"/>
                     </StackPanel>
                     <TextBlock Grid.Row="1" Classes="muted" FontSize="15" HorizontalAlignment="Center" IsVisible="{Binding !HasPitch}"
-                               Text="Joue une corde à vide : la note, l'écart en cents et ce qu'il faut faire s'affichent."/>
+                               Text="{x:Static r:Ui.Tuner_JoueCordeVideNoteEcart}"/>
                     <TextBlock Grid.Row="2" Text="{Binding StringHint}" FontSize="16" FontWeight="SemiBold" HorizontalAlignment="Center"
                                Foreground="{StaticResource GtAccentInk}"
                                IsVisible="{Binding StringHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
@@ -136,14 +137,14 @@
             <!-- Recognised notes, in a column (it folds into a rail). -->
             <Panel Grid.Column="1">
                 <Button Classes="rail" Command="{Binding ToggleNotesCommand}" IsVisible="{Binding !ShowNotes}"
-                        ToolTip.Tip="Afficher les notes reconnues" AutomationProperties.Name="Afficher les notes reconnues">
+                        ToolTip.Tip="{x:Static r:Ui.Tuner_AfficherNotesReconnues}" AutomationProperties.Name="{x:Static r:Ui.Tuner_AfficherNotesReconnues}">
                     <StackPanel Spacing="10">
                         <Path Classes="icone" Data="{StaticResource IconChevronGauche}" Width="12" Height="12" HorizontalAlignment="Center"/>
                         <LayoutTransformControl>
                             <LayoutTransformControl.LayoutTransform>
                                 <RotateTransform Angle="90"/>
                             </LayoutTransformControl.LayoutTransform>
-                            <TextBlock Text="Notes reconnues" FontSize="12.5" FontWeight="Bold"/>
+                            <TextBlock Text="{x:Static r:Ui.Tuner_NotesReconnues}" FontSize="12.5" FontWeight="Bold"/>
                         </LayoutTransformControl>
                     </StackPanel>
                 </Button>
@@ -151,13 +152,13 @@
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top">
                             <Button DockPanel.Dock="Right" Classes="plat" Command="{Binding ToggleNotesCommand}"
-                                    ToolTip.Tip="Replier" AutomationProperties.Name="Replier les notes reconnues">
+                                    ToolTip.Tip="{x:Static r:Ui.Tuner_Replier}" AutomationProperties.Name="{x:Static r:Ui.Tuner_ReplierNotesReconnues}">
                                 <Path Classes="icone" Data="{StaticResource IconChevronDroite}" Width="14" Height="14"/>
                             </Button>
-                            <TextBlock Classes="section" Text="Notes reconnues" VerticalAlignment="Center"/>
+                            <TextBlock Classes="section" Text="{x:Static r:Ui.Tuner_NotesReconnues}" VerticalAlignment="Center"/>
                         </DockPanel>
                         <TextBlock x:Name="NoteHelp" DockPanel.Dock="Top" Classes="muted" FontSize="12.5" TextWrapping="Wrap" Margin="0,6,0,10"
-                                   Text="Les dernières notes entendues, pour vérifier que la détection suit ton jeu."/>
+                                   Text="{x:Static r:Ui.Tuner_DernieresNotesEntenduesVerifierDetection}"/>
                         <ItemsControl ItemsSource="{Binding RecentNotes}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate><StackPanel Spacing="8"/></ItemsPanelTemplate>
@@ -183,8 +184,8 @@
         <StackPanel Grid.Row="2" Spacing="12">
             <DockPanel>
                 <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="13" VerticalAlignment="Bottom"
-                           Text="Joue une corde à vide : sa case dit si elle est juste, trop haute ou trop basse"/>
-                <TextBlock Classes="section" Text="Tes cordes"/>
+                           Text="{x:Static r:Ui.Tuner_JoueCordeVideSaCase}"/>
+                <TextBlock Classes="section" Text="{x:Static r:Ui.Tuner_TesCordes}"/>
             </DockPanel>
             <ItemsControl ItemsSource="{Binding Strings}">
                 <ItemsControl.ItemsPanel>

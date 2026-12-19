@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:r="using:GuitarTeacher.App.Resources"
         xmlns:vm="using:GuitarTeacher.App.ViewModels"
         xmlns:views="using:GuitarTeacher.App.Views"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -8,7 +9,7 @@
         x:Class="GuitarTeacher.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/GuitarTeacher.ico"
-        Title="Guitar Teacher"
+        Title="{x:Static r:Ui.Main_GuitarTeacher}"
         Width="1440" Height="900" MinWidth="1100" MinHeight="700">
 
     <Design.DataContext>
@@ -64,10 +65,10 @@
             <DockPanel Margin="0,20">
                 <!-- The logo opens the appearance: one base colour, the whole theme derived from it (lot 18). -->
                 <Button x:Name="AppearanceButton" DockPanel.Dock="Top" Classes="principal" Width="44" Height="44" MinHeight="0" Padding="0" CornerRadius="14" Margin="0,0,0,18"
-                        HorizontalAlignment="Center" AutomationProperties.Name="Apparence">
+                        HorizontalAlignment="Center" AutomationProperties.Name="{x:Static r:Ui.Main_Apparence}">
                     <ToolTip.Tip>
                         <StackPanel>
-                            <TextBlock Text="Apparence : la couleur de l'appli"/>
+                            <TextBlock Text="{x:Static r:Ui.Main_ApparenceCouleurAppli}"/>
                             <TextBlock Text="{Binding EngineVersion}" Classes="meta"/>
                         </StackPanel>
                     </ToolTip.Tip>
@@ -77,16 +78,16 @@
                         <Flyout Placement="RightEdgeAlignedTop">
                             <StackPanel Width="380" Spacing="14" Margin="6">
                                 <StackPanel Spacing="2">
-                                    <TextBlock Text="Apparence" FontFamily="{StaticResource GtFontDisplay}" FontWeight="Bold" FontSize="22" Foreground="{StaticResource GtTitle}"/>
-                                    <TextBlock Classes="meta" Text="Choisis une couleur : toute l'appli se teinte autour d'elle." TextWrapping="Wrap"/>
+                                    <TextBlock Text="{x:Static r:Ui.Main_Apparence}" FontFamily="{StaticResource GtFontDisplay}" FontWeight="Bold" FontSize="22" Foreground="{StaticResource GtTitle}"/>
+                                    <TextBlock Classes="meta" Text="{x:Static r:Ui.Main_ChoisisCouleurTouteAppliSe}" TextWrapping="Wrap"/>
                                 </StackPanel>
                                 <Border Classes="inter" HorizontalAlignment="Stretch">
                                     <Grid ColumnDefinitions="*,*,*">
-                                        <Button Classes="segment" Classes.actif="{Binding Appearance.IsDark}" Content="Sombre" HorizontalAlignment="Stretch"
+                                        <Button Classes="segment" Classes.actif="{Binding Appearance.IsDark}" Content="{x:Static r:Ui.Main_Sombre}" HorizontalAlignment="Stretch"
                                                 Command="{Binding Appearance.SetModeCommand}" CommandParameter="Dark" FontSize="13" Padding="4,0"/>
-                                        <Button Grid.Column="1" Classes="segment" Classes.actif="{Binding Appearance.IsLight}" Content="Clair" HorizontalAlignment="Stretch"
+                                        <Button Grid.Column="1" Classes="segment" Classes.actif="{Binding Appearance.IsLight}" Content="{x:Static r:Ui.Main_Clair}" HorizontalAlignment="Stretch"
                                                 Command="{Binding Appearance.SetModeCommand}" CommandParameter="Light" FontSize="13" Padding="4,0"/>
-                                        <Button Grid.Column="2" Classes="segment" Classes.actif="{Binding Appearance.IsSystem}" Content="Comme Windows" HorizontalAlignment="Stretch"
+                                        <Button Grid.Column="2" Classes="segment" Classes.actif="{Binding Appearance.IsSystem}" Content="{x:Static r:Ui.Main_CommeWindows}" HorizontalAlignment="Stretch"
                                                 Command="{Binding Appearance.SetModeCommand}" CommandParameter="System" FontSize="13" Padding="4,0"/>
                                     </Grid>
                                 </Border>
@@ -108,15 +109,15 @@
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
-                                    <TextBlock Text="Autre couleur" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{x:Static r:Ui.Main_AutreCouleur}" VerticalAlignment="Center"/>
                                     <TextBox Grid.Column="1" Text="{Binding Appearance.CustomHex}" Width="96" FontFamily="{StaticResource GtFontMono}"
-                                             AutomationProperties.Name="Couleur en #RRVVBB"/>
-                                    <Button Grid.Column="2" Content="Appliquer" Command="{Binding Appearance.ApplyCustomCommand}"/>
+                                             AutomationProperties.Name="{x:Static r:Ui.Main_CouleurRrvvbb}"/>
+                                    <Button Grid.Column="2" Content="{x:Static r:Ui.Main_Appliquer}" Command="{Binding Appearance.ApplyCustomCommand}"/>
                                 </Grid>
                                 <TextBlock Classes="error" Text="{Binding Appearance.Error}" TextWrapping="Wrap"
                                            IsVisible="{Binding Appearance.Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
                                 <StackPanel Spacing="6">
-                                    <TextBlock Text="Couleurs dérivées" FontWeight="SemiBold" Foreground="{StaticResource GtTitle}"/>
+                                    <TextBlock Text="{x:Static r:Ui.Main_CouleursDerivees}" FontWeight="SemiBold" Foreground="{StaticResource GtTitle}"/>
                                     <ItemsControl ItemsSource="{Binding Appearance.Derived}">
                                         <ItemsControl.ItemsPanel>
                                             <ItemsPanelTemplate><UniformGrid Columns="4" ColumnSpacing="8" RowSpacing="6"/></ItemsPanelTemplate>
@@ -132,20 +133,20 @@
                                     </ItemsControl>
                                 </StackPanel>
                                 <TextBlock Classes="meta" TextWrapping="Wrap" FontSize="12"
-                                           Text="Le vert « juste » et le corail « faux » ne changent pas : ce sont des repères. Si ta couleur s'en approche trop, ils changent de ton pour rester distincts. « Comme Windows » suit le mode clair ou sombre du système."/>
+                                           Text="{x:Static r:Ui.Main_VertJusteCorailFauxNe}"/>
                                 <Border Height="1" Background="{StaticResource GtDivider}"/>
                                 <!-- Lot 20: the update checks can be turned off (privacy). -->
                                 <StackPanel Spacing="6">
                                     <Grid ColumnDefinitions="*,Auto">
                                         <StackPanel>
-                                            <TextBlock Text="Vérifier les mises à jour" FontWeight="SemiBold" Foreground="{StaticResource GtTitle}"/>
+                                            <TextBlock Text="{x:Static r:Ui.Main_VerifierMisesJour}" FontWeight="SemiBold" Foreground="{StaticResource GtTitle}"/>
                                             <TextBlock Text="{Binding Updates.VersionText}" Classes="meta" FontSize="12"/>
                                         </StackPanel>
                                         <ToggleSwitch Grid.Column="1" Classes="interrupteur" IsChecked="{Binding Updates.CheckForUpdates}"
-                                                      AutomationProperties.Name="Vérifier les mises à jour" VerticalAlignment="Center"/>
+                                                      AutomationProperties.Name="{x:Static r:Ui.Main_VerifierMisesJour}" VerticalAlignment="Center"/>
                                     </Grid>
                                     <TextBlock Classes="meta" TextWrapping="Wrap" FontSize="12"
-                                               Text="Au lancement puis toutes les heures, l'appli demande au serveur guitar-teacher.cheapbutsmart.com s'il existe une version plus récente. Rien d'autre n'est envoyé."/>
+                                               Text="{x:Static r:Ui.Main_LancementPuisToutesHeuresAppli}"/>
                                 </StackPanel>
                             </StackPanel>
                         </Flyout>
@@ -155,34 +156,34 @@
                 <!-- Audio at the bottom, with the state of the audio interface; the contributor mode under it. -->
                 <StackPanel DockPanel.Dock="Bottom" Spacing="8">
                     <Button Classes="nav" Classes.courant="{Binding IsAudioScreen}" Command="{Binding SelectScreenCommand}" CommandParameter="2"
-                            IsEnabled="{Binding EngineAvailable}" AutomationProperties.Name="Audio">
+                            IsEnabled="{Binding EngineAvailable}" AutomationProperties.Name="{x:Static r:Ui.Main_Audio}">
                         <ToolTip.Tip>
                             <StackPanel>
-                                <TextBlock Text="Câble, casque, effet, calibration"/>
+                                <TextBlock Text="{x:Static r:Ui.Main_CableCasqueEffetCalibration}"/>
                                 <TextBlock Text="{Binding Audio.DeviceSummary, FallbackValue=''}"/>
                                 <TextBlock Text="{Binding Audio.LatencySummary, FallbackValue=''}"/>
                             </StackPanel>
                         </ToolTip.Tip>
                         <StackPanel Spacing="5">
                             <Path Classes="icone" Data="{StaticResource IconAudio}"/>
-                            <TextBlock Classes="nom" Text="Audio"/>
+                            <TextBlock Classes="nom" Text="{x:Static r:Ui.Main_Audio}"/>
                             <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center">
                                 <Ellipse Width="7" Height="7" Fill="{StaticResource GtNoteJuste}" IsVisible="{Binding Audio.IsOpen, FallbackValue=False}" VerticalAlignment="Center"/>
                                 <Ellipse Width="7" Height="7" Fill="{StaticResource GtFaint}" IsVisible="{Binding !Audio.IsOpen, FallbackValue=True}" VerticalAlignment="Center"/>
-                                <TextBlock Text="prête" FontSize="10.5" Foreground="{StaticResource GtNoteJuste}" IsVisible="{Binding Audio.IsOpen, FallbackValue=False}"/>
-                                <TextBlock Text="fermée" FontSize="10.5" Foreground="{StaticResource GtFaint}" IsVisible="{Binding !Audio.IsOpen, FallbackValue=True}"/>
+                                <TextBlock Text="{x:Static r:Ui.Main_Prete}" FontSize="10.5" Foreground="{StaticResource GtNoteJuste}" IsVisible="{Binding Audio.IsOpen, FallbackValue=False}"/>
+                                <TextBlock Text="{x:Static r:Ui.Main_Fermee}" FontSize="10.5" Foreground="{StaticResource GtFaint}" IsVisible="{Binding !Audio.IsOpen, FallbackValue=True}"/>
                             </StackPanel>
                         </StackPanel>
                     </Button>
                     <StackPanel Orientation="Horizontal" Spacing="5" HorizontalAlignment="Center" IsVisible="{Binding Audio.Contributor.Enabled, FallbackValue=False}"
-                                ToolTip.Tip="Mode contributeur : chaque séance est enregistrée pour le développeur (écran Audio)">
+                                ToolTip.Tip="{x:Static r:Ui.Main_ModeContributeurChaqueSeanceEst}">
                         <Ellipse Width="7" Height="7" Fill="{StaticResource GtNoteFausse}" VerticalAlignment="Center"/>
-                        <TextBlock Text="Contributeur" FontSize="10.5" Foreground="{StaticResource GtNoteFausse}"/>
+                        <TextBlock Text="{x:Static r:Ui.Main_Contributeur}" FontSize="10.5" Foreground="{StaticResource GtNoteFausse}"/>
                     </StackPanel>
                     <!-- Lot 20: a newer version, installed when the player clicks (never a forced restart). -->
                     <Button Classes="principal" IsVisible="{Binding Updates.IsAvailable}" Command="{Binding Updates.InstallCommand}"
                             HorizontalAlignment="Center" Padding="8,5" MinHeight="0" CornerRadius="10"
-                            ToolTip.Tip="Télécharge la nouvelle version, l'installe et relance l'appli">
+                            ToolTip.Tip="{x:Static r:Ui.Main_TelechargeNouvelleVersionInstalleRelance}">
                         <TextBlock Text="{Binding Updates.UpdateText}" FontSize="11" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="76"/>
                     </Button>
                     <ProgressBar IsVisible="{Binding Updates.IsInstalling}" Value="{Binding Updates.Progress}" Minimum="0" Maximum="100"
@@ -194,28 +195,28 @@
 
                 <StackPanel Spacing="6">
                     <Button Classes="nav" Classes.courant="{Binding IsLibraryScreen}" Command="{Binding SelectScreenCommand}" CommandParameter="5"
-                            AutomationProperties.Name="Bibliothèque" ToolTip.Tip="Tous les morceaux, gardés dans la base">
-                        <StackPanel Spacing="6"><Path Classes="icone" Data="{StaticResource IconBibliotheque}"/><TextBlock Classes="nom" Text="Bibliothèque"/></StackPanel>
+                            AutomationProperties.Name="{x:Static r:Ui.Main_Bibliotheque}" ToolTip.Tip="{x:Static r:Ui.Main_TousMorceauxGardesDansBase}">
+                        <StackPanel Spacing="6"><Path Classes="icone" Data="{StaticResource IconBibliotheque}"/><TextBlock Classes="nom" Text="{x:Static r:Ui.Main_Bibliotheque}"/></StackPanel>
                     </Button>
                     <Button Classes="nav" Classes.courant="{Binding IsSongScreen}" Command="{Binding SelectScreenCommand}" CommandParameter="0"
-                            AutomationProperties.Name="Morceau" ToolTip.Tip="Préparer, jouer et revoir le morceau">
-                        <StackPanel Spacing="6"><Path Classes="icone" Data="{StaticResource IconMusique}"/><TextBlock Classes="nom" Text="Morceau"/></StackPanel>
+                            AutomationProperties.Name="{x:Static r:Ui.Main_Morceau}" ToolTip.Tip="{x:Static r:Ui.Main_PreparerJouerRevoirMorceau}">
+                        <StackPanel Spacing="6"><Path Classes="icone" Data="{StaticResource IconMusique}"/><TextBlock Classes="nom" Text="{x:Static r:Ui.Main_Morceau}"/></StackPanel>
                     </Button>
                     <Button Classes="nav" Classes.courant="{Binding IsTunerScreen}" Command="{Binding SelectScreenCommand}" CommandParameter="1"
-                            IsEnabled="{Binding EngineAvailable}" AutomationProperties.Name="Accordeur" ToolTip.Tip="Accorder la guitare">
-                        <StackPanel Spacing="6"><Path Classes="icone" Data="{StaticResource IconAccordeur}"/><TextBlock Classes="nom" Text="Accordeur"/></StackPanel>
+                            IsEnabled="{Binding EngineAvailable}" AutomationProperties.Name="{x:Static r:Ui.Main_Accordeur}" ToolTip.Tip="{x:Static r:Ui.Main_AccorderGuitare}">
+                        <StackPanel Spacing="6"><Path Classes="icone" Data="{StaticResource IconAccordeur}"/><TextBlock Classes="nom" Text="{x:Static r:Ui.Main_Accordeur}"/></StackPanel>
                     </Button>
                     <Button Classes="nav" Classes.courant="{Binding IsHistoryScreen}" Command="{Binding SelectScreenCommand}" CommandParameter="3"
-                            AutomationProperties.Name="Historique" ToolTip.Tip="Séances et progression">
-                        <StackPanel Spacing="6"><Path Classes="icone" Data="{StaticResource IconHistorique}"/><TextBlock Classes="nom" Text="Historique"/></StackPanel>
+                            AutomationProperties.Name="{x:Static r:Ui.Main_Historique}" ToolTip.Tip="{x:Static r:Ui.Main_SeancesProgression}">
+                        <StackPanel Spacing="6"><Path Classes="icone" Data="{StaticResource IconHistorique}"/><TextBlock Classes="nom" Text="{x:Static r:Ui.Main_Historique}"/></StackPanel>
                     </Button>
                     <Button Classes="nav" Classes.courant="{Binding IsRecordScreen}" Command="{Binding SelectScreenCommand}" CommandParameter="6"
-                            IsEnabled="{Binding EngineAvailable}" AutomationProperties.Name="Enregistrer" ToolTip.Tip="Jouer, l'appli écrit la tablature">
-                        <StackPanel Spacing="6"><Path Classes="icone" Data="{StaticResource IconMicro}"/><TextBlock Classes="nom" Text="Enregistrer"/></StackPanel>
+                            IsEnabled="{Binding EngineAvailable}" AutomationProperties.Name="{x:Static r:Ui.Main_Enregistrer}" ToolTip.Tip="{x:Static r:Ui.Main_JouerAppliEcritTablature}">
+                        <StackPanel Spacing="6"><Path Classes="icone" Data="{StaticResource IconMicro}"/><TextBlock Classes="nom" Text="{x:Static r:Ui.Main_Enregistrer}"/></StackPanel>
                     </Button>
                     <Button Classes="nav" Classes.courant="{Binding IsImportScreen}" Command="{Binding SelectScreenCommand}" CommandParameter="4"
-                            AutomationProperties.Name="Éditeur" ToolTip.Tip="Importer un PDF, corriger une tablature">
-                        <StackPanel Spacing="6"><Path Classes="icone" Data="{StaticResource IconImport}"/><TextBlock Classes="nom" Text="Éditeur"/></StackPanel>
+                            AutomationProperties.Name="{x:Static r:Ui.Main_Editeur}" ToolTip.Tip="{x:Static r:Ui.Main_ImporterPdfCorrigerTablature}">
+                        <StackPanel Spacing="6"><Path Classes="icone" Data="{StaticResource IconImport}"/><TextBlock Classes="nom" Text="{x:Static r:Ui.Main_Editeur}"/></StackPanel>
                     </Button>
                 </StackPanel>
             </DockPanel>
@@ -225,38 +226,38 @@
         <Border DockPanel.Dock="Top" Classes="alerte" Margin="24,20,24,0" IsVisible="{Binding Updates.NoticeVisible}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="16,0,0,0">
-                    <Button Content="Ne pas vérifier" Command="{Binding Updates.DeclineUpdatesCommand}"/>
-                    <Button Classes="principal" Content="D'accord" Command="{Binding Updates.AcceptNoticeCommand}"/>
+                    <Button Content="{x:Static r:Ui.Main_NePasVerifier}" Command="{Binding Updates.DeclineUpdatesCommand}"/>
+                    <Button Classes="principal" Content="{x:Static r:Ui.Main_Accord}" Command="{Binding Updates.AcceptNoticeCommand}"/>
                 </StackPanel>
                 <TextBlock TextWrapping="Wrap" VerticalAlignment="Center"
-                           Text="Confidentialité : Guitar Teacher demande au lancement puis toutes les heures au serveur guitar-teacher.cheapbutsmart.com s'il existe une version plus récente. Rien d'autre n'est envoyé, sauf la partition que tu choisis de convertir, au service d'IA que tu as réglé. Tu peux couper la vérification ici ou plus tard (logo en haut à gauche)."/>
+                           Text="{x:Static r:Ui.Main_ConfidentialiteGuitarTeacherDemandeLance}"/>
             </DockPanel>
         </Border>
 
         <!-- The screens; the tab strip itself is hidden (TabControl.sans-onglets). -->
         <TabControl x:Name="Screens" Classes="sans-onglets" Margin="24,20,24,16" SelectedIndex="{Binding SelectedTabIndex}">
-            <TabItem Header="Morceau">
+            <TabItem Header="{x:Static r:Ui.Main_Morceau}">
                 <views:SongView DataContext="{Binding Song}"/>
             </TabItem>
-            <TabItem Header="Accordeur" IsEnabled="{Binding EngineAvailable}">
+            <TabItem Header="{x:Static r:Ui.Main_Accordeur}" IsEnabled="{Binding EngineAvailable}">
                 <views:TunerView DataContext="{Binding Tuner}"/>
             </TabItem>
-            <TabItem Header="Audio" IsEnabled="{Binding EngineAvailable}">
+            <TabItem Header="{x:Static r:Ui.Main_Audio}" IsEnabled="{Binding EngineAvailable}">
                 <views:AudioSetupView DataContext="{Binding Audio}"/>
             </TabItem>
-            <TabItem Header="Historique">
+            <TabItem Header="{x:Static r:Ui.Main_Historique}">
                 <views:HistoryView DataContext="{Binding History}"/>
             </TabItem>
-            <TabItem Header="Éditeur">
+            <TabItem Header="{x:Static r:Ui.Main_Editeur}">
                 <views:ImportView DataContext="{Binding Import}"/>
             </TabItem>
-            <TabItem Header="Bibliothèque">
+            <TabItem Header="{x:Static r:Ui.Main_Bibliotheque}">
                 <views:LibraryView DataContext="{Binding Library}"/>
             </TabItem>
-            <TabItem Header="Enregistrer" IsEnabled="{Binding EngineAvailable}">
+            <TabItem Header="{x:Static r:Ui.Main_Enregistrer}" IsEnabled="{Binding EngineAvailable}">
                 <views:RecordView DataContext="{Binding Record}"/>
             </TabItem>
-            <TabItem Header="Modèle d'IA">
+            <TabItem Header="{x:Static r:Ui.Main_ModeleIa}">
                 <views:AiSettingsView DataContext="{Binding AiSettings}"/>
             </TabItem>
         </TabControl>

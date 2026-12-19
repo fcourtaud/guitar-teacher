@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:r="using:GuitarTeacher.App.Resources"
              xmlns:vm="using:GuitarTeacher.App.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -93,12 +94,12 @@
         <DockPanel>
             <Border DockPanel.Dock="Right" Classes="inter" Background="{StaticResource GtCarte}" BorderBrush="{StaticResource GtDividerFort}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal">
-                    <Button Classes="segment" Classes.actif="{Binding IsWeek}" Content="7 jours" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:HistoryPeriod.Week}"/>
-                    <Button Classes="segment" Classes.actif="{Binding IsMonth}" Content="30 jours" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:HistoryPeriod.Month}"/>
-                    <Button Classes="segment" Classes.actif="{Binding IsAll}" Content="Depuis le début" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:HistoryPeriod.All}"/>
+                    <Button Classes="segment" Classes.actif="{Binding IsWeek}" Content="{x:Static r:Ui.History_7Jours}" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:HistoryPeriod.Week}"/>
+                    <Button Classes="segment" Classes.actif="{Binding IsMonth}" Content="{x:Static r:Ui.History_30Jours}" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:HistoryPeriod.Month}"/>
+                    <Button Classes="segment" Classes.actif="{Binding IsAll}" Content="{x:Static r:Ui.History_DepuisDebut}" Command="{Binding SetPeriodCommand}" CommandParameter="{x:Static vm:HistoryPeriod.All}"/>
                 </StackPanel>
             </Border>
-            <TextBlock Classes="ecran-titre" Text="Ta progression"/>
+            <TextBlock Classes="ecran-titre" Text="{x:Static r:Ui.History_TaProgression}"/>
         </DockPanel>
 
         <!-- The figures of the period. -->
@@ -121,7 +122,7 @@
 
         <TextBlock Grid.Row="2" IsVisible="{Binding IsEmpty}" Classes="muted" FontSize="15" TextWrapping="Wrap" TextAlignment="Center"
                    HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560"
-                   Text="Pas encore de séance : joue un morceau jusqu'au bout (ou « Terminer la séance ») pour la voir ici."/>
+                   Text="{x:Static r:Ui.History_PasEncoreSeanceJoueMorceau}"/>
 
         <Grid Grid.Row="2" ColumnDefinitions="380,*" ColumnSpacing="16" IsVisible="{Binding !IsEmpty}">
             <!-- Left: the songs, the days played. -->
@@ -130,15 +131,15 @@
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" IsVisible="{Binding SongPages.HasPages}">
-                                <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding SongPages.PreviousCommand}" AutomationProperties.Name="Morceaux précédents">
+                                <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding SongPages.PreviousCommand}" AutomationProperties.Name="{x:Static r:Ui.History_MorceauxPrecedents}">
                                     <Path Classes="icone" Data="{StaticResource IconChevronGauche}" Width="11" Height="11"/>
                                 </Button>
                                 <TextBlock Classes="chiffre muted" FontSize="12" Text="{Binding SongPages.PageText}" VerticalAlignment="Center"/>
-                                <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding SongPages.NextCommand}" AutomationProperties.Name="Morceaux suivants">
+                                <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding SongPages.NextCommand}" AutomationProperties.Name="{x:Static r:Ui.History_MorceauxSuivants}">
                                     <Path Classes="icone" Data="{StaticResource IconChevronDroite}" Width="11" Height="11"/>
                                 </Button>
                             </StackPanel>
-                            <TextBlock Classes="section" Text="Par morceau" VerticalAlignment="Center"/>
+                            <TextBlock Classes="section" Text="{x:Static r:Ui.History_Morceau}" VerticalAlignment="Center"/>
                         </DockPanel>
                         <ItemsControl x:Name="SongList" ItemsSource="{Binding SongPages.Items}" ClipToBounds="True">
                             <ItemsControl.ItemsPanel>
@@ -167,7 +168,7 @@
                     <StackPanel Spacing="8">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Classes="muted" FontSize="12.5" Text="{Binding CalendarSpan}" VerticalAlignment="Center"/>
-                            <TextBlock Classes="section" Text="Tes jours de jeu"/>
+                            <TextBlock Classes="section" Text="{x:Static r:Ui.History_TesJoursJeu}"/>
                         </DockPanel>
                         <Grid ColumnDefinitions="28,*">
                             <UniformGrid Grid.Column="1" Rows="1" ColumnSpacing="6">
@@ -178,8 +179,8 @@
                                         <Setter Property="HorizontalAlignment" Value="Center"/>
                                     </Style>
                                 </UniformGrid.Styles>
-                                <TextBlock Text="lun"/><TextBlock Text="mar"/><TextBlock Text="mer"/><TextBlock Text="jeu"/>
-                                <TextBlock Text="ven"/><TextBlock Text="sam"/><TextBlock Text="dim"/>
+                                <TextBlock Text="{x:Static r:Ui.History_Lun}"/><TextBlock Text="{x:Static r:Ui.History_Mar}"/><TextBlock Text="{x:Static r:Ui.History_Mer}"/><TextBlock Text="{x:Static r:Ui.History_Jeu}"/>
+                                <TextBlock Text="{x:Static r:Ui.History_Ven}"/><TextBlock Text="{x:Static r:Ui.History_Sam}"/><TextBlock Text="{x:Static r:Ui.History_Dim}"/>
                             </UniformGrid>
                         </Grid>
                         <ItemsControl ItemsSource="{Binding Calendar}">
@@ -208,13 +209,13 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <StackPanel x:Name="LegendRow" Orientation="Horizontal" Spacing="6" ToolTip.Tip="Moins de 15 min, de 15 à 40 min, 40 min et plus">
-                            <TextBlock x:Name="Legend" Classes="muted" FontSize="12" Text="moins" VerticalAlignment="Center"/>
+                        <StackPanel x:Name="LegendRow" Orientation="Horizontal" Spacing="6" ToolTip.Tip="{x:Static r:Ui.History_Moins15Min1540}">
+                            <TextBlock x:Name="Legend" Classes="muted" FontSize="12" Text="{x:Static r:Ui.History_Moins}" VerticalAlignment="Center"/>
                             <Border Width="14" Height="14" CornerRadius="4" Background="{StaticResource GtSurface}"/>
                             <Border Width="14" Height="14" CornerRadius="4" Background="{StaticResource GtAccent}" Opacity="0.3"/>
                             <Border Width="14" Height="14" CornerRadius="4" Background="{StaticResource GtAccent}" Opacity="0.6"/>
                             <Border Width="14" Height="14" CornerRadius="4" Background="{StaticResource GtAccent}"/>
-                            <TextBlock Classes="muted" FontSize="12" Text="plus" VerticalAlignment="Center"/>
+                            <TextBlock Classes="muted" FontSize="12" Text="{x:Static r:Ui.History_Plus}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -229,15 +230,15 @@
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <Border Width="10" Height="10" CornerRadius="3" Background="{StaticResource GtNoteJuste}"/>
-                                        <TextBlock Classes="meta" Text="score"/>
+                                        <TextBlock Classes="meta" Text="{x:Static r:Ui.History_Score}"/>
                                     </StackPanel>
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <Ellipse Width="10" Height="10" Fill="{StaticResource GtAccent}"/>
-                                        <TextBlock Classes="meta" Text="tempo"/>
+                                        <TextBlock Classes="meta" Text="{x:Static r:Ui.History_Tempo}"/>
                                     </StackPanel>
-                                    <StackPanel x:Name="ReadyLegend" Orientation="Horizontal" Spacing="6" ToolTip.Tip="Une séance au-dessus de 90 % : le tempo peut monter">
+                                    <StackPanel x:Name="ReadyLegend" Orientation="Horizontal" Spacing="6" ToolTip.Tip="{x:Static r:Ui.History_SeanceDessus90TempoPeut}">
                                         <Border Width="14" Height="1" Background="{StaticResource GtHoverBorder}" VerticalAlignment="Center"/>
-                                        <TextBlock Classes="meta" Text="90 % : prêt à accélérer"/>
+                                        <TextBlock Classes="meta" Text="{x:Static r:Ui.History_90PretAccelerer}"/>
                                     </StackPanel>
                                 </StackPanel>
                                 <TextBlock Classes="section" Text="{Binding SelectedSong.Title, StringFormat='{}{0}, séance après séance', FallbackValue=''}"
@@ -281,9 +282,9 @@
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Spacing="6">
-                            <TextBlock Classes="section" Text="Passages qui résistent"/>
+                            <TextBlock Classes="section" Text="{x:Static r:Ui.History_PassagesResistent}"/>
                             <TextBlock Classes="muted" FontSize="12.5" TextWrapping="Wrap" IsVisible="{Binding !Worst.Count}"
-                                       Text="Aucune faute enregistrée sur ce morceau."/>
+                                       Text="{x:Static r:Ui.History_AucuneFauteEnregistreeMorceau}"/>
                             <ItemsControl ItemsSource="{Binding Worst}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate><StackPanel Spacing="6"/></ItemsPanelTemplate>
@@ -293,9 +294,9 @@
                                         <Border Classes="tuile" Padding="12,8" ToolTip.Tip="{Binding Counts}">
                                             <StackPanel Spacing="5">
                                                 <DockPanel>
-                                                    <Button DockPanel.Dock="Right" Classes="plat" Content="Boucler" FontSize="12.5" Foreground="{StaticResource GtAccentInk}"
+                                                    <Button DockPanel.Dock="Right" Classes="plat" Content="{x:Static r:Ui.History_Boucler}" FontSize="12.5" Foreground="{StaticResource GtAccentInk}"
                                                             Command="{Binding $parent[UserControl].((vm:HistoryViewModel)DataContext).LoopBarCommand}" CommandParameter="{Binding}"
-                                                            ToolTip.Tip="Ouvre le morceau avec cette mesure en boucle"/>
+                                                            ToolTip.Tip="{x:Static r:Ui.History_OuvreMorceauAvecCetteMesure}"/>
                                                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource GtTitle}" VerticalAlignment="Center"/>
                                                 </DockPanel>
                                                 <Border CornerRadius="4" ClipToBounds="True" Height="8" Background="{StaticResource GtSurface}">
@@ -317,15 +318,15 @@
                             <WrapPanel ItemSpacing="12" IsVisible="{Binding Worst.Count}">
                                 <StackPanel Orientation="Horizontal" Spacing="5">
                                     <Border Width="9" Height="9" CornerRadius="2" Background="{StaticResource GtNoteFausse}"/>
-                                    <TextBlock Classes="muted" FontSize="11.5" Text="fausses ou en trop"/>
+                                    <TextBlock Classes="muted" FontSize="11.5" Text="{x:Static r:Ui.History_FaussesOuTrop}"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="5">
                                     <Border Width="9" Height="9" CornerRadius="2" Background="{StaticResource GtNoteDecalee}"/>
-                                    <TextBlock Classes="muted" FontSize="11.5" Text="hors du temps"/>
+                                    <TextBlock Classes="muted" FontSize="11.5" Text="{x:Static r:Ui.History_HorsTemps}"/>
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="5">
                                     <Border Width="9" Height="9" CornerRadius="2" Background="{StaticResource GtNoteOubliee}"/>
-                                    <TextBlock Classes="muted" FontSize="11.5" Text="non entendues"/>
+                                    <TextBlock Classes="muted" FontSize="11.5" Text="{x:Static r:Ui.History_NonEntendues}"/>
                                 </StackPanel>
                             </WrapPanel>
                             </Panel>
@@ -340,21 +341,21 @@
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10">
                                 <Border Classes="inter">
                                     <StackPanel Orientation="Horizontal">
-                                        <Button Classes="segment" Classes.actif="{Binding RecentAllSongs}" Content="Tous les morceaux" MinHeight="30" Command="{Binding ShowRecentOfAllCommand}"/>
-                                        <Button Classes="segment" Classes.actif="{Binding RecentOfSong}" Content="Ce morceau" MinHeight="30" Command="{Binding ShowRecentOfSongCommand}"/>
+                                        <Button Classes="segment" Classes.actif="{Binding RecentAllSongs}" Content="{x:Static r:Ui.History_TousMorceaux}" MinHeight="30" Command="{Binding ShowRecentOfAllCommand}"/>
+                                        <Button Classes="segment" Classes.actif="{Binding RecentOfSong}" Content="{x:Static r:Ui.History_Morceau2}" MinHeight="30" Command="{Binding ShowRecentOfSongCommand}"/>
                                     </StackPanel>
                                 </Border>
                                 <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding RecentPages.HasPages}">
-                                    <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding RecentPages.PreviousCommand}" AutomationProperties.Name="Séances plus récentes">
+                                    <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding RecentPages.PreviousCommand}" AutomationProperties.Name="{x:Static r:Ui.History_SeancesPlusRecentes}">
                                         <Path Classes="icone" Data="{StaticResource IconChevronGauche}" Width="11" Height="11"/>
                                     </Button>
                                     <TextBlock Classes="chiffre muted" FontSize="12" Text="{Binding RecentPages.PageText}" VerticalAlignment="Center"/>
-                                    <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding RecentPages.NextCommand}" AutomationProperties.Name="Séances plus anciennes">
+                                    <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding RecentPages.NextCommand}" AutomationProperties.Name="{x:Static r:Ui.History_SeancesPlusAnciennes}">
                                         <Path Classes="icone" Data="{StaticResource IconChevronDroite}" Width="11" Height="11"/>
                                     </Button>
                                 </StackPanel>
                             </StackPanel>
-                            <TextBlock Classes="section" Text="Dernières séances" VerticalAlignment="Center"/>
+                            <TextBlock Classes="section" Text="{x:Static r:Ui.History_DernieresSeances}" VerticalAlignment="Center"/>
                         </DockPanel>
                         <ItemsControl x:Name="RecentList" ItemsSource="{Binding RecentPages.Items}" ClipToBounds="True">
                             <ItemsControl.ItemsPanel>
@@ -369,9 +370,9 @@
                                             <TextBlock Grid.Column="2" Classes="chiffre" FontSize="13" Foreground="{StaticResource GtLabel}" Text="{Binding Tempo}" VerticalAlignment="Center"/>
                                             <TextBlock Grid.Column="3" Classes="muted" FontSize="13" Text="{Binding Mode}" VerticalAlignment="Center"/>
                                             <TextBlock Grid.Column="4" Classes="score" Classes.pret="{Binding IsReady}" FontSize="13" Text="{Binding Score}" VerticalAlignment="Center"/>
-                                            <Button Grid.Column="5" Classes="plat" Content="Ouvrir" FontSize="12.5" Foreground="{StaticResource GtAccentInk}"
+                                            <Button Grid.Column="5" Classes="plat" Content="{x:Static r:Ui.History_Ouvrir}" FontSize="12.5" Foreground="{StaticResource GtAccentInk}"
                                                     Command="{Binding $parent[UserControl].((vm:HistoryViewModel)DataContext).OpenSessionCommand}" CommandParameter="{Binding}"
-                                                    ToolTip.Tip="Ouvre ce morceau dans l'écran Morceau"/>
+                                                    ToolTip.Tip="{x:Static r:Ui.History_OuvreMorceauDansEcranMorceau}"/>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:r="using:GuitarTeacher.App.Resources"
              xmlns:vm="using:GuitarTeacher.App.ViewModels"
              xmlns:services="using:GuitarTeacher.App.Services"
              xmlns:imaging="using:Avalonia.Media.Imaging"
@@ -24,54 +25,54 @@
                     <Button Classes="ghost" MinHeight="42" Click="OnChooseClick" IsEnabled="{Binding !IsConverting}" Classes.principal="{Binding !HasSource}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Path Classes="icone" Data="{StaticResource IconDossier}" Width="14" Height="14"/>
-                            <TextBlock Text="Choisir un PDF…"/>
+                            <TextBlock Text="{x:Static r:Ui.Editor_ChoisirPdf}"/>
                         </StackPanel>
                     </Button>
                     <Button Classes="ghost" MinHeight="42" Command="{Binding OpenAiSettingsCommand}" IsEnabled="{Binding !IsConverting}"
-                            ToolTip.Tip="Service, clé d'API et modèle utilisés pour convertir les partitions">
+                            ToolTip.Tip="{x:Static r:Ui.Editor_ServiceCleApiModeleUtilises}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Path Classes="icone" Data="{StaticResource IconReglages}" Width="14" Height="14"/>
-                            <TextBlock Text="Modèle d'IA"/>
+                            <TextBlock Text="{x:Static r:Ui.Editor_ModeleIa}"/>
                         </StackPanel>
                     </Button>
                     <ProgressBar IsIndeterminate="True" Width="110" IsVisible="{Binding IsConverting}" VerticalAlignment="Center"/>
-                    <Button Classes="ghost" MinHeight="42" Content="Annuler" Command="{Binding ConvertCancelCommand}" IsVisible="{Binding IsConverting}"/>
+                    <Button Classes="ghost" MinHeight="42" Content="{x:Static r:Ui.Editor_Annuler}" Command="{Binding ConvertCancelCommand}" IsVisible="{Binding IsConverting}"/>
                     <Button Classes="ghost" MinHeight="42" Command="{Binding ConvertCommand}" IsVisible="{Binding IsSheet}"
                             BorderBrush="{StaticResource GtInfoBord}" Foreground="{StaticResource GtAccentInk}"
-                            ToolTip.Tip="Transcrit la partition en tablature jouable avec un modèle de vision (Claude)">
+                            ToolTip.Tip="{x:Static r:Ui.Editor_TranscritPartitionTablatureJouableAvec}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Path Classes="icone" Data="{StaticResource IconConvertir}" Width="14" Height="14"/>
-                            <TextBlock Text="Convertir"/>
+                            <TextBlock Text="{x:Static r:Ui.Editor_Convertir}"/>
                         </StackPanel>
                     </Button>
                     <Border Width="1" Height="28" Background="{StaticResource GtDividerFort}" Margin="2,0" IsVisible="{Binding HasSource}"/>
                     <Button Classes="ghost" Width="42" MinHeight="42" Padding="0" Command="{Binding UndoCommand}" IsVisible="{Binding HasSource}"
-                            AutomationProperties.Name="Défaire" ToolTip.Tip="Défait la dernière modification (à la main ou par Claude)">
+                            AutomationProperties.Name="{x:Static r:Ui.Editor_Defaire}" ToolTip.Tip="{x:Static r:Ui.Editor_DefaitDerniereModificationMainOu}">
                         <Path Classes="icone" Data="{StaticResource IconDefaire}" Width="15" Height="15"/>
                     </Button>
                     <Button Classes="ghost" Width="42" MinHeight="42" Padding="0" Command="{Binding RedoCommand}" IsVisible="{Binding HasSource}"
-                            AutomationProperties.Name="Refaire" ToolTip.Tip="Refait la modification défaite">
+                            AutomationProperties.Name="{x:Static r:Ui.Editor_Refaire}" ToolTip.Tip="{x:Static r:Ui.Editor_RefaitModificationDefaite}">
                         <Path Classes="icone" Data="{StaticResource IconRefaire}" Width="15" Height="15"/>
                     </Button>
                     <Button Classes="ghost" MinHeight="42" Command="{Binding SaveCommand}"
                             ToolTip.Tip="{Binding TexPath, StringFormat='Enregistre le texte dans {0}'}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Path Classes="icone" Data="{StaticResource IconEnregistrer}" Width="14" Height="14"/>
-                            <TextBlock Text="Enregistrer"/>
+                            <TextBlock Text="{x:Static r:Ui.Editor_Enregistrer}"/>
                         </StackPanel>
                     </Button>
                     <Button Classes="principal" MinHeight="42" Command="{Binding PlayCommand}"
-                            ToolTip.Tip="Enregistre puis ouvre le morceau dans l'écran « Morceau »">
+                            ToolTip.Tip="{x:Static r:Ui.Editor_EnregistrePuisOuvreMorceauDans}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Path Classes="icone plein" Data="{StaticResource IconLecture}" Width="12" Height="12"/>
-                            <TextBlock Text="Jouer ce morceau"/>
+                            <TextBlock Text="{x:Static r:Ui.Editor_JouerMorceau}"/>
                         </StackPanel>
                     </Button>
                 </StackPanel>
                 <StackPanel Spacing="2" VerticalAlignment="Center">
                     <TextBlock Classes="ecran-titre" Text="{Binding SourceName}" IsVisible="{Binding HasSource}"/>
-                    <TextBlock Classes="ecran-titre" Text="Éditeur" IsVisible="{Binding !HasSource}"/>
-                    <TextBlock Classes="muted" FontSize="13" Text="Importé d'un PDF ou d'une photo : la transcription est un brouillon à vérifier"
+                    <TextBlock Classes="ecran-titre" Text="{x:Static r:Ui.Editor_Editeur}" IsVisible="{Binding !HasSource}"/>
+                    <TextBlock Classes="muted" FontSize="13" Text="{x:Static r:Ui.Editor_ImportePdfOuPhotoTranscription}"
                                TextTrimming="CharacterEllipsis">
                         <TextBlock.IsVisible>
                             <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -80,7 +81,7 @@
                             </MultiBinding>
                         </TextBlock.IsVisible>
                     </TextBlock>
-                    <TextBlock Classes="muted" FontSize="13" Text="Brouillon de tablature, à corriger dans le texte"
+                    <TextBlock Classes="muted" FontSize="13" Text="{x:Static r:Ui.Editor_BrouillonTablatureCorrigerDansTexte}"
                                IsVisible="{Binding IsDraft}" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
             </DockPanel>
@@ -95,10 +96,10 @@
                 <Border Classes="bloc" CornerRadius="18" Padding="16,12" IsVisible="{Binding IsDraft}">
                     <DockPanel>
                         <Border DockPanel.Dock="Top" Classes="carte-titre" Margin="0,0,0,10">
-                            <TextBlock Classes="carte-titre" Text="Corriger le brouillon"/>
+                            <TextBlock Classes="carte-titre" Text="{x:Static r:Ui.Editor_CorrigerBrouillon}"/>
                         </Border>
                             <StackPanel Spacing="10" ClipToBounds="True">
-                                <TextBlock x:Name="DraftIntro" TextWrapping="Wrap" Text="Le rythme est calé sur la grille choisie, les cordes et les cases sont devinées : c'est un brouillon. Le rendu sous le texte suit chaque correction."/>
+                                <TextBlock x:Name="DraftIntro" TextWrapping="Wrap" Text="{x:Static r:Ui.Editor_RythmeEstCaleGrilleChoisie}"/>
                                 <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="6">
                                     <Grid.Styles>
                                         <Style Selector="TextBlock.code">
@@ -109,23 +110,23 @@
                                         </Style>
                                     </Grid.Styles>
                                     <TextBlock Classes="code" Text="3.2"/>
-                                    <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="case 3 sur la corde 2 (cordes : 1 = Mi aigu … 6 = Mi grave)"/>
+                                    <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="{x:Static r:Ui.Editor_Case3Corde2Cordes}"/>
                                     <TextBlock Grid.Row="1" Classes="code" Text="(0.1 2.2 2.3)"/>
-                                    <TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Text="un accord : notes grattées ensemble"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Text="{x:Static r:Ui.Editor_AccordNotesGratteesEnsemble}"/>
                                     <TextBlock Grid.Row="2" Classes="code" Text=":4  :8  :16"/>
-                                    <TextBlock Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" Text="noire, croche, double croche : vaut pour les notes qui suivent"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" Text="{x:Static r:Ui.Editor_NoireCrocheDoubleCrocheVaut}"/>
                                     <TextBlock Grid.Row="3" Classes="code" Text="{}{d}"/>
-                                    <TextBlock Grid.Row="3" Grid.Column="1" TextWrapping="Wrap" Text="pointée, après la note : 5.3{d}"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="1" TextWrapping="Wrap" Text="{x:Static r:Ui.Editor_PointeeApresNote53}"/>
                                     <TextBlock Grid.Row="4" Classes="code" Text="r"/>
-                                    <TextBlock Grid.Row="4" Grid.Column="1" TextWrapping="Wrap" Text="un silence"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="1" TextWrapping="Wrap" Text="{x:Static r:Ui.Editor_Silence}"/>
                                     <TextBlock Grid.Row="5" Classes="code" Text="-.2"/>
-                                    <TextBlock Grid.Row="5" Grid.Column="1" TextWrapping="Wrap" Text="la note de la corde 2 continue (liée), sans être rejouée"/>
+                                    <TextBlock Grid.Row="5" Grid.Column="1" TextWrapping="Wrap" Text="{x:Static r:Ui.Editor_NoteCorde2ContinueLiee}"/>
                                     <TextBlock Grid.Row="6" Classes="code" Text="|"/>
-                                    <TextBlock Grid.Row="6" Grid.Column="1" TextWrapping="Wrap" Text="barre de mesure : chaque mesure doit être complète"/>
+                                    <TextBlock Grid.Row="6" Grid.Column="1" TextWrapping="Wrap" Text="{x:Static r:Ui.Editor_BarreMesureChaqueMesureDoit}"/>
                                     <TextBlock Grid.Row="7" Classes="code" Text="{}{h} {sl} {b (0 4)}"/>
-                                    <TextBlock Grid.Row="7" Grid.Column="1" TextWrapping="Wrap" Text="hammer-on ou pull-off, glissé, tiré d'un ton, à ajouter à la note : 5.3{h} 7.3"/>
+                                    <TextBlock Grid.Row="7" Grid.Column="1" TextWrapping="Wrap" Text="{x:Static r:Ui.Editor_HammerOnOuPullOff}"/>
                                 </Grid>
-                                <TextBlock Classes="meta" TextWrapping="Wrap" Text="Pour l'écouter : « Jouer ce morceau », puis cocher « Entendre la partition » dans l'écran Morceau. Le texte reste modifiable ici, et « Jouer ce morceau » met la bibliothèque à jour."/>
+                                <TextBlock Classes="meta" TextWrapping="Wrap" Text="{x:Static r:Ui.Editor_EcouterJouerMorceauPuisCocher}"/>
                             </StackPanel>
                     </DockPanel>
                 </Border>
@@ -137,15 +138,15 @@
                             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
                                 <TextBlock Classes="chiffre muted" FontSize="12.5" Text="{Binding PageText}" VerticalAlignment="Center"/>
                                 <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding PreviousPageCommand}" IsVisible="{Binding HasPages}"
-                                        AutomationProperties.Name="Page précédente">
+                                        AutomationProperties.Name="{x:Static r:Ui.Editor_PagePrecedente}">
                                     <Path Classes="icone" Data="{StaticResource IconChevronGauche}" Width="11" Height="11"/>
                                 </Button>
                                 <Button Classes="page" Width="30" Height="30" MinHeight="30" Command="{Binding NextPageCommand}" IsVisible="{Binding HasPages}"
-                                        AutomationProperties.Name="Page suivante">
+                                        AutomationProperties.Name="{x:Static r:Ui.Editor_PageSuivante}">
                                     <Path Classes="icone" Data="{StaticResource IconChevronDroite}" Width="11" Height="11"/>
                                 </Button>
                             </StackPanel>
-                            <TextBlock Classes="section" FontSize="14" Text="Original" VerticalAlignment="Center"/>
+                            <TextBlock Classes="section" FontSize="14" Text="{x:Static r:Ui.Editor_Original}" VerticalAlignment="Center"/>
                         </DockPanel>
                         <Border Background="White" CornerRadius="10" ClipToBounds="True" BorderBrush="{StaticResource GtDivider}" BorderThickness="1">
                             <Image Source="{Binding CurrentPage}" Stretch="Uniform"/>
@@ -173,7 +174,7 @@
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
-                                <TextBlock Classes="section" FontSize="14" Text="Tablature en texte" VerticalAlignment="Center"/>
+                                <TextBlock Classes="section" FontSize="14" Text="{x:Static r:Ui.Editor_TablatureTexte}" VerticalAlignment="Center"/>
                             </DockPanel>
                             <StackPanel DockPanel.Dock="Bottom" Spacing="4" Margin="0,8,0,0">
                                 <Border Classes="alerte erreur" IsVisible="{Binding HasCheckError}" ToolTip.Tip="{Binding CheckError}">
@@ -182,22 +183,22 @@
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Right" Classes="meta" Text="{Binding RemoteControl}" TextTrimming="CharacterEllipsis" MaxWidth="360"
                                                IsVisible="{Binding RemoteControl, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                               ToolTip.Tip="Serveur MCP de l'appli : Claude Code ou Claude Desktop peut lire et corriger la tablature ouverte ici (voir docs/mcp.md)"/>
+                                               ToolTip.Tip="{x:Static r:Ui.Editor_ServeurMcpAppliClaudeCode}"/>
                                     <TextBlock Text="{Binding Summary}" Classes="meta" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
                                 </DockPanel>
                             </StackPanel>
                             <TextBox Text="{Binding AlphaTex}" AcceptsReturn="True" TextWrapping="NoWrap"
                                      FontFamily="{StaticResource GtFontMono}" FontSize="13" Background="{StaticResource GtRail}"
                                      ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"
-                                     AutomationProperties.Name="Texte de la tablature (alphaTex)"/>
+                                     AutomationProperties.Name="{x:Static r:Ui.Editor_TexteTablatureAlphatex}"/>
                         </DockPanel>
                     </Border>
                     <GridSplitter Grid.Row="1" ResizeDirection="Rows" Background="Transparent"/>
                     <Border Grid.Row="2" Classes="bloc" CornerRadius="18" Padding="14,10">
                         <DockPanel>
                             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                                <TextBlock DockPanel.Dock="Right" Classes="meta" Text="suit chaque modification" VerticalAlignment="Center"/>
-                                <TextBlock Classes="section" FontSize="14" Text="Rendu"/>
+                                <TextBlock DockPanel.Dock="Right" Classes="meta" Text="{x:Static r:Ui.Editor_SuitChaqueModification}" VerticalAlignment="Center"/>
+                                <TextBlock Classes="section" FontSize="14" Text="{x:Static r:Ui.Editor_Rendu}"/>
                             </DockPanel>
                             <!-- The score moves in its frame, as on the song screen. -->
                             <ScrollViewer x:Name="RenderScroller" HorizontalScrollBarVisibility="Disabled">

@@ -37,6 +37,9 @@ sealed class Program
             return;
         }
 
+        // Lot 22: the language of the interface (and the format of numbers and dates), before any text is read.
+        GuitarTeacher.Core.Localization.Lang.Apply(new SettingsStore(SettingsStore.DefaultPath).Load().Language);
+
         // One instance only: two would fight over the audio driver (ASIO serves one program at a time).
         using var single = new Mutex(true, @"Local\GuitarTeacher.App", out bool first);
         if (!first)

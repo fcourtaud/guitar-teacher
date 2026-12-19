@@ -44,4 +44,15 @@
     <ProjectReference Include="..\Core\GuitarTeacher.Core.csproj" />
     <ProjectReference Include="..\Interop\GuitarTeacher.Interop.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Lot 22: the texts of the interface in French (neutral), English, German and Spanish, with a typed class. -->
+    <EmbeddedResource Update="Resources\Ui.resx">
+      <Generator>ResXFileCodeGenerator</Generator>
+      <StronglyTypedFileName>$(IntermediateOutputPath)Ui.Designer.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>GuitarTeacher.App.Resources</StronglyTypedNamespace>
+      <StronglyTypedClassName>Ui</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
 </Project>

@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:r="using:GuitarTeacher.App.Resources"
              xmlns:vm="using:GuitarTeacher.App.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -19,14 +20,14 @@
             <Border Classes="entete">
                 <DockPanel>
                     <Button DockPanel.Dock="Left" Command="{Binding BackCommand}" Margin="0,0,14,0" VerticalAlignment="Center"
-                            ToolTip.Tip="Revenir à l'éditeur">
+                            ToolTip.Tip="{x:Static r:Ui.Ai_RevenirEditeur}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Path Classes="icone" Data="{StaticResource IconChevronGauche}" Width="14" Height="14"/>
-                            <TextBlock Text="Éditeur"/>
+                            <TextBlock Text="{x:Static r:Ui.Ai_Editeur}"/>
                         </StackPanel>
                     </Button>
                     <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
-                        <TextBlock Classes="entete-titre" Text="Modèle d'IA"/>
+                        <TextBlock Classes="entete-titre" Text="{x:Static r:Ui.Ai_ModeleIa}"/>
                         <TextBlock Classes="meta" Text="{Binding Summary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                     </StackPanel>
                 </DockPanel>
@@ -42,24 +43,24 @@
                 <!-- Service, address and key -->
                 <Border Classes="carte" VerticalAlignment="Top">
                     <StackPanel Spacing="14">
-                        <TextBlock Classes="carte-titre" Text="Service qui convertit les partitions"/>
+                        <TextBlock Classes="carte-titre" Text="{x:Static r:Ui.Ai_ServiceConvertitPartitions}"/>
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="4">
                             <Button Classes="segment" Classes.actif="{Binding IsRouter}" HorizontalAlignment="Stretch"
-                                    Content="Routeur compatible OpenAI" Command="{Binding SetProviderCommand}" CommandParameter="Router"/>
+                                    Content="{x:Static r:Ui.Ai_RouteurCompatibleOpenai}" Command="{Binding SetProviderCommand}" CommandParameter="Router"/>
                             <Button Grid.Column="1" Classes="segment" Classes.actif="{Binding IsAnthropic}" HorizontalAlignment="Stretch"
-                                    Content="API Anthropic" Command="{Binding SetProviderCommand}" CommandParameter="Anthropic"/>
+                                    Content="{x:Static r:Ui.Ai_ApiAnthropic}" Command="{Binding SetProviderCommand}" CommandParameter="Anthropic"/>
                         </Grid>
                         <TextBlock Classes="meta" Text="{Binding ServiceHint}" TextWrapping="Wrap"/>
 
                         <StackPanel IsVisible="{Binding IsRouter}">
-                            <TextBlock Classes="label" Text="Adresse du routeur"/>
-                            <TextBox Text="{Binding RouterUrl}" Watermark="https://…/v1/" FontFamily="{StaticResource GtFontMono}"/>
+                            <TextBlock Classes="label" Text="{x:Static r:Ui.Ai_AdresseRouteur}"/>
+                            <TextBox Text="{Binding RouterUrl}" Watermark="{x:Static r:Ui.Ai_HttpsV1}" FontFamily="{StaticResource GtFontMono}"/>
                         </StackPanel>
 
                         <StackPanel Spacing="6">
                             <TextBlock Classes="label" Text="{Binding KeyHint}"/>
                             <TextBox Text="{Binding NewKey}" PasswordChar="●" RevealPassword="False"
-                                     Watermark="Coller la clé ici" FontFamily="{StaticResource GtFontMono}"/>
+                                     Watermark="{x:Static r:Ui.Ai_CollerCleIci}" FontFamily="{StaticResource GtFontMono}"/>
                             <TextBlock Classes="meta" Text="{Binding KeyState}" TextWrapping="Wrap"/>
                         </StackPanel>
 
@@ -67,48 +68,48 @@
                             <Button Classes="principal" Command="{Binding SaveCommand}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Path Classes="icone" Data="{StaticResource IconEnregistrer}" Width="14" Height="14"/>
-                                    <TextBlock Text="Enregistrer"/>
+                                    <TextBlock Text="{x:Static r:Ui.Ai_Enregistrer}"/>
                                 </StackPanel>
                             </Button>
                             <Button Command="{Binding ForgetKeyCommand}" IsVisible="{Binding HasSavedKey}"
-                                    ToolTip.Tip="Retire la clé du Gestionnaire d'identifiants de Windows">
+                                    ToolTip.Tip="{x:Static r:Ui.Ai_RetireCleGestionnaireIdentifiantsWindows}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Path Classes="icone" Data="{StaticResource IconFermer}" Width="14" Height="14"/>
-                                    <TextBlock Text="Oublier la clé"/>
+                                    <TextBlock Text="{x:Static r:Ui.Ai_OublierCle}"/>
                                 </StackPanel>
                             </Button>
                         </StackPanel>
 
                         <TextBlock Classes="meta" TextWrapping="Wrap"
-                                   Text="La clé est rangée dans le Gestionnaire d'identifiants de Windows, protégée par ta session : elle n'est écrite dans aucun fichier de l'appli et ne s'affiche plus une fois enregistrée. Chaque conversion est facturée par le service choisi."/>
+                                   Text="{x:Static r:Ui.Ai_CleEstRangeeDansGestionnaire}"/>
                     </StackPanel>
                 </Border>
 
                 <!-- Model -->
                 <Border Grid.Column="1" Classes="carte" VerticalAlignment="Top">
                     <StackPanel Spacing="14">
-                        <TextBlock Classes="carte-titre" Text="Modèle"/>
+                        <TextBlock Classes="carte-titre" Text="{x:Static r:Ui.Ai_Modele}"/>
                         <StackPanel>
-                            <TextBlock Classes="label" Text="Modèle utilisé pour convertir"/>
+                            <TextBlock Classes="label" Text="{x:Static r:Ui.Ai_ModeleUtiliseConvertir}"/>
                             <TextBox Text="{Binding Model}" FontFamily="{StaticResource GtFontMono}"/>
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" Spacing="10">
                             <Button Command="{Binding TestCommand}" IsEnabled="{Binding !IsTesting}"
-                                    ToolTip.Tip="Demande au service la liste de ses modèles : vérifie l'adresse et la clé, sans frais">
+                                    ToolTip.Tip="{x:Static r:Ui.Ai_DemandeServiceListeSesModeles}">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Path Classes="icone" Data="{StaticResource IconRafraichir}" Width="14" Height="14"/>
-                                    <TextBlock Text="Tester la connexion"/>
+                                    <TextBlock Text="{x:Static r:Ui.Ai_TesterConnexion}"/>
                                 </StackPanel>
                             </Button>
                             <ProgressBar IsIndeterminate="True" Width="110" IsVisible="{Binding IsTesting}" VerticalAlignment="Center"/>
                         </StackPanel>
                         <StackPanel IsVisible="{Binding HasModels}">
-                            <TextBlock Classes="label" Text="Modèles proposés par le service"/>
+                            <TextBlock Classes="label" Text="{x:Static r:Ui.Ai_ModelesProposesService}"/>
                             <ComboBox ItemsSource="{Binding Models}" SelectedItem="{Binding SelectedModel}" HorizontalAlignment="Stretch"
-                                      PlaceholderText="Choisir un modèle" MaxDropDownHeight="320"/>
+                                      PlaceholderText="{x:Static r:Ui.Ai_ChoisirModele}" MaxDropDownHeight="320"/>
                         </StackPanel>
                         <TextBlock Classes="meta" TextWrapping="Wrap"
-                                   Text="Le test ne lance aucune conversion : il ne coûte rien. Un modèle capable de lire des images est nécessaire (Claude Opus ou Sonnet récents)."/>
+                                   Text="{x:Static r:Ui.Ai_TestNeLanceAucuneConversion}"/>
                     </StackPanel>
                 </Border>
             </Grid>
