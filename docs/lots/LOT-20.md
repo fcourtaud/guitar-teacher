@@ -48,14 +48,10 @@ Il était actif d'office dans la copie du prof. Pour une diffusion publique, rie
 
 ## Reste à faire (gestes à valider)
 
-1. Clé de la CI, propre à cet usage, créée sur ce poste (Git Bash, ou `!` dans Claude Code) :
-   `ssh-keygen -t ed25519 -N '' -C "guitar-teacher CI" -f ~/.ssh/id_guitarpub_ci`
-2. L'autoriser sur le serveur, à côté de celle du poste (option `restrict`) :
-   `ssh 2ndbrain "echo 'restrict $(cat ~/.ssh/id_guitarpub_ci.pub)' | sudo tee -a /etc/ssh/authorized_keys/guitarpub"`
-3. Empreinte du serveur pour la CI, à comparer avec celle affichée par le serveur lui-même :
-   `ssh-keyscan -t ed25519 152.228.236.56 > known_hosts_ci` puis `ssh-keygen -lf known_hosts_ci` et `ssh 2ndbrain ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`.
-4. Secrets du dépôt :
-   `gh secret set SFTP_PRIVATE_KEY -R fcourtaud/guitar-teacher < ~/.ssh/id_guitarpub_ci` et `gh secret set SFTP_KNOWN_HOSTS -R fcourtaud/guitar-teacher < known_hosts_ci`, puis effacer la copie locale de la clé privée (révocable sur le serveur).
+1. Clé SSH propre à la CI, autorisée sur le compte SFTP de publication du serveur (option `restrict`), à côté de celle du poste.
+2. Empreinte du serveur relevée et comparée à celle que le serveur affiche lui-même.
+3. Secrets du dépôt GitHub : `SFTP_PRIVATE_KEY` (clé de la CI), `SFTP_KNOWN_HOSTS` (empreinte), `SFTP_TARGET` (`utilisateur@hôte`) ; puis effacer la copie locale de la clé privée (révocable sur le serveur).
+4. Les commandes exactes sont gardées hors du dépôt public, avec les notes d'exploitation du serveur.
 5. Première version : fusionner sur `main`, puis `git tag v0.20.0` et `git push origin v0.20.0`.
 6. SignPath (l'utilisateur, double authentification GitHub active) : candidature sur signpath.org avec le dépôt et le site ; une fois accepté, créer dans SignPath les configurations d'artefact `app` (dossier publié : `GuitarTeacher.App.exe`, `gt_engine.dll`, `GuitarTeacher.*.dll`) et `setup` (`GuitarTeacher-win-Setup.exe`), puis dans GitHub le secret `SIGNPATH_API_TOKEN` et les variables `SIGNPATH_ORGANIZATION_ID`, `SIGNPATH_PROJECT_SLUG`, `SIGNPATH_POLICY_SLUG`, `SIGNPATH_ENABLED=true`.
 7. Le prof : désinstaller la version Inno Setup du lot 15, installer depuis le site (ses données restent), réactiver le mode contributeur.

@@ -99,8 +99,9 @@ jobs:
         env:
           SFTP_PRIVATE_KEY: ${{ secrets.SFTP_PRIVATE_KEY }}
           SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }}
+          SFTP_TARGET: ${{ secrets.SFTP_TARGET }}
         run: |
-          if (-not $env:SFTP_PRIVATE_KEY -or -not $env:SFTP_KNOWN_HOSTS) { throw 'Secrets SFTP_PRIVATE_KEY and SFTP_KNOWN_HOSTS are required' }
+          if (-not $env:SFTP_PRIVATE_KEY -or -not $env:SFTP_KNOWN_HOSTS -or -not $env:SFTP_TARGET) { throw 'Secrets SFTP_PRIVATE_KEY, SFTP_KNOWN_HOSTS and SFTP_TARGET (user@host) are required' }
           $key = Join-Path $env:RUNNER_TEMP 'sftp_key'
           $hosts = Join-Path $env:RUNNER_TEMP 'known_hosts'
           [IO.File]::WriteAllText($key, ($env:SFTP_PRIVATE_KEY.Trim() -replace "`r", '') + "`n")
@@ -109,7 +110,7 @@ jobs:
           icacls $key /inheritance:r /grant:r "$($env:USERNAME):(R)" | Out-Null
           try {
             ./tools/publier.ps1 -Version ${{ steps.version.outputs.value }} -Step Upload `
-              -SshTarget 'guitarpub@152.228.236.56' -IdentityFile $key -KnownHostsFile $hosts
+              -SshTarget $env:SFTP_TARGET -IdentityFile $key -KnownHostsFile $hosts
           }
           finally { Remove-Item $key, $hosts -Force -ErrorAction SilentlyContinue }
 
