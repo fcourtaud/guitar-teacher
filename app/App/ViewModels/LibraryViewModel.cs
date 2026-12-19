@@ -33,10 +33,15 @@ public partial class LibraryViewModel : ViewModelBase
     private IReadOnlyList<LibrarySong> all = [];
     private (string Path, int? From, int? To)? resume;
 
-    public LibraryViewModel(ISongLibrary? library, IHistory? history = null)
+    /// <summary>Lot 23: where imported songs are copied, one dated folder per import.</summary>
+    private readonly string importRoot;
+
+    public LibraryViewModel(ISongLibrary? library, IHistory? history = null, string? importRoot = null)
     {
         this.library = library;
         this.history = history ?? library as IHistory;
+        this.importRoot = importRoot ?? Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GuitarTeacher", "partitions", "importes");
         Refresh();
     }
 
@@ -61,6 +66,22 @@ public partial class LibraryViewModel : ViewModelBase
 
         /// <summary>The details the card does not show: file, format, date added.</summary>
         public string Details => $"{FileName} · {Format}" + (Added.Length > 0 ? Lang.F(Ui.LibraryVm_Ajoute, Added) : "");
+
+        /// <summary>Lot 23: its box in the « Sélectionner » mode.</summary>
+        public SelectionMark Mark { get; init; } = new(0, _ => { });
+
+        /// <summary>Sessions recorded on it (for the delete confirmation).</summary>
+        public int SessionCount { get; init; }
+    }
+
+    /// <summary>Lot 23: the checked state of a card, kept by id across pages and refreshes.</summary>
+    public sealed partial class SelectionMark(long id, Action<SelectionMark> changed) : ObservableObject
+    {
+        public long Id { get; } = id;
+
+        [ObservableProperty] private bool isChecked;
+
+        partial void OnIsCheckedChanged(bool value) => changed(this);
     }
 
     /// <summary>A filter pill: its name, how many songs it holds, whether it is the chosen one.</summary>
@@ -159,7 +180,10 @@ public partial class LibraryViewModel : ViewModelBase
 
         Songs.Clear();
         foreach (var s in matching.Where(s => IsOnShelf(s, Shelf)))
-            Songs.Add(Line(s));
+        {
+            var mark = new SelectionMark(s.Id, OnMarkChanged) { IsChecked = checkedIds.Contains(s.Id) };
+            Songs.Add(Line(s) with { Mark = mark, SessionCount = s.Sessions });
+        }
         Pages.SetItems(Songs.ToList(), keepPage);
 
         IsEmpty = all.Count == 0;
@@ -268,12 +292,17 @@ public partial class LibraryViewModel : ViewModelBase
             PlayRequested?.Invoke(r.Path);
     }
 
-    /// <summary>Opens a library song in the song screen.</summary>
+    /// <summary>Opens a library song in the song screen (in the « Sélectionner » mode, ticks it instead).</summary>
     [RelayCommand]
     private void Play(LibraryLine? line)
     {
         if ((line ?? SelectedSong) is not { } song || library is null)
             return;
+        if (IsSelecting)
+        {
+            song.Mark.IsChecked = !song.Mark.IsChecked;
+            return;
+        }
         if (library.PathOf(song.Id) is { } path)
         {
             SetStatus("");
@@ -283,17 +312,6 @@ public partial class LibraryViewModel : ViewModelBase
         {
             SetStatus(Lang.F(Ui.LibraryVm_NPlusFichierDansBibliotheque, song.Title), error: true);
         }
-    }
-
-    /// <summary>Takes a song out of the library (its history and its file stay in the database).</summary>
-    [RelayCommand]
-    private void Remove(LibraryLine? line)
-    {
-        if (line is null || library is null)
-            return;
-        library.Remove(line.Id);
-        SetStatus(Lang.F(Ui.LibraryVm_EstRetireBibliothequeSonHistorique, line.Title));
-        Refresh();
     }
 
     /// <summary>Adds a song file chosen by the user; returns false (with a message) when it cannot be read.</summary>
@@ -319,7 +337,7 @@ public partial class LibraryViewModel : ViewModelBase
     [RelayCommand]
     private void ClearStatus() => SetStatus("");
 
-    private void SetStatus(string message, bool error = false)
+    internal void SetStatus(string message, bool error = false)
     {
         Status = message;
         HasError = error;

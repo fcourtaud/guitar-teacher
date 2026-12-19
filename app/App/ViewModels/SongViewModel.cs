@@ -960,6 +960,23 @@ public partial class SongViewModel : ViewModelBase
         Contributor?.SessionEnded(record);
     }
 
+    /// <summary>
+    /// Lot 23: a song was deleted from the library with its history. When it is the one open here, the
+    /// session under way is dropped (never saved into a history that is gone); the song stays open, its
+    /// file still on the disk, and a new session starts a new history.
+    /// </summary>
+    public void ForgetHistoryOf(params string?[] paths)
+    {
+        if (Song is not { } song || !paths.Any(p => p is not null && string.Equals(Path.GetFullPath(p), Path.GetFullPath(song.SourcePath), StringComparison.OrdinalIgnoreCase)))
+            return;
+        if (IsPlaying)
+            transport?.Pause();
+        sessionStart = null;
+        Report = null;
+        ClearResults();
+        Contributor?.SessionEnded(null);
+    }
+
     /// <summary>Lot 17: records each session for the developer when the contributor mode is on.</summary>
     public ContributorRecorder? Contributor { get; set; }
 

@@ -69,6 +69,19 @@ public interface ISongLibrary
 
     /// <summary>Takes a song out of the library; its file and history stay in the database.</summary>
     void Remove(long id);
+
+    /// <summary>
+    /// Lot 23: deletes a song and everything played on it (sessions, faults, its kept sound), in one
+    /// transaction. No file is touched. Returns the paths it was played from (library copy, original
+    /// file) so an open song screen can let it go, or null when the song is unknown.
+    /// </summary>
+    (string Path, string? Origin)? Delete(long id);
+
+    /// <summary>The user's own file a library song was added from, when it still exists.</summary>
+    string? OriginOf(long id);
+
+    /// <summary>SHA-256 (lower-case hex) of the content of every song in the library, to spot an import already there.</summary>
+    IReadOnlySet<string> ContentHashes();
 }
 
 /// <summary>
@@ -280,6 +293,54 @@ public sealed class HistoryStore : IHistory, ISongLibrary
         using var db = Open();
         using var update = Command(db, "UPDATE songs SET in_library = 0 WHERE id = $id;", ("$id", id));
         update.ExecuteNonQuery();
+    }
+
+    public (string Path, string? Origin)? Delete(long id)
+    {
+        using var db = Open();
+        using var transaction = db.BeginTransaction();
+        (string Path, string? Origin)? song = null;
+        using (var find = Command(db, "SELECT path, origin FROM songs WHERE id = $id;", ("$id", id)))
+        {
+            find.Transaction = transaction;
+            using var r = find.ExecuteReader();
+            if (r.Read())
+                song = (r.GetString(0), r.IsDBNull(1) ? null : r.GetString(1));
+        }
+        if (song is null)
+            return null;
+        // Faults, then sessions (with their last bar), then the song itself (content and kept sound).
+        foreach (string sql in new[]
+                 {
+                     "DELETE FROM faults WHERE session_id IN (SELECT id FROM sessions WHERE song_id = $id);",
+                     "DELETE FROM sessions WHERE song_id = $id;",
+                     "DELETE FROM songs WHERE id = $id;",
+                 })
+        {
+            using var delete = Command(db, sql, ("$id", id));
+            delete.Transaction = transaction;
+            delete.ExecuteNonQuery();
+        }
+        transaction.Commit();
+        return song;
+    }
+
+    public string? OriginOf(long id)
+    {
+        using var db = Open();
+        using var query = Command(db, "SELECT origin FROM songs WHERE id = $id;", ("$id", id));
+        return query.ExecuteScalar() is string origin && File.Exists(origin) ? origin : null;
+    }
+
+    public IReadOnlySet<string> ContentHashes()
+    {
+        using var db = Open();
+        using var query = Command(db, "SELECT content FROM songs WHERE in_library = 1 AND content IS NOT NULL;");
+        using var r = query.ExecuteReader();
+        var hashes = new HashSet<string>(StringComparer.Ordinal);
+        while (r.Read())
+            hashes.Add(Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData((byte[])r.GetValue(0))));
+        return hashes;
     }
 
     /// <summary>

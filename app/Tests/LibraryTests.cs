@@ -173,9 +173,10 @@ public sealed class LibraryTests : IDisposable
         vm.PlayCommand.Execute(line);
         Assert.Equal(store.PathOf(line.Id), opened);
 
-        vm.RemoveCommand.Execute(line);
+        vm.DeleteCommand.Execute(line);
+        vm.ConfirmDeleteCommand.Execute(null);
         Assert.Empty(vm.Songs);
-        Assert.Contains("retiré", vm.Status);
+        Assert.Contains("supprimé", vm.Status);
     }
 
     [Fact]

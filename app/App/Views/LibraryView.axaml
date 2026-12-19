@@ -25,11 +25,29 @@
         <Style Selector=":is(UserControl).compact TextBlock#ResumeTitleText">
             <Setter Property="FontSize" Value="24"/>
         </Style>
+        <!-- Lot 23: a ticked card, the delete button, the dialogs drawn over the screen. -->
+        <Style Selector="Button.carte-bouton.cochee">
+            <Setter Property="BorderBrush" Value="{StaticResource GtAccent}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+        </Style>
+        <Style Selector="Button.danger">
+            <Setter Property="Background" Value="{StaticResource GtDanger}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDanger}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtOnAccent}"/>
+        </Style>
+        <Style Selector="Button.danger:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtDanger}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtOnAccent}"/>
+            <Setter Property="Opacity" Value="0.88"/>
+        </Style>
+        <Style Selector="Border.voile">
+            <Setter Property="Background" Value="#99000000"/>
+        </Style>
     </UserControl.Styles>
 
     <!-- Lot 19, mockup « Bibliothèque »: resume card, filter pills, cards shown page by page (nothing scrolls). -->
     <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="14" Margin="0,0,0,4">
-        <DockPanel>
+        <DockPanel IsVisible="{Binding IsBrowsing}">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <TextBox Text="{Binding Filter}" Width="320" MinHeight="44" PlaceholderText="{x:Static r:Ui.Library_TitreArtisteFichier}"
                          VerticalContentAlignment="Center" AutomationProperties.Name="{x:Static r:Ui.Library_Rechercher}">
@@ -38,6 +56,10 @@
                               Width="16" Height="16" Margin="12,0,0,0"/>
                     </TextBox.InnerLeftContent>
                 </TextBox>
+                <Button Classes="ghost" MinHeight="44" Command="{Binding StartSelectingCommand}" IsVisible="{Binding !IsEmpty}"
+                        Content="{x:Static r:Ui.Library_Selectionner}" ToolTip.Tip="{x:Static r:Ui.Library_SelectionnerTip}"/>
+                <Button Classes="ghost" MinHeight="44" Command="{Binding ImportCommand}"
+                        Content="{x:Static r:Ui.Library_Importer}" ToolTip.Tip="{x:Static r:Ui.Library_ImporterTip}"/>
                 <Button Classes="principal" Click="OnAddClick" MinHeight="44"
                         ToolTip.Tip="{x:Static r:Ui.Library_AjouteFichierGuitarProOu}">
                     <StackPanel Orientation="Horizontal" Spacing="8">
@@ -49,6 +71,22 @@
             <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
                 <TextBlock Classes="ecran-titre" Text="{x:Static r:Ui.Library_TonRepertoire}"/>
                 <TextBlock Classes="meta" Text="{Binding CountText}" VerticalAlignment="Center" FontSize="13"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Lot 23: the « Sélectionner » mode replaces the header. -->
+        <DockPanel IsVisible="{Binding IsSelecting}" MinHeight="44">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Button Classes="ghost" MinHeight="44" Command="{Binding CheckPageCommand}" Content="{x:Static r:Ui.Library_TouteLaPage}"/>
+                <Button Classes="ghost" MinHeight="44" Command="{Binding ExportCheckedCommand}" IsEnabled="{Binding HasChecked}"
+                        Content="{Binding ExportCheckedText}"/>
+                <Button Classes="danger" MinHeight="44" Command="{Binding DeleteCheckedCommand}" IsEnabled="{Binding HasChecked}"
+                        Content="{Binding DeleteCheckedText}"/>
+                <Button Classes="principal" MinHeight="44" Command="{Binding StopSelectingCommand}" Content="{x:Static r:Ui.Library_AnnulerSelection}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                <TextBlock Classes="ecran-titre" Text="Ton répertoire"/>
+                <TextBlock Classes="meta" Text="{Binding SelectionText}" VerticalAlignment="Center" FontSize="13"/>
             </StackPanel>
         </DockPanel>
 
@@ -167,22 +205,24 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:LibraryViewModel+LibraryLine">
-                        <Button Classes="carte-bouton" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).PlayCommand}"
+                        <Button Classes="carte-bouton" Classes.cochee="{Binding Mark.IsChecked}" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).PlayCommand}"
                                 CommandParameter="{Binding}" AutomationProperties.Name="{Binding Title}">
                             <ToolTip.Tip>
                                 <StackPanel Spacing="2">
                                     <TextBlock Text="{Binding Details}"/>
-                                    <TextBlock Classes="meta" Text="{x:Static r:Ui.Library_ClicDroitRetirerBibliothequeHistorique}"/>
+                                    <TextBlock Classes="meta" Text="{x:Static r:Ui.Library_CarteTip}"/>
                                 </StackPanel>
                             </ToolTip.Tip>
                             <Button.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem Header="{Binding Action}" Click="OnPlayMenuClick"/>
-                                    <MenuItem Header="{x:Static r:Ui.Library_RetirerBibliotheque}" Click="OnRemoveMenuClick" ToolTip.Tip="{x:Static r:Ui.Library_SonHistoriqueEstGarde}"/>
+                                    <MenuItem Header="{x:Static r:Ui.Library_SupprimerMenu}" Click="OnDeleteMenuClick"/>
+                                    <MenuItem Header="{x:Static r:Ui.Library_ExporterMenu}" Click="OnExportMenuClick"/>
+                                    <MenuItem Header="{x:Static r:Ui.Library_AfficherFichier}" Click="OnShowFileMenuClick"/>
                                 </ContextMenu>
                             </Button.ContextMenu>
                             <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="8">
-                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
                                     <StackPanel Spacing="2">
                                         <TextBlock Classes="grand" FontSize="19" Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
                                         <TextBlock Classes="muted" FontSize="13" Text="{Binding Artist}" TextTrimming="CharacterEllipsis"
@@ -194,6 +234,21 @@
                                             VerticalAlignment="Top">
                                         <TextBlock Text="{Binding Tag}" FontSize="12" FontWeight="SemiBold"/>
                                     </Border>
+                                    <Button Grid.Column="2" Classes="plat" VerticalAlignment="Top" Padding="6,0" MinHeight="24"
+                                            AutomationProperties.Name="{x:Static r:Ui.Library_PlusActions}" ToolTip.Tip="{x:Static r:Ui.Library_PlusActions}"
+                                            IsVisible="{Binding !$parent[UserControl].((vm:LibraryViewModel)DataContext).IsSelecting}">
+                                        <TextBlock Text="…" FontSize="18" FontWeight="Bold" Margin="0,-6,0,0"/>
+                                        <Button.Flyout>
+                                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                <MenuItem Header="{x:Static r:Ui.Library_SupprimerMenu}" Click="OnDeleteMenuClick"/>
+                                                <MenuItem Header="{x:Static r:Ui.Library_ExporterMenu}" Click="OnExportMenuClick"/>
+                                                <MenuItem Header="{x:Static r:Ui.Library_AfficherFichier}" Click="OnShowFileMenuClick"/>
+                                            </MenuFlyout>
+                                        </Button.Flyout>
+                                    </Button>
+                                    <CheckBox Grid.Column="2" VerticalAlignment="Top" IsChecked="{Binding Mark.IsChecked}" MinWidth="0" Padding="0"
+                                              AutomationProperties.Name="{Binding Title}"
+                                              IsVisible="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).IsSelecting}"/>
                                 </Grid>
                                 <StackPanel Grid.Row="2" Spacing="6">
                                     <DockPanel>
@@ -216,5 +271,73 @@
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
         </Panel>
+
+        <!-- Lot 23: confirm a deletion. -->
+        <Border Grid.RowSpan="5" Classes="voile" IsVisible="{Binding IsConfirmingDelete}">
+            <Border Classes="bloc" Background="{StaticResource GtCarte}" CornerRadius="24" Padding="28,24" MaxWidth="560"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Spacing="18">
+                    <TextBlock Classes="section" FontSize="20" Text="{x:Static r:Ui.Library_ConfirmerTitre}"/>
+                    <TextBlock Text="{Binding ConfirmDeleteText}" TextWrapping="Wrap" FontSize="15"/>
+                    <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                        <Button Classes="ghost" MinHeight="44" Command="{Binding CancelDeleteCommand}" Content="{x:Static r:Ui.Library_GarderAnnuler}"/>
+                        <Button Classes="danger" MinHeight="44" Padding="20,0" Command="{Binding ConfirmDeleteCommand}" Content="{x:Static r:Ui.Library_ConfirmerSupprimer}"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- Lot 23: choose the songs of a zip to import. -->
+        <Border Grid.RowSpan="5" Classes="voile" IsVisible="{Binding IsImporting}">
+            <Border Classes="bloc" Background="{StaticResource GtCarte}" CornerRadius="24" Padding="28,24" Width="760"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="14">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="section" FontSize="20" Text="{Binding ImportTitle}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Classes="muted" FontSize="13" Text="{Binding ImportSummary}"/>
+                    </StackPanel>
+                    <DockPanel Grid.Row="1">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" IsVisible="{Binding ImportPages.HasPages}">
+                            <Button Classes="page" Command="{Binding ImportPages.PreviousCommand}" AutomationProperties.Name="Page précédente">
+                                <Path Classes="icone" Data="{StaticResource IconChevronGauche}" Width="12" Height="12"/>
+                            </Button>
+                            <TextBlock Classes="chiffre" FontSize="13" Text="{Binding ImportPages.PageText}" VerticalAlignment="Center"/>
+                            <Button Classes="page" Command="{Binding ImportPages.NextCommand}" AutomationProperties.Name="Page suivante">
+                                <Path Classes="icone" Data="{StaticResource IconChevronDroite}" Width="12" Height="12"/>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Classes="ghost" Command="{Binding CheckAllImportCommand}" Content="{x:Static r:Ui.Library_ToutCocher}"/>
+                            <Button Classes="ghost" Command="{Binding UncheckAllImportCommand}" Content="{x:Static r:Ui.Library_ToutDecocher}"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl Grid.Row="2" ItemsSource="{Binding ImportPages.Items}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ImportCandidate">
+                                <Border BorderBrush="{StaticResource GtRowDivider}" BorderThickness="0,0,0,1" Padding="4,8">
+                                    <DockPanel>
+                                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsChecked}" IsEnabled="{Binding CanImport}"
+                                                  VerticalAlignment="Center" AutomationProperties.Name="{Binding Title}"/>
+                                        <TextBlock DockPanel.Dock="Right" Classes="meta" FontSize="12.5" Text="{Binding Details}" VerticalAlignment="Center"/>
+                                        <StackPanel Spacing="1" VerticalAlignment="Center" Margin="4,0,12,0">
+                                            <TextBlock FontSize="15" FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Classes="muted" FontSize="12.5" Text="{Binding Artist}" TextTrimming="CharacterEllipsis"
+                                                       IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                                            <TextBlock FontSize="12.5" Foreground="{StaticResource GtAccentInk}" Text="{Binding Note}" TextWrapping="Wrap"
+                                                       IsVisible="{Binding HasNote}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Grid.Row="3" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                        <Button Classes="ghost" MinHeight="44" Command="{Binding CancelImportCommand}" Content="{x:Static r:Ui.Library_AnnulerImport}"/>
+                        <Button Classes="principal" MinHeight="44" Padding="20,0" Command="{Binding ConfirmImportCommand}"
+                                IsEnabled="{Binding CanConfirmImport}" Content="{Binding ImportButtonText}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Border>
     </Grid>
 </UserControl>

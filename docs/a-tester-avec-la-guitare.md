@@ -239,3 +239,13 @@ Vérifié par captures (sombre, clair, 1440 × 900 et 1100 × 700) et par les te
 - [ ] Site publié : le sélecteur FR · EN · DE · ES mène à la même page dans l'autre langue ; la date sous le bouton de téléchargement est dans la langue de la page.
 - [ ] Edge en anglais, allemand ou espagnol (si possible) : comparer les libellés de l'avertissement à ceux de la section « Downloading with Microsoft Edge » et me signaler les écarts.
 - [ ] En allemand, jouer un morceau avec quelques fautes : les verdicts (« richtig, im Takt », « Saite 2 (B3) nicht gehört », « 40 ms zu spät ») se lisent bien dans le pied de l'écran En jeu.
+
+## 19/12 — lot 23 : bibliothèque, supprimer, exporter, importer (sans la guitare)
+
+- [ ] Bibliothèque : le « … » d'une carte ouvre *Supprimer…*, *Exporter…*, *Afficher le fichier* ; le clic droit aussi.
+- [ ] *Supprimer…* sur un morceau joué : la confirmation donne le bon nombre de séances ; après « Supprimer », le morceau disparaît de la Bibliothèque et de l'Historique, et son fichier est toujours sur le disque.
+- [ ] Supprimer le morceau ouvert dans l'écran Morceau pendant une séance : la lecture s'arrête, aucune séance n'est enregistrée ; le morceau reste ouvert et une nouvelle séance repart de zéro.
+- [ ] « Sélectionner », cocher trois cartes sur deux pages, « Exporter (3) » : le zip proposé s'appelle `GuitarTeacher-bibliotheque-<date>.zip` et contient les trois fichiers.
+- [ ] « Importer… » ce zip sur un autre PC (ou après avoir supprimé un des morceaux) : les morceaux encore présents sont « déjà dans ta bibliothèque » et décochés ; l'import ajoute les autres, jouables.
+- [ ] Importer un zip de tablatures téléchargé ailleurs (sans manifeste) : titres et artistes lus dans les fichiers.
+- [ ] En English, Deutsch et Español : le « … », la confirmation de suppression (nombre de séances, « le fichier reste sur ton disque »), « Sélectionner » et la liste d'import se lisent bien, sans texte coupé ; le zip exporté prend le nom de la langue (`GuitarTeacher-library-<date>.zip`, `GuitarTeacher-Bibliothek-…`, `GuitarTeacher-biblioteca-…`).

@@ -39,6 +39,12 @@ public partial class MainWindowViewModel : ViewModelBase
         };
         AiSettings.BackRequested += () => SelectedTabIndex = TabNames.ToList().IndexOf("import");
         Library.ContinueRequested += (path, from, to) => PlayFrom(path, from, to);
+        // Lot 23: a song deleted with its history: the song screen drops its session, the history screen forgets it.
+        Library.SongDeleted += (path, origin) =>
+        {
+            Song.ForgetHistoryOf(path, origin);
+            History?.Refresh();
+        };
         if (History is { } h)
             h.PlayRequested += (path, from, to) => PlayFrom(path, from, to, play: false);
         Record = record ?? new RecordViewModel();

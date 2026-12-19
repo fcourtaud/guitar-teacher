@@ -169,6 +169,13 @@ PAGES = {
         chapo='The Song screen prepares the session; “Play” switches to full screen, with only what there is to play.',
         body='''<h2>Opening a song</h2>
 <p><b>Library</b> screen, then “Play” on the song. “Add a song…” accepts Guitar Pro files (<code>.gp</code>, <code>.gp3</code> to <code>.gp5</code>, <code>.gpx</code>), alphaTex (<code>.tex</code>) and MusicXML. The exercises that come with the app are there from the first start.</p>
+<h2 id="bibliotheque">Your library: delete, export, import</h2>
+<p>Each card of the library has a <b>“…”</b> menu (or a right-click): <i>Delete…</i>, <i>Export…</i> and <i>Show the file</i>. To act on several songs, “Select” at the top of the screen: check the cards (“Whole page” checks the page shown), then “Export (N)” or “Delete (N)”.</p>
+<p><b>Delete</b> takes the song out of the library with its history: its sessions, its mistakes per bar, the place where you stopped and the sound remembered for it. The app asks for confirmation and says how many sessions will be erased. The file itself stays on your disk: adding it again brings it back, without history.</p>
+<p><b>Export</b> writes a zip (<code>GuitarTeacher-library-&lt;date&gt;.zip</code>) where you choose. It holds the tab files as they are and a short description (title, artist, tuning, tempo, capo). Nothing personal is in it: not your history, not your settings, not the paths of your PC. A song whose file has disappeared is reported and left out.</p>
+<p><b>Import…</b> opens a zip exported by Guitar Teacher, or simply a zip of tabs. The list of songs shows their title, artist, tuning and format: check the ones you want (“Check all”, “Uncheck all”). Those <i>already in your library</i> (same title and same artist, or same file) are flagged and unchecked; an unreadable file is flagged with the reason and cannot be checked. Imported songs are copied into <code>%APPDATA%\\GuitarTeacher\\partitions\\importes\\</code>.</p>
+<p>To be safe, a whole zip is refused if it contains a path that would leave its folder, more than 200 files or more than 100 MB once unzipped. Only tabs are read; the other files are left out.</p>
+<div class="encadre"><span><b>Sharing a tab</b> is your responsibility: depending on the song, its rights do not necessarily allow you to pass it on. Prefer to exchange your own transcriptions, exercises, or royalty-free songs.</span></div>
 <h2>Preparing the session</h2>
 <table>
 <tr><th>Setting</th><th>Effect</th></tr>

@@ -53,6 +53,13 @@
 
 <h2>Ouvrir un morceau</h2>
 <p>Écran <b>Bibliothèque</b>, puis « Jouer » sur le morceau. « Ajouter un morceau… » accepte les fichiers Guitar Pro (<code>.gp</code>, <code>.gp3</code> à <code>.gp5</code>, <code>.gpx</code>), alphaTex (<code>.tex</code>) et MusicXML. Les exercices livrés avec l'appli y sont dès le premier lancement.</p>
+<h2 id="bibliotheque">Ta bibliothèque : supprimer, exporter, importer</h2>
+<p>Chaque carte de la bibliothèque a un menu <b>« … »</b> (ou un clic droit) : <i>Supprimer…</i>, <i>Exporter…</i> et <i>Afficher le fichier</i>. Pour agir sur plusieurs morceaux, « Sélectionner » en haut de l'écran : coche les cartes (« Toute la page » coche la page affichée), puis « Exporter (N) » ou « Supprimer (N) ».</p>
+<p><b>Supprimer</b> retire le morceau de la bibliothèque avec son historique : ses séances, ses fautes par mesure, l'endroit où tu t'étais arrêté et le son mémorisé pour lui. L'appli demande confirmation en disant combien de séances seront effacées. Le fichier, lui, reste sur ton disque : l'ajouter à nouveau le remet, sans historique.</p>
+<p><b>Exporter</b> écrit un zip (<code>GuitarTeacher-bibliotheque-&lt;date&gt;.zip</code>) à l'endroit que tu choisis. Il contient les fichiers de tablature tels quels et une petite description (titre, artiste, accordage, tempo, capo). Rien de personnel n'y figure : ni ton historique, ni tes réglages, ni les chemins de ton PC. Un morceau dont le fichier a disparu est signalé et laissé de côté.</p>
+<p><b>Importer…</b> ouvre un zip exporté par Guitar Teacher, ou simplement un zip de tablatures. La liste des morceaux s'affiche avec leur titre, leur artiste, leur accordage et leur format : coche ceux que tu veux (« Tout cocher », « Tout décocher »). Ceux qui sont <i>déjà dans ta bibliothèque</i> (même titre et même artiste, ou même fichier) sont signalés et décochés ; un fichier illisible est signalé avec la raison et ne peut pas être coché. Les morceaux importés sont copiés dans <code>%APPDATA%\GuitarTeacher\partitions\importes\</code>.</p>
+<p>Par prudence, un zip est refusé en entier s'il contient un chemin qui sortirait de son dossier, plus de 200 fichiers ou plus de 100 Mo une fois décompressé. Seules les tablatures sont lues ; les autres fichiers sont laissés de côté.</p>
+<div class="encadre"><span><b>Partager une tablature</b> reste sous ta responsabilité : selon le morceau, ses droits n'autorisent pas forcément à la diffuser. Échange de préférence tes propres transcriptions, des exercices, ou des morceaux libres de droits.</span></div>
 <h2>Préparer la séance</h2>
 <table>
 <tr><th>Réglage</th><th>Effet</th></tr>

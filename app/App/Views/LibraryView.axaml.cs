@@ -22,7 +22,11 @@ public partial class LibraryView : UserControl
         InitializeComponent();
         CardsArea.SizeChanged += (_, _) => FitCards();
         SizeChanged += (_, e) => Classes.Set("compact", e.NewSize.Height < CompactHeight);
-        DataContextChanged += (_, _) => FitCards();
+        DataContextChanged += (_, _) =>
+        {
+            FitCards();
+            OnViewModelChanged();
+        };
     }
 
     // The page holds as many cards as fit: no scrolling (lot 19).
@@ -50,10 +54,55 @@ public partial class LibraryView : UserControl
             vm.PlayCommand.Execute(line);
     }
 
-    private void OnRemoveMenuClick(object? sender, RoutedEventArgs e)
+    // Lot 23: the card's « … » menu and context menu.
+    private void OnDeleteMenuClick(object? sender, RoutedEventArgs e)
     {
         if (sender is MenuItem { DataContext: LibraryViewModel.LibraryLine line } && ViewModel is { } vm)
-            vm.RemoveCommand.Execute(line);
+            vm.DeleteCommand.Execute(line);
+    }
+
+    private void OnExportMenuClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { DataContext: LibraryViewModel.LibraryLine line } && ViewModel is { } vm)
+            vm.ExportOneCommand.Execute(line);
+    }
+
+    private void OnShowFileMenuClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem { DataContext: LibraryViewModel.LibraryLine line } && ViewModel is { } vm)
+            vm.ShowFileCommand.Execute(line);
+    }
+
+    // Lot 23: the file pickers the export and the import ask for.
+    private void OnViewModelChanged()
+    {
+        if (ViewModel is not { } vm)
+            return;
+        vm.PickExportPath = async suggested =>
+        {
+            if (TopLevel.GetTopLevel(this) is not { } top)
+                return null;
+            var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            {
+                Title = Ui.LibraryVm_ExportTitreSelecteur,
+                SuggestedFileName = suggested,
+                DefaultExtension = "zip",
+                FileTypeChoices = [new FilePickerFileType(Ui.LibraryVm_TypeZip) { Patterns = ["*.zip"] }],
+            });
+            return file?.TryGetLocalPath();
+        };
+        vm.PickImportZip = async () =>
+        {
+            if (TopLevel.GetTopLevel(this) is not { } top)
+                return null;
+            var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+            {
+                Title = Ui.LibraryVm_ImportTitreSelecteur,
+                AllowMultiple = false,
+                FileTypeFilter = [new FilePickerFileType(Ui.LibraryVm_TypeZip) { Patterns = ["*.zip"] }],
+            });
+            return files.Count > 0 ? files[0].TryGetLocalPath() : null;
+        };
     }
 
     private async void OnAddClick(object? sender, RoutedEventArgs e)

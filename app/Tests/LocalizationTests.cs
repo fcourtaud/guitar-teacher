@@ -206,4 +206,36 @@ public sealed partial class LocalizationTests
             dir = dir.Parent;
         return dir!.FullName;
     }
+
+    /// <summary>Lot 23: the delete confirmation says how many sessions go and that the file stays, in each language.</summary>
+    [Theory]
+    [InlineData("fr", "Ses 5 séances", "Le fichier reste sur ton disque.", "Leur séance")]
+    [InlineData("en", "Its 5 sessions", "The file stays on your disk.", "Their session")]
+    [InlineData("de", "Seine 5 Sessions", "Die Datei bleibt auf deiner Festplatte.", "Ihre Session")]
+    [InlineData("es", "Sus 5 sesiones", "El archivo se queda en tu disco.", "Su sesión")]
+    public void TheDeleteConfirmation_CountsTheSessions_AndKeepsTheFile(string language, string fiveSessions, string fileStays, string oneOfMany)
+    {
+        var ui = CultureInfo.CurrentUICulture;
+        var format = CultureInfo.CurrentCulture;
+        try
+        {
+            Lang.Apply(language, processWide: false);
+            string one = LibraryMessages.ConfirmOne("Wonderwall", 5);
+            Assert.Contains("Wonderwall", one);
+            Assert.Contains(fiveSessions, one);
+            Assert.Contains(fileStays, one);
+            Assert.DoesNotContain("{", one);
+            string many = LibraryMessages.ConfirmMany(3, 1);
+            Assert.Contains("3", many);
+            Assert.Contains(oneOfMany, many);
+            Assert.DoesNotContain("{", LibraryMessages.ImportRefused([("A", "x"), ("B", "y")]));
+            Assert.DoesNotContain("{", LibraryMessages.ExportFileName(new DateTime(2026, 12, 19, 18, 5, 0)));
+        }
+        finally
+        {
+            Lang.Apply("fr", processWide: false);
+            CultureInfo.CurrentUICulture = ui;
+            CultureInfo.CurrentCulture = format;
+        }
+    }
 }

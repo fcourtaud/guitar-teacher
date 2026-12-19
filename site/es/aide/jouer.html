@@ -53,6 +53,13 @@
 
 <h2>Abrir una canción</h2>
 <p>Pantalla <b>Biblioteca</b> y luego «Tocar» en la canción. «Añadir una canción…» acepta archivos Guitar Pro (<code>.gp</code>, <code>.gp3</code> a <code>.gp5</code>, <code>.gpx</code>), alphaTex (<code>.tex</code>) y MusicXML. Los ejercicios que trae la app están ahí desde el primer inicio.</p>
+<h2 id="bibliotheque">Tu biblioteca: eliminar, exportar, importar</h2>
+<p>Cada tarjeta de la biblioteca tiene un menú <b>«…»</b> (o un clic derecho): <i>Eliminar…</i>, <i>Exportar…</i> y <i>Mostrar el archivo</i>. Para actuar sobre varias canciones, «Seleccionar» arriba de la pantalla: marca las tarjetas («Toda la página» marca la página mostrada) y luego «Exportar (N)» o «Eliminar (N)».</p>
+<p><b>Eliminar</b> quita la canción de la biblioteca con su historial: sus sesiones, sus fallos por compás, el punto donde te detuviste y el sonido memorizado para ella. La app pide confirmación y dice cuántas sesiones se borrarán. El archivo, en cambio, se queda en tu disco: al volver a añadirlo, la canción vuelve, sin historial.</p>
+<p><b>Exportar</b> escribe un zip (<code>GuitarTeacher-biblioteca-&lt;fecha&gt;.zip</code>) donde elijas. Contiene los archivos de tablatura tal cual y una breve descripción (título, artista, afinación, tempo, cejilla). No incluye nada personal: ni tu historial, ni tus ajustes, ni las rutas de tu PC. Una canción cuyo archivo ha desaparecido se señala y se deja fuera.</p>
+<p><b>Importar…</b> abre un zip exportado por Guitar Teacher, o simplemente un zip de tablaturas. La lista de canciones muestra su título, artista, afinación y formato: marca las que quieras («Marcar todo», «Desmarcar todo»). Las que <i>ya están en tu biblioteca</i> (mismo título y mismo artista, o mismo archivo) se señalan y se desmarcan; un archivo ilegible se señala con el motivo y no se puede marcar. Las canciones importadas se copian en <code>%APPDATA%\GuitarTeacher\partitions\importes\</code>.</p>
+<p>Por prudencia, un zip se rechaza entero si contiene una ruta que saldría de su carpeta, más de 200 archivos o más de 100 MB una vez descomprimido. Solo se leen las tablaturas; los demás archivos se dejan fuera.</p>
+<div class="encadre"><span><b>Compartir una tablatura</b> es responsabilidad tuya: según la canción, sus derechos no siempre permiten difundirla. Intercambia preferentemente tus propias transcripciones, ejercicios o canciones libres de derechos.</span></div>
 <h2>Preparar la sesión</h2>
 <table>
 <tr><th>Ajuste</th><th>Efecto</th></tr>

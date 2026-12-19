@@ -420,7 +420,6 @@
   <data name="LibraryVm_ContinuerMesures" xml:space="preserve"><value>Continuer, mesures {0} à {1}</value></data>
   <data name="LibraryVm_DerniereSeance" xml:space="preserve"><value>dernière séance le {0}{1}</value></data>
   <data name="LibraryVm_EstAjouteBibliotheque" xml:space="preserve"><value>« {0} » est ajouté à la bibliothèque.</value></data>
-  <data name="LibraryVm_EstRetireBibliothequeSonHistorique" xml:space="preserve"><value>« {0} » est retiré de la bibliothèque. Son historique est gardé ; l'ajouter à nouveau le remet.</value></data>
   <data name="LibraryVm_JamaisJoue" xml:space="preserve"><value>jamais joué</value></data>
   <data name="LibraryVm_JamaisJoue2" xml:space="preserve"><value>Jamais joué</value></data>
   <data name="LibraryVm_Jouer" xml:space="preserve"><value>Jouer</value></data>
@@ -441,7 +440,6 @@
   <data name="Library_AjouteFichierGuitarProOu" xml:space="preserve"><value>Ajoute un fichier Guitar Pro ou alphaTex : il est gardé dans la base locale</value></data>
   <data name="Library_AjouterMorceau" xml:space="preserve"><value>Ajouter un morceau</value></data>
   <data name="Library_AucunMorceauNeCorrespondCette" xml:space="preserve"><value>Aucun morceau ne correspond à cette recherche ou à ce filtre.</value></data>
-  <data name="Library_ClicDroitRetirerBibliothequeHistorique" xml:space="preserve"><value>Clic droit : retirer de la bibliothèque (l'historique est gardé)</value></data>
   <data name="Library_FermerMessage" xml:space="preserve"><value>Fermer le message</value></data>
   <data name="Library_MesuresOuHistoriqueComptePlus" xml:space="preserve"><value>Les mesures où l'historique compte le plus de fautes</value></data>
   <data name="Library_OuvreMorceauDansEcranMorceau" xml:space="preserve"><value>Ouvre le morceau dans l'écran Morceau, pour préparer la séance</value></data>
@@ -451,9 +449,7 @@
   <data name="Library_PageSuivante" xml:space="preserve"><value>Page suivante</value></data>
   <data name="Library_Rechercher" xml:space="preserve"><value>Rechercher</value></data>
   <data name="Library_ReprendreOuTuEsArrete" xml:space="preserve"><value>REPRENDRE LÀ OÙ TU T'ES ARRÊTÉ</value></data>
-  <data name="Library_RetirerBibliotheque" xml:space="preserve"><value>Retirer de la bibliothèque</value></data>
   <data name="Library_Score" xml:space="preserve"><value>score</value></data>
-  <data name="Library_SonHistoriqueEstGarde" xml:space="preserve"><value>Son historique est gardé</value></data>
   <data name="Library_TaBibliothequeEstVideAjouter" xml:space="preserve"><value>Ta bibliothèque est vide. « Ajouter un morceau », ou ouvrir un morceau depuis l'écran Morceau : il y est gardé, avec son historique.</value></data>
   <data name="Library_TitreArtisteFichier" xml:space="preserve"><value>Titre, artiste, fichier</value></data>
   <data name="Library_TonRepertoire" xml:space="preserve"><value>Ton répertoire</value></data>
@@ -805,4 +801,69 @@
   <data name="UpdatesVm_MiseJourNPasPu" xml:space="preserve"><value>La mise à jour n'a pas pu être téléchargée : {0}</value></data>
   <data name="UpdatesVm_Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="WindowsCredentialStore_GuitarTeacherCleApiModele" xml:space="preserve"><value>Guitar Teacher : clé d'API du modèle d'IA</value></data>
+  <data name="Library_PlusActions" xml:space="preserve"><value>Plus d'actions</value></data>
+  <data name="Library_SupprimerMenu" xml:space="preserve"><value>Supprimer…</value></data>
+  <data name="Library_ExporterMenu" xml:space="preserve"><value>Exporter…</value></data>
+  <data name="Library_AfficherFichier" xml:space="preserve"><value>Afficher le fichier</value></data>
+  <data name="Library_Selectionner" xml:space="preserve"><value>Sélectionner</value></data>
+  <data name="Library_SelectionnerTip" xml:space="preserve"><value>Cocher des morceaux pour les exporter ou les supprimer ensemble</value></data>
+  <data name="Library_AnnulerSelection" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Library_TouteLaPage" xml:space="preserve"><value>Toute la page</value></data>
+  <data name="Library_Importer" xml:space="preserve"><value>Importer…</value></data>
+  <data name="Library_ImporterTip" xml:space="preserve"><value>Ajoute des morceaux depuis un zip exporté par Guitar Teacher (ou un zip de tablatures)</value></data>
+  <data name="Library_CarteTip" xml:space="preserve"><value>Clic droit ou « … » : supprimer, exporter, afficher le fichier</value></data>
+  <data name="Library_ConfirmerTitre" xml:space="preserve"><value>Supprimer de la bibliothèque</value></data>
+  <data name="Library_ConfirmerSupprimer" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Library_GarderAnnuler" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Library_ToutCocher" xml:space="preserve"><value>Tout cocher</value></data>
+  <data name="Library_ToutDecocher" xml:space="preserve"><value>Tout décocher</value></data>
+  <data name="Library_AnnulerImport" xml:space="preserve"><value>Annuler</value></data>
+  <data name="LibraryVm_Coches0" xml:space="preserve"><value>Aucun morceau coché</value></data>
+  <data name="LibraryVm_Coches1" xml:space="preserve"><value>1 morceau coché</value></data>
+  <data name="LibraryVm_CochesN" xml:space="preserve"><value>{0} morceaux cochés</value></data>
+  <data name="LibraryVm_ExporterN" xml:space="preserve"><value>Exporter ({0})</value></data>
+  <data name="LibraryVm_SupprimerN" xml:space="preserve"><value>Supprimer ({0})</value></data>
+  <data name="LibraryVm_ConfirmerUn" xml:space="preserve"><value>Supprimer « {0} » de la bibliothèque ? {1} Le fichier reste sur ton disque.</value></data>
+  <data name="LibraryVm_ConfirmerPlusieurs" xml:space="preserve"><value>Supprimer {0} morceaux de la bibliothèque ? {1} Les fichiers restent sur ton disque.</value></data>
+  <data name="LibraryVm_HistoJamaisUn" xml:space="preserve"><value>Il n'a pas encore été joué.</value></data>
+  <data name="LibraryVm_HistoJamaisPlusieurs" xml:space="preserve"><value>Ils n'ont pas encore été joués.</value></data>
+  <data name="LibraryVm_HistoUneSeanceUn" xml:space="preserve"><value>Sa séance et son historique seront effacés.</value></data>
+  <data name="LibraryVm_HistoUneSeancePlusieurs" xml:space="preserve"><value>Leur séance et leur historique seront effacés.</value></data>
+  <data name="LibraryVm_HistoNSeancesUn" xml:space="preserve"><value>Ses {0} séances et son historique seront effacés.</value></data>
+  <data name="LibraryVm_HistoNSeancesPlusieurs" xml:space="preserve"><value>Leurs {0} séances et leur historique seront effacés.</value></data>
+  <data name="LibraryVm_Supprime" xml:space="preserve"><value>« {0} » est supprimé de la bibliothèque, avec son historique. Son fichier reste sur ton disque.</value></data>
+  <data name="LibraryVm_SupprimesN" xml:space="preserve"><value>{0} morceaux supprimés de la bibliothèque, avec leur historique. Leurs fichiers restent sur ton disque.</value></data>
+  <data name="LibraryVm_SuppressionImpossible" xml:space="preserve"><value>Suppression impossible : {0}</value></data>
+  <data name="LibraryVm_PlusDeFichierAAfficher" xml:space="preserve"><value>« {0} » n'a plus de fichier à afficher.</value></data>
+  <data name="LibraryVm_ExportTitreSelecteur" xml:space="preserve"><value>Exporter des morceaux</value></data>
+  <data name="LibraryVm_TypeZip" xml:space="preserve"><value>Bibliothèque Guitar Teacher (zip)</value></data>
+  <data name="LibraryVm_RienAExporter" xml:space="preserve"><value>Coche au moins un morceau à exporter.</value></data>
+  <data name="LibraryVm_NomFichierExport" xml:space="preserve"><value>GuitarTeacher-bibliotheque-{0:yyyyMMdd-HHmm}.zip</value></data>
+  <data name="LibraryVm_Exporte1" xml:space="preserve"><value>1 morceau exporté dans {0}.</value></data>
+  <data name="LibraryVm_ExporteN" xml:space="preserve"><value>{0} morceaux exportés dans {1}.</value></data>
+  <data name="LibraryVm_SansFichierUn" xml:space="preserve"><value> Sans fichier, donc pas exporté : {0}.</value></data>
+  <data name="LibraryVm_SansFichierN" xml:space="preserve"><value> Sans fichier, donc pas exportés : {0}.</value></data>
+  <data name="LibraryVm_Cite" xml:space="preserve"><value>« {0} »</value></data>
+  <data name="LibraryVm_ExportImpossible" xml:space="preserve"><value>Export impossible : {0}</value></data>
+  <data name="LibraryVm_ImportTitreSelecteur" xml:space="preserve"><value>Importer des morceaux</value></data>
+  <data name="LibraryVm_ImportTitre" xml:space="preserve"><value>Importer depuis « {0} »</value></data>
+  <data name="LibraryVm_DejaDansBibliotheque" xml:space="preserve"><value>déjà dans ta bibliothèque</value></data>
+  <data name="LibraryVm_ImporterN" xml:space="preserve"><value>Importer ({0})</value></data>
+  <data name="LibraryVm_DansCeZip1" xml:space="preserve"><value>1 morceau dans ce zip</value></data>
+  <data name="LibraryVm_DansCeZipN" xml:space="preserve"><value>{0} morceaux dans ce zip</value></data>
+  <data name="LibraryVm_Ignore1" xml:space="preserve"><value> · 1 autre fichier laissé de côté</value></data>
+  <data name="LibraryVm_IgnoreN" xml:space="preserve"><value> · {0} autres fichiers laissés de côté</value></data>
+  <data name="LibraryVm_Importe0" xml:space="preserve"><value>Aucun morceau importé.</value></data>
+  <data name="LibraryVm_Importe1" xml:space="preserve"><value>1 morceau importé dans la bibliothèque.</value></data>
+  <data name="LibraryVm_ImporteN" xml:space="preserve"><value>{0} morceaux importés dans la bibliothèque.</value></data>
+  <data name="LibraryVm_Refuse1" xml:space="preserve"><value> Refusé : {0}.</value></data>
+  <data name="LibraryVm_RefuseN" xml:space="preserve"><value> Refusés : {0}.</value></data>
+  <data name="LibraryVm_RefuseElement" xml:space="preserve"><value>« {0} » ({1})</value></data>
+  <data name="LibraryVm_RefuseSeparateur" xml:space="preserve"><value> ; </value></data>
+  <data name="LibraryVm_ImportImpossible" xml:space="preserve"><value>Import impossible : {0}</value></data>
+  <data name="LibraryVm_ZipIllisible" xml:space="preserve"><value>« {0} » n'est pas un zip lisible.</value></data>
+  <data name="LibraryVm_ZipTropDeFichiers" xml:space="preserve"><value>ce zip contient {0} fichiers ; {1} au plus.</value></data>
+  <data name="LibraryVm_ZipTropGros" xml:space="preserve"><value>ce zip dépasse {0} Mo une fois décompressé.</value></data>
+  <data name="LibraryVm_ZipCheminDangereux" xml:space="preserve"><value>ce zip contient un chemin dangereux (« {0} ») ; rien n'est importé.</value></data>
+  <data name="LibraryVm_ZipSansTablature" xml:space="preserve"><value>« {0} » ne contient aucune tablature (Guitar Pro, alphaTex, MusicXML).</value></data>
 </root>
