@@ -50,16 +50,40 @@ Hors spec, demandé le 19/12/2026 : « On pourrait ajouter une fonction d'export
   - À l'extraction, le chemin final est revérifié sous le dossier d'import.
 
 ### Textes
-- Tous les nouveaux textes visibles sont dans `app/App/ViewModels/LibraryTexts.cs` (constantes et méthodes de format, en français), pour que le lot 22 les convertisse en ressources d'un coup.
+- Les nouveaux textes visibles ont d'abord été écrits dans `LibraryTexts.cs`, en français. À l'intégration au lot 22, ils sont passés dans les ressources (voir « Intégration à la traduction »).
 - Les lignes existantes de `LibraryView.axaml` ne changent presque pas. Modifiés : la visibilité de l'en-tête, la classe de la carte, l'infobulle et le menu contextuel de la carte, une colonne de plus dans l'en-tête de carte. Tout le reste est ajouté.
 
 ### Aide du site
 - `site/aide/jouer.html` : nouvelle section « Ta bibliothèque : supprimer, exporter, importer » (ancre `#bibliotheque`), avec un rappel sobre : partager une tablature reste de la responsabilité de chacun selon les droits du morceau.
-- En français seulement : le lot 22 la traduira avec le reste de l'aide.
+- Traduite en anglais, allemand et espagnol à l'intégration au lot 22.
 - Choix : une section dans la page qui présente déjà la Bibliothèque plutôt qu'une nouvelle page. Une nouvelle page aurait obligé à modifier le menu des 17 pages, que le lot 22 traduit en parallèle.
 
 ### Dépendances
 - Aucune nouvelle : `System.IO.Compression` et `System.Text.Json` font partie de .NET.
+
+## Intégration à la traduction
+
+Le lot 23 a été développé sur 75e386c, en parallèle du lot 22. Il a été rejoué sur `main` (b2beae9, lot 22) le 19/12/2026.
+
+- **Conflits** (`LibraryView.axaml`, `LibraryViewModel.cs`, `docs/a-tester-avec-la-guitare.md`) : le mécanisme du lot 22 est gardé. Le menu « Retirer de la bibliothèque » du lot 22 disparaît au profit de « Supprimer… », « Exporter… » et « Afficher le fichier ». Ses quatre textes (`Library_RetirerBibliotheque`, `Library_SonHistoriqueEstGarde`, `Library_ClicDroitRetirerBibliothequeHistorique`, `LibraryVm_EstRetireBibliothequeSonHistorique`) sont retirés des quatre langues.
+- **Textes** : `LibraryTexts.cs` est supprimé. Ses textes sont maintenant 65 clés de `Ui.resx`, `Ui.en.resx`, `Ui.de.resx` et `Ui.es.resx`, avec les conventions du lot 22 :
+  - `Library_…` pour l'AXAML (`{x:Static r:Ui.…}`), `LibraryVm_…` pour le C# ;
+  - un texte par pluriel (« 1 morceau coché », « {0} morceaux cochés ») et par cas de phrase (un morceau ou plusieurs, aucune, une ou N séances) ;
+  - tutoiement en français, « du » en allemand, « tú » en espagnol ; guillemets de chaque langue.
+- **`LibraryMessages`** (nouveau, `App/ViewModels`) n'a aucun texte : il choisit la bonne clé selon le nombre et assemble les morceaux de phrase (confirmation, résumé d'import, refus). La note « Fichier illisible » reprend `CoreText.SongLoader_FichierIllisible`, déjà traduit.
+- **Confirmation de suppression**, dans chaque langue : le titre ou le nombre de morceaux, le nombre de séances effacées et le fichier qui reste sur le disque. Exemple en allemand : « „Wonderwall“ aus der Bibliothek löschen? Seine 5 Sessions und sein Verlauf werden gelöscht. Die Datei bleibt auf deiner Festplatte. »
+- **Nom du zip exporté** : il suit la langue (`GuitarTeacher-bibliotheque-…`, `GuitarTeacher-library-…`, `GuitarTeacher-Bibliothek-…`, `GuitarTeacher-biblioteca-…`).
+- **Tests** : les tests du lot 22 (mêmes clés et mêmes paramètres `{n}` dans les quatre langues) couvrent les nouvelles clés. Un test de plus vérifie la confirmation de suppression en FR, EN, DE et ES (nombre de séances, fichier gardé, aucun `{` oublié). 679 tests de l'appli et 79 du moteur passent, en Debug comme en Release.
+- **Site** : la section « Ta bibliothèque » (ancre `#bibliotheque`) est traduite dans `tools/site-langues/tr_en.py`, `tr_de.py` et `tr_es.py`, puis les pages sont régénérées par `build.py`. Le rappel sur les droits des tablatures partagées est gardé dans les trois langues.
+- **Vérifié à l'écran**, sur des instances lancées avec `--lang en` et `--lang de` (le réglage de langue n'est pas modifié), sans rien supprimer, exporter ni importer :
+  - en anglais et en allemand : la Bibliothèque, le menu « … » d'une carte, la confirmation de suppression (annulée), le mode Sélectionner (annulé) ;
+  - en allemand : la liste d'import d'un zip d'essai (annulée), avec doublons décochés, fichier illisible et accordage traduit (« Standard »).
+  - En anglais, la liste d'import n'a pas pu être ouverte : le chemin du zip tapé dans la boîte de fichiers de Windows arrivait tronqué. Ses textes sont couverts par les tests.
+- **Corrigé grâce aux captures** :
+  - le titre du mode Sélectionner restait « Ton répertoire » en dur dans l'AXAML : il passe par `Library_TonRepertoire` ;
+  - les boutons de page de la liste d'import avaient un nom d'accessibilité en français : ils reprennent `Library_PagePrecedente` et `Library_PageSuivante` ;
+  - l'accordage d'un morceau du zip s'affiche dans la langue de l'appli (`Tunings.Display`) ; le manifeste garde le nom interne.
+  - Un test vérifie désormais qu'aucune vue AXAML n'a de texte visible écrit en dur.
 
 ## Testé
 - `app/Tests/LibraryExchangeTests.cs`, sur des bases temporaires :
@@ -78,6 +102,5 @@ Hors spec, demandé le 19/12/2026 : « On pourrait ajouter une fonction d'export
 - Le test existant de l'écran Bibliothèque passe désormais par la confirmation de suppression.
 
 ## Reste à faire
-- Traduire `LibraryTexts` et la section d'aide (lot 22).
 - La copie d'un morceau supprimé reste dans `%APPDATA%\GuitarTeacher\bibliotheque\` : c'est le choix « le fichier n'est jamais touché ». Un ménage des copies orphelines pourra venir plus tard si le dossier grossit.
 - Pas de glisser-déposer d'un zip sur la Bibliothèque.

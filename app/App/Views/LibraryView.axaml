@@ -85,7 +85,7 @@
                 <Button Classes="principal" MinHeight="44" Command="{Binding StopSelectingCommand}" Content="{x:Static r:Ui.Library_AnnulerSelection}"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                <TextBlock Classes="ecran-titre" Text="Ton répertoire"/>
+                <TextBlock Classes="ecran-titre" Text="{x:Static r:Ui.Library_TonRepertoire}"/>
                 <TextBlock Classes="meta" Text="{Binding SelectionText}" VerticalAlignment="Center" FontSize="13"/>
             </StackPanel>
         </DockPanel>
@@ -298,11 +298,11 @@
                     </StackPanel>
                     <DockPanel Grid.Row="1">
                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" IsVisible="{Binding ImportPages.HasPages}">
-                            <Button Classes="page" Command="{Binding ImportPages.PreviousCommand}" AutomationProperties.Name="Page précédente">
+                            <Button Classes="page" Command="{Binding ImportPages.PreviousCommand}" AutomationProperties.Name="{x:Static r:Ui.Library_PagePrecedente}">
                                 <Path Classes="icone" Data="{StaticResource IconChevronGauche}" Width="12" Height="12"/>
                             </Button>
                             <TextBlock Classes="chiffre" FontSize="13" Text="{Binding ImportPages.PageText}" VerticalAlignment="Center"/>
-                            <Button Classes="page" Command="{Binding ImportPages.NextCommand}" AutomationProperties.Name="Page suivante">
+                            <Button Classes="page" Command="{Binding ImportPages.NextCommand}" AutomationProperties.Name="{x:Static r:Ui.Library_PageSuivante}">
                                 <Path Classes="icone" Data="{StaticResource IconChevronDroite}" Width="12" Height="12"/>
                             </Button>
                         </StackPanel>

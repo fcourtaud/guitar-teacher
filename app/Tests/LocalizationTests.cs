@@ -199,6 +199,20 @@ public sealed partial class LocalizationTests
             Assert.Contains("href=\"/maj/win/GuitarTeacher-win-Setup.exe\"", File.ReadAllText(Path.Combine(site, language, "index.html")));
     }
 
+    /// <summary>No visible text written in the AXAML itself: it would stay French in every language (lot 23 had two).</summary>
+    [Fact]
+    public void TheViews_HaveNoLiteralText()
+    {
+        var literal = new Regex(@"\b(Text|Content|ToolTip\.Tip|Header|Watermark|AutomationProperties\.Name|Title)=""(?!\{)[^""]*\p{L}{2,}[^""]*""");
+        var found = Directory.EnumerateFiles(Path.Combine(RepoRoot(), "app", "App"), "*.axaml", SearchOption.AllDirectories)
+            .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}") && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+            .SelectMany(f => File.ReadLines(f).Select((line, i) => (f, i, line)))
+            .Where(x => literal.IsMatch(x.line))
+            .Select(x => $"{Path.GetFileName(x.f)}:{x.i + 1}: {literal.Match(x.line).Value}")
+            .ToList();
+        Assert.Empty(found);
+    }
+
     private static string RepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GuitarTeacher.App.Resources;
 using GuitarTeacher.App.Services;
+using GuitarTeacher.Core.Editing;
 using GuitarTeacher.Core.History;
 using GuitarTeacher.Core.Songs;
 using Microsoft.Data.Sqlite;
@@ -17,7 +18,7 @@ public sealed partial class ImportCandidate(ArchiveEntry entry, bool alreadyTher
     public string Artist => Entry.Artist;
 
     /// <summary>« GP5 · standard ».</summary>
-    public string Details => Entry.Tuning.Length > 0 ? $"{Entry.Format} · {Entry.Tuning}" : Entry.Format;
+    public string Details => Entry.Tuning.Length > 0 ? $"{Entry.Format} · {Tunings.Display(Entry.Tuning)}" : Entry.Format;
 
     public bool AlreadyThere { get; } = alreadyThere;
 
