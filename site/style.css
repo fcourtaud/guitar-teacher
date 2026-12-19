@@ -70,6 +70,9 @@ ol.pas{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap
 ol.pas li{display:flex;gap:14px;counter-increment:pas}
 ol.pas li::before{content:counter(pas);flex:none;width:30px;height:30px;border-radius:50%;background:var(--info);color:var(--accent);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;margin-top:2px}
 ol.pas b,.encadre b{font-weight:600;color:var(--titre)}
+article pre{margin:0;padding:14px 16px;border-radius:10px;border:1px solid var(--trait-fort);background:var(--info);overflow-x:auto;font-size:13px;line-height:1.5}
+article code{overflow-wrap:anywhere}
+article pre code{background:none;padding:0;white-space:pre;overflow-wrap:normal}
 .encadre{display:flex;gap:14px;padding:16px 18px;border-radius:14px;background:var(--info);border:1px solid var(--info-bord)}
 .encadre::before{content:"!";flex:none;color:var(--accent);font-weight:700}
 .encadre.danger{background:var(--danger-fond);border-color:var(--danger-bord)}.encadre.danger::before{content:"×";color:var(--danger)}

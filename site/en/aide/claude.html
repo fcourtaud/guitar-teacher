@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Working with Claude Desktop — Guitar Teacher help</title>
+<meta name="description" content="With your Claude account, Claude Desktop transcribes your sheets, corrects your tabs and prepares the passages to practise, right in the app.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/icone-32.png">
+<link rel="apple-touch-icon" href="/images/icone-256.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" hreflang="fr" href="https://guitar-teacher.cheapbutsmart.com/aide/claude.html">
+<link rel="alternate" hreflang="en" href="https://guitar-teacher.cheapbutsmart.com/en/aide/claude.html">
+<link rel="alternate" hreflang="de" href="https://guitar-teacher.cheapbutsmart.com/de/aide/claude.html">
+<link rel="alternate" hreflang="es" href="https://guitar-teacher.cheapbutsmart.com/es/aide/claude.html">
+<link rel="alternate" hreflang="x-default" href="https://guitar-teacher.cheapbutsmart.com/aide/claude.html">
+</head>
+<body>
+<div class="aide-haut"><div class="wrap">
+<header class="top" style="padding:18px 0">
+  <a class="brand" href="/en/"><img class="logo" src="/images/icone-96.png" width="48" height="48" alt="">Guitar Teacher <small>· Help</small></a>
+  <nav class="site" aria-label="Site"><span class="langues" role="group" aria-label="Language / Langue"><a href="/aide/claude.html" hreflang="fr" lang="fr" title="Français"><img src="/images/drapeaux/fr.svg" width="24" height="16" alt="Français"></a><a href="/en/aide/claude.html" hreflang="en" lang="en" title="English" aria-current="true"><img src="/images/drapeaux/gb.svg" width="24" height="16" alt="English"></a><a href="/de/aide/claude.html" hreflang="de" lang="de" title="Deutsch"><img src="/images/drapeaux/de.svg" width="24" height="16" alt="Deutsch"></a><a href="/es/aide/claude.html" hreflang="es" lang="es" title="Español"><img src="/images/drapeaux/es.svg" width="24" height="16" alt="Español"></a></span><a href="/en/">Home</a><a href="/en/confidentialite.html">Privacy</a><a class="cta" href="/en/#telecharger">Download</a></nav>
+</header>
+</div></div>
+<div class="wrap">
+  <div class="aide">
+    <nav aria-label="Chapters">
+      <span class="groupe">Getting started</span>
+      <a href="/en/aide/materiel.html">What you need</a>
+      <a href="/en/aide/installer.html">Installing</a>
+      <a href="/en/aide/audio.html">Setting up the audio</a>
+      <a href="/en/aide/calage.html">Timing calibration</a>
+      <a href="/en/aide/accorder.html">Tuning the guitar</a>
+      <span class="groupe">Playing</span>
+      <a href="/en/aide/jouer.html">Playing a song</a>
+      <a href="/en/aide/fautes.html">Reading the mistakes</a>
+      <a href="/en/aide/attente-boucle.html">Wait mode and the loop</a>
+      <a href="/en/aide/progression.html">Your progress</a>
+      <span class="groupe">Going further</span>
+      <a href="/en/aide/son.html">The guitar sound (Guitar Rig)</a>
+      <a href="/en/aide/enregistrer.html">Recording an idea</a>
+      <a href="/en/aide/pdf.html">Importing a PDF sheet</a>
+      <a href="/en/aide/claude.html" aria-current="page">Working with Claude Desktop</a>
+      <a href="/en/aide/contributeur.html">Sending feedback to the developer</a>
+      <span class="groupe">Troubleshooting</span>
+      <a href="/en/aide/depannage.html">If something goes wrong</a>
+      <a href="/en/aide/mises-a-jour.html">Updates</a>
+      <a href="/en/aide/desinstaller.html">Uninstalling</a>
+    </nav>
+    <article>
+      <span class="fil">Going further › Working with Claude Desktop</span>
+      <h1>Working with Claude Desktop</h1>
+      <p class="chapo">With your Claude account, Claude Desktop transcribes your sheets, corrects your tabs and prepares the passages to practise, right in the app.</p>
+
+<h2>What Claude can do with the app</h2>
+<ul>
+<li><b>Transcribe a PDF sheet or a photo</b> into a playable tab: it reads the sheet page by page, writes it in the Editor, compares its rendering with the original and puts the song in your library. No API key: your Claude account does the work.</li>
+<li><b>Correct a tab</b> open in the Editor: a note, a bar, the tuning, the tempo, the capo, the chord diagrams. Each change shows at once and can be undone with “Undo”.</li>
+<li><b>Write a tab</b> that you describe (“a riff in E minor, four bars, 90 to the quarter note”).</li>
+<li><b>Prepare a passage to practise</b> in the Song screen: the loop on the right bars, at the right tempo.</li>
+</ul>
+
+<h2>What you need</h2>
+<ul>
+<li><b>Claude Desktop</b>, Claude's desktop app for Windows (<a href="https://claude.ai/download">claude.ai/download</a>), and your Claude account. Exchanges with Guitar Teacher count towards your Claude plan, like any conversation.</li>
+<li><b>Guitar Teacher installed</b> on the same PC.</li>
+</ul>
+
+<h2>Connect Claude Desktop, once</h2>
+<ol class="pas">
+<li><span><b>Find the app's path.</b> In File Explorer, type <code>%LOCALAPPDATA%\GuitarTeacher\current</code> in the address bar. Shift + right-click <code>GuitarTeacher.App.exe</code>, then “Copy as path”. It is usually <code>C:\Users\<i>your name</i>\AppData\Local\GuitarTeacher\current\GuitarTeacher.App.exe</code>. This path does not change with updates.</span></li>
+<li><span><b>Open Claude Desktop's configuration:</b> menu ☰ (or your name) → <b>Settings</b> → <b>Developer</b> → <b>Edit Config</b>. File Explorer opens on the file <code>claude_desktop_config.json</code>: open it with Notepad.</span></li>
+<li><span><b>Add Guitar Teacher's server.</b> If the file is empty or only contains <code>{}</code>, replace everything with the block below, with your path. In this file, each <code>\</code> is written <code>\\</code>.</span></li>
+</ol>
+<pre><code>{
+  "mcpServers": {
+    "guitar-teacher": {
+      "command": "C:\\Users\\<i>your name</i>\\AppData\\Local\\GuitarTeacher\\current\\GuitarTeacher.App.exe",
+      "args": ["--mcp-stdio"]
+    }
+  }
+}</code></pre>
+<p>If the file already contains other settings, keep them: only add the <code>"mcpServers": { … }</code> part inside the outer braces, separated from the rest by a comma. If an <code>"mcpServers"</code> section already exists, add <code>"guitar-teacher": { … }</code> inside it, next to the other servers.</p>
+<ol class="pas" style="counter-reset:pas 3">
+<li><span><b>Save the file,</b> then <b>quit Claude Desktop completely</b>: right-click its icon near the clock → <b>Quit</b>. Closing the window is not enough.</span></li>
+<li><span><b>Start Claude Desktop again</b> and open a new conversation. In the conversation's tools and connectors (icon below the input box), <b>guitar-teacher</b> appears, with its tools: read a sheet, write bars, set the loop…</span></li>
+</ol>
+<div class="encadre"><span><b>No need to start Guitar Teacher first:</b> if the app is not open, Claude starts it and waits until it is ready, up to 45 seconds. Keep it open: its screens are where you see Claude's work.</span></div>
+
+<h2>A few requests to start with</h2>
+<ul>
+<li>“Transcribe the sheet <code>C:\Users\…\Documents\Blues in A.pdf</code> into a tab, then add it to my library.”</li>
+<li>“In the open tab, bar 7 should start with an A on the open 5th string. Fix it.”</li>
+<li>“Put the song in drop D and the tempo at 80.”</li>
+<li>“I want to practise bars 12 to 14 at 70%.”</li>
+<li>“Write me a four-bar exercise in eighth notes on the A minor pentatonic scale, in 5th position.”</li>
+</ul>
+<p>For a transcription, the app also provides a ready-made method, <b>importer_pdf</b>: depending on the version of Claude Desktop, it is in the <b>+</b> menu of the input box, under <b>guitar-teacher</b>. Otherwise, a request like the first one above is enough.</p>
+
+<h2>How Claude transcribes a sheet</h2>
+<ol class="pas">
+<li><span>It reads the first page, then creates an empty tab with the title, tempo, time signature and tuning.</span></li>
+<li><span>It writes the bars in batches of four to eight, then shows the rendering to compare it with the original and correct what differs.</span></li>
+<li><span>It checks the whole tab, saves the file and <b>should ask for your agreement</b> before adding it to the library. The song then opens in the Song screen, ready to play.</span></li>
+</ol>
+<p>A dense sheet of several pages can take several exchanges. Always check the result in the Editor: a transcription can contain errors, and the app would then report them as playing mistakes.</p>
+
+<h2>What Claude sees and what it can change</h2>
+<ul>
+<li>It sees the tab open in the Editor, the song and the loop of the Song screen, and the PDFs or pictures on the disk whose path it is given. It has no access to your playing history or the rest of your PC.</li>
+<li>All its changes go through the Editor: you see them and “Undo” undoes them. A tab it creates is saved at once in the app's sheets folder; its later changes are only written when the tab is saved.</li>
+<li>The app's server only listens on your PC (<code>127.0.0.1</code>) and refuses requests coming from a web page.</li>
+<li>The pages read and your exchanges go through your Claude account, under Anthropic's terms.</li>
+</ul>
+
+<h2>If it does not work</h2>
+<ul>
+<li><b>guitar-teacher does not appear in Claude Desktop:</b> most often the configuration file contains an error (a comma too many or missing, a <code>\</code> not doubled) or Claude Desktop was not quit completely. Reopen the file with <b>Edit Config</b> to be sure you correct the right one: Claude Desktop installed from the Microsoft Store does not keep its configuration in the same place as the downloaded version.</li>
+<li><b>Claude says Guitar Teacher does not answer:</b> the app may be stuck or was closed during the exchange. Start it again, then ask again.</li>
+<li><b>Port already in use:</b> the Editor's header says so. Another program uses port 7337; close it or restart the PC.</li>
+<li><b>Logs:</b> Claude Desktop keeps them in the <code>logs</code> folder next to its configuration file (<code>mcp-server-guitar-teacher.log</code>). Attach them if you report a problem.</li>
+<li><b>A Guitar Teacher update does not install:</b> quit Claude Desktop completely, as it can keep files of the app open, then start Guitar Teacher again.</li>
+</ul>
+
+<h2>With Claude Code</h2>
+<p>If you use Claude Code, one command is enough, with Guitar Teacher running:</p>
+<pre><code>claude mcp add --transport http --scope user guitar-teacher http://127.0.0.1:7337/mcp</code></pre>
+<p>In Claude Code, <code>/mcp</code> shows the state of the connection.</p>
+
+      <div class="suite"><a href="/en/aide/pdf.html">← Importing a PDF sheet</a><a href="/en/aide/contributeur.html">Sending feedback to the developer →</a></div>
+    </article>
+  </div>
+</div>
+<footer>
+  <div class="wrap">
+    <span>Guitar Teacher {{VERSION}} · personal project, free software (AGPLv3)</span>
+    <nav aria-label="Links"><a href="/en/aide/">Help</a><a href="/en/confidentialite.html">Privacy</a><a href="/en/#code-signing-policy">Code signing policy</a><a href="https://github.com/fcourtaud/guitar-teacher">Source code</a></nav>
+  </div>
+</footer>
+</body>
+</html>

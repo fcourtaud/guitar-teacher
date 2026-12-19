@@ -37,14 +37,15 @@ Dans Claude Desktop, menu **Paramètres → Développeur → Modifier la config*
 {
   "mcpServers": {
     "guitar-teacher": {
-      "command": "C:\\Users\\<vous>\\AppData\\Local\\Programs\\Guitar Teacher\\GuitarTeacher.App.exe",
+      "command": "C:\\Users\\<vous>\\AppData\\Local\\GuitarTeacher\\current\\GuitarTeacher.App.exe",
       "args": ["--mcp-stdio"]
     }
   }
 }
 ```
 
-- **Copie installée :** l'installateur écrit ce bloc, avec le vrai chemin, dans `Brancher Claude Desktop.txt` (raccourci « Guitar Teacher - brancher Claude Desktop » du menu Démarrer).
+- **Copie installée (Velopack, depuis le lot 20) :** l'exe est dans `%LOCALAPPDATA%\GuitarTeacher\current\`, chemin stable d'une mise à jour à l'autre. Viser cet exe et non le lanceur `Guitar Teacher.exe` de la racine, qui n'a pas été essayé comme pont. Le fichier `Brancher Claude Desktop.txt` n'existe qu'avec l'installateur Inno Setup ; la version distribuée passe par Velopack.
+- **Mode d'emploi pour l'utilisateur :** page d'aide du site `aide/claude.html` (quatre langues).
 - **Build de développement :** mettre le chemin de `app\App\bin\Release\…\GuitarTeacher.App.exe`.
 - Puis quitter complètement Claude Desktop (icône de la barre des tâches → Quitter) et le relancer.
 - Ses journaux sont dans le dossier `logs`, à côté du fichier de configuration (`mcp-server-guitar-teacher.log`).

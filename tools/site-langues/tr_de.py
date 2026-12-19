@@ -27,6 +27,7 @@ CHAPTERS = [
     ('Le son de la guitare (Guitar Rig)', 'Der Gitarrenklang (Guitar Rig)'),
     ('Enregistrer une idée', 'Eine Idee aufnehmen'),
     ('Importer une partition PDF', 'PDF-Noten importieren'),
+    ('Travailler avec Claude Desktop', 'Mit Claude Desktop arbeiten'),
     ('Envoyer un retour au développeur', 'Feedback an den Entwickler'),
     ('En cas de problème', 'Bei Problemen'),
     ('Mises à jour', 'Updates'),
@@ -212,7 +213,84 @@ PAGES = {
 </ol>
 <div class="encadre"><span><b>Dein Schlüssel bleibt bei dir.</b> Er liegt in der Windows-Anmeldeinformationsverwaltung, nie in einer Datei der App. Die Noten werden nur an den gewählten Dienst gesendet, wenn du auf „Umwandeln“ klickst, und jede Umwandlung wird dir von diesem Dienst berechnet.</span></div>
 <h2>Mit Claude Desktop</h2>
-<p>Die App ist auch ein lokaler MCP-Server: Claude Desktop kann mit deinem Claude-Konto Noten lesen, sie in den Editor schreiben, die Darstellung mit dem Original vergleichen und das Stück in die Bibliothek legen. Füg in Claude Desktop der Konfiguration der MCP-Server den Befehl <code>GuitarTeacher.App.exe --mcp-stdio</code> hinzu (vollständiger Pfad der installierten App).</p>'''),
+<p>Die App ist auch ein lokaler MCP-Server: Claude Desktop kann mit deinem Claude-Konto Noten lesen, sie in den Editor schreiben, die Darstellung mit dem Original vergleichen und das Stück in der Bibliothek ablegen, ohne API-Schlüssel. Wie du es verbindest, steht unter <a href="/aide/claude.html">Mit Claude Desktop arbeiten</a>.</p>'''),
+        'claude.html': dict(
+        title='Mit Claude Desktop arbeiten' + T, fil='Weitere Funktionen › Mit Claude Desktop arbeiten', h1='Mit Claude Desktop arbeiten',
+        chapo='Mit deinem Claude-Konto überträgt Claude Desktop deine Noten, korrigiert deine Tabulaturen und bereitet die Stellen zum Üben vor, direkt in der App.',
+        body=r'''<h2>Was Claude mit der App machen kann</h2>
+<ul>
+<li><b>Ein PDF-Notenblatt oder ein Foto</b> in eine spielbare Tabulatur übertragen: Claude liest die Noten Seite für Seite, schreibt sie in den Editor, vergleicht die Darstellung mit dem Original und legt das Stück in deiner Bibliothek ab. Kein API-Schlüssel: Dein Claude-Konto erledigt die Arbeit.</li>
+<li><b>Eine Tabulatur korrigieren,</b> die im Editor geöffnet ist: eine Note, einen Takt, die Stimmung, das Tempo, den Kapodaster, die Akkorddiagramme. Jede Änderung erscheint sofort und lässt sich mit „Rückgängig“ zurücknehmen.</li>
+<li><b>Eine Tabulatur schreiben,</b> die du beschreibst („ein Riff in e-Moll, vier Takte, Viertel = 90“).</li>
+<li><b>Eine Stelle zum Üben vorbereiten</b> im Bildschirm Stück: die Schleife über die richtigen Takte, im richtigen Tempo.</li>
+</ul>
+
+<h2>Was du brauchst</h2>
+<ul>
+<li><b>Claude Desktop</b>, die Desktop-App von Claude für Windows (<a href="https://claude.ai/download">claude.ai/download</a>), und dein Claude-Konto. Der Austausch mit Guitar Teacher zählt wie jedes Gespräch zu deinem Claude-Tarif.</li>
+<li><b>Guitar Teacher installiert</b> auf demselben PC.</li>
+</ul>
+
+<h2>Claude Desktop einmalig verbinden</h2>
+<ol class="pas">
+<li><span><b>Finde den Pfad der App.</b> Gib im Explorer <code>%LOCALAPPDATA%\GuitarTeacher\current</code> in die Adressleiste ein. Umschalt + Rechtsklick auf <code>GuitarTeacher.App.exe</code>, dann „Als Pfad kopieren“. Meist ist es <code>C:\Users\<i>dein Name</i>\AppData\Local\GuitarTeacher\current\GuitarTeacher.App.exe</code>. Dieser Pfad ändert sich bei Updates nicht.</span></li>
+<li><span><b>Öffne die Konfiguration von Claude Desktop:</b> Menü ☰ (oder dein Name) → <b>Einstellungen</b> → <b>Entwickler</b> → <b>Konfiguration bearbeiten</b> (auf Englisch: Settings → Developer → Edit Config). Der Explorer öffnet sich bei der Datei <code>claude_desktop_config.json</code>: Öffne sie mit dem Editor (Notepad).</span></li>
+<li><span><b>Füge den Server von Guitar Teacher hinzu.</b> Ist die Datei leer oder enthält sie nur <code>{}</code>, ersetze alles durch den Block unten, mit deinem Pfad. In dieser Datei wird jedes <code>\</code> als <code>\\</code> geschrieben.</span></li>
+</ol>
+<pre><code>{
+  "mcpServers": {
+    "guitar-teacher": {
+      "command": "C:\\Users\\<i>dein Name</i>\\AppData\\Local\\GuitarTeacher\\current\\GuitarTeacher.App.exe",
+      "args": ["--mcp-stdio"]
+    }
+  }
+}</code></pre>
+<p>Enthält die Datei schon andere Einstellungen, behalte sie: Füge nur den Teil <code>"mcpServers": { … }</code> innerhalb der äußeren geschweiften Klammern hinzu, durch ein Komma vom Rest getrennt. Gibt es schon einen Abschnitt <code>"mcpServers"</code>, füge <code>"guitar-teacher": { … }</code> darin hinzu, neben den anderen Servern.</p>
+<ol class="pas" style="counter-reset:pas 3">
+<li><span><b>Speichere die Datei</b> und <b>beende Claude Desktop vollständig</b>: Rechtsklick auf sein Symbol neben der Uhr → <b>Beenden</b>. Das Fenster zu schließen reicht nicht.</span></li>
+<li><span><b>Starte Claude Desktop neu</b> und öffne ein neues Gespräch. Unter den Werkzeugen und Konnektoren des Gesprächs (Symbol unter dem Eingabefeld) erscheint <b>guitar-teacher</b>, mit seinen Werkzeugen: Noten lesen, Takte schreiben, Schleife setzen…</span></li>
+</ol>
+<div class="encadre"><span><b>Guitar Teacher muss vorher nicht laufen:</b> Ist die App nicht geöffnet, startet Claude sie und wartet bis zu 45 Sekunden, bis sie bereit ist. Lass sie offen: In ihren Bildschirmen siehst du, was Claude tut.</span></div>
+
+<h2>Ein paar Anfragen für den Anfang</h2>
+<ul>
+<li>„Übertrage die Noten <code>C:\Users\…\Documents\Blues in A.pdf</code> in eine Tabulatur und füge sie meiner Bibliothek hinzu.“</li>
+<li>„In der offenen Tabulatur sollte Takt 7 mit einem A auf der leeren 5. Saite beginnen. Korrigiere das.“</li>
+<li>„Stell das Stück auf Drop D und das Tempo auf 80.“</li>
+<li>„Ich will die Takte 12 bis 14 bei 70 % üben.“</li>
+<li>„Schreib mir eine Übung über vier Takte in Achteln auf der a-Moll-Pentatonik, in der 5. Lage.“</li>
+</ul>
+<p>Für eine Übertragung liefert die App auch eine fertige Methode, <b>importer_pdf</b>: Je nach Version von Claude Desktop findest du sie im Menü <b>+</b> des Eingabefelds unter <b>guitar-teacher</b>. Sonst genügt eine Anfrage wie die erste oben.</p>
+
+<h2>Wie Claude Noten überträgt</h2>
+<ol class="pas">
+<li><span>Claude liest die erste Seite und legt eine leere Tabulatur mit Titel, Tempo, Taktart und Stimmung an.</span></li>
+<li><span>Claude schreibt die Takte in Paketen von vier bis acht und zeigt dann die Darstellung, um sie mit dem Original zu vergleichen und Abweichungen zu korrigieren.</span></li>
+<li><span>Claude prüft das Ganze, speichert die Datei und <b>soll dich um Erlaubnis fragen</b>, bevor das Stück in die Bibliothek kommt. Es öffnet sich dann im Bildschirm Stück, bereit zum Spielen.</span></li>
+</ol>
+<p>Ein dichtes Notenblatt mit mehreren Seiten kann mehrere Durchgänge brauchen. Prüfe das Ergebnis immer im Editor: Eine Übertragung kann Fehler enthalten, und die App würde sie dann als Spielfehler melden.</p>
+
+<h2>Was Claude sieht und was es ändern kann</h2>
+<ul>
+<li>Claude sieht die im Editor geöffnete Tabulatur, das Stück und die Schleife im Bildschirm Stück sowie die PDFs oder Bilder auf der Festplatte, deren Pfad es bekommt. Es hat keinen Zugriff auf deinen Spielverlauf oder den Rest deines PCs.</li>
+<li>Alle Änderungen laufen über den Editor: Du siehst sie, und „Rückgängig“ nimmt sie zurück. Eine Tabulatur, die Claude anlegt, wird sofort im Notenordner der App gespeichert; spätere Änderungen werden erst beim Speichern geschrieben.</li>
+<li>Der Server der App lauscht nur auf deinem PC (<code>127.0.0.1</code>) und lehnt Anfragen von Webseiten ab.</li>
+<li>Die gelesenen Seiten und eure Gespräche laufen über dein Claude-Konto, nach den Bedingungen von Anthropic.</li>
+</ul>
+
+<h2>Wenn es nicht klappt</h2>
+<ul>
+<li><b>guitar-teacher erscheint nicht in Claude Desktop:</b> Meist enthält die Konfigurationsdatei einen Fehler (ein Komma zu viel oder zu wenig, ein nicht verdoppeltes <code>\</code>) oder Claude Desktop wurde nicht vollständig beendet. Öffne die Datei erneut über <b>Konfiguration bearbeiten</b>, um sicher die richtige zu korrigieren: Claude Desktop aus dem Microsoft Store legt seine Konfiguration nicht am selben Ort ab wie die heruntergeladene Version.</li>
+<li><b>Claude sagt, Guitar Teacher antworte nicht:</b> Die App hängt vielleicht oder wurde während des Gesprächs geschlossen. Starte sie neu und frag noch einmal.</li>
+<li><b>Port schon belegt:</b> Die Kopfzeile des Editors zeigt es an. Ein anderes Programm nutzt den Port 7337; schließe es oder starte den PC neu.</li>
+<li><b>Protokolle:</b> Claude Desktop legt sie im Ordner <code>logs</code> neben seiner Konfigurationsdatei ab (<code>mcp-server-guitar-teacher.log</code>). Häng sie an, wenn du ein Problem meldest.</li>
+<li><b>Ein Update von Guitar Teacher installiert sich nicht:</b> Beende Claude Desktop vollständig, weil es Dateien der App offen halten kann, und starte Guitar Teacher neu.</li>
+</ul>
+
+<h2>Mit Claude Code</h2>
+<p>Wenn du Claude Code nutzt, genügt ein Befehl, während Guitar Teacher läuft:</p>
+<pre><code>claude mcp add --transport http --scope user guitar-teacher http://127.0.0.1:7337/mcp</code></pre>
+<p>In Claude Code zeigt <code>/mcp</code> den Zustand der Verbindung.</p>'''),
     'progression.html': dict(
         title='Dein Fortschritt' + T, fil='Spielen › Dein Fortschritt', h1='Dein Fortschritt',
         chapo='Jede Session bleibt auf deinem PC: Ergebnis, Tempo, Dauer und hartnäckige Stellen.',
