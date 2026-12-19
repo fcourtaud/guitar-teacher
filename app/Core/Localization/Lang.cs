@@ -50,6 +50,14 @@ public static class Lang
         });
     }
 
+    /// <summary>
+    /// Windows' display language and regional format, as the process started (read before
+    /// <see cref="Apply"/> changes them; the installed UI culture would miss a language pack).
+    /// </summary>
+    public static CultureInfo WindowsDisplay { get; } = CultureInfo.CurrentUICulture;
+
+    public static CultureInfo WindowsFormat { get; } = CultureInfo.CurrentCulture;
+
     /// <summary>The language in use, after <see cref="Apply"/>.</summary>
     public static string Current { get; private set; } = "fr";
 
@@ -59,11 +67,9 @@ public static class Lang
     /// </remarks>
     public static void Apply(string? choice, bool processWide = true)
     {
-        var windowsUi = CultureInfo.InstalledUICulture;
-        var windowsFormat = CultureInfo.CurrentCulture;
-        Current = Resolve(choice, windowsUi);
+        Current = Resolve(choice, WindowsDisplay);
         var ui = CultureInfo.GetCultureInfo(Current);
-        var format = FormatCulture(Current, windowsFormat);
+        var format = FormatCulture(Current, WindowsFormat);
         if (processWide)
         {
             CultureInfo.DefaultThreadCurrentUICulture = ui;

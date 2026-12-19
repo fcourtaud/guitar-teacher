@@ -48,11 +48,11 @@
   <data name="Ai_ServiceConvertitPartitions" xml:space="preserve"><value>Service that converts the sheets</value></data>
   <data name="Ai_TestNeLanceAucuneConversion" xml:space="preserve"><value>The test runs no conversion: it costs nothing. A model that can read images is required (recent Claude Opus or Sonnet).</value></data>
   <data name="Ai_TesterConnexion" xml:space="preserve"><value>Test the connection</value></data>
-  <data name="AppCs_BrouillonEnregistrementCorrigerNotesDans" xml:space="preserve"><value>Recording draft: correct the notes in the text (the rendering follows), then « Play this song ».</value></data>
+  <data name="AppCs_BrouillonEnregistrementCorrigerNotesDans" xml:space="preserve"><value>Recording draft: correct the notes in the text (the rendering follows), then “Play this song”.</value></data>
   <data name="AppCs_MoteurIndisponible" xml:space="preserve"><value>Engine unavailable: {0}</value></data>
   <data name="AppCs_MoteurVersion" xml:space="preserve"><value>Engine {0}</value></data>
   <data name="AppCs_PilotableClaude" xml:space="preserve"><value>Can be driven by Claude: {0}</value></data>
-  <data name="AppCs_PilotageClaudeIndisponiblePortReglable" xml:space="preserve"><value>Control by Claude unavailable: {0} (port set in settings.json, « Mcp »).</value></data>
+  <data name="AppCs_PilotageClaudeIndisponiblePortReglable" xml:space="preserve"><value>Control by Claude unavailable: {0} (port set in settings.json, “Mcp”).</value></data>
   <data name="AppearanceVm_Accent" xml:space="preserve"><value>Accent</value></data>
   <data name="AppearanceVm_AccentDoux" xml:space="preserve"><value>Soft accent</value></data>
   <data name="AppearanceVm_AccentTrait" xml:space="preserve"><value>Accent line</value></data>
@@ -92,7 +92,7 @@
   <data name="AudioSetupVm_EcouteCasqueCoupee" xml:space="preserve"><value>headphone monitoring off</value></data>
   <data name="AudioSetupVm_Enregistre" xml:space="preserve"><value>Saved: {0} ({1:0.0} s)</value></data>
   <data name="AudioSetupVm_Enregistrement0GuitareBruteSans" xml:space="preserve"><value>Recording: 0 s (raw guitar, no effect)</value></data>
-  <data name="AudioSetupVm_EnregistrementEstDejaCoursEcran" xml:space="preserve"><value>A recording is already in progress (« Record » screen).</value></data>
+  <data name="AudioSetupVm_EnregistrementEstDejaCoursEcran" xml:space="preserve"><value>A recording is already in progress (“Record” screen).</value></data>
   <data name="AudioSetupVm_EnregistrementGuitareBruteSansEffet" xml:space="preserve"><value>Recording: {0:0} s (raw guitar, no effect)</value></data>
   <data name="AudioSetupVm_EnregistrementImpossible" xml:space="preserve"><value>Could not record: {0}</value></data>
   <data name="AudioSetupVm_EnregistrementNonEcrit" xml:space="preserve"><value>Recording not written: {0}</value></data>
@@ -112,7 +112,7 @@
   <data name="AudioSetupVm_Ouvert" xml:space="preserve"><value>Open: {0} — {1} → {2}</value></data>
   <data name="AudioSetupVm_OuvertureImpossible" xml:space="preserve"><value>Could not open: {0}</value></data>
   <data name="AudioSetupVm_OuvreInterfaceAudioVoirNiveau" xml:space="preserve"><value>Open the audio interface to see the guitar's level.</value></data>
-  <data name="AudioSetupVm_ParametresWindowsSystemeSonSortie" xml:space="preserve"><value>Windows Settings &gt; System &gt; Sound &gt; (the output) &gt; Format, then « Apply ».</value></data>
+  <data name="AudioSetupVm_ParametresWindowsSystemeSonSortie" xml:space="preserve"><value>Windows Settings &gt; System &gt; Sound &gt; (the output) &gt; Format, then “Apply”.</value></data>
   <data name="AudioSetupVm_PasEffet" xml:space="preserve"><value>No effect</value></data>
   <data name="AudioSetupVm_PasEncoreCaleAvecCette" xml:space="preserve"><value>Not calibrated yet with this interface ({0}). Calibration measures the delay between your string and the sound in the headphones; </value></data>
   <data name="AudioSetupVm_PasSonGuitareJoueQuelques" xml:space="preserve"><value>No sound from the guitar: play a few notes. If nothing moves, check the cable and the guitar channel.</value></data>
@@ -121,8 +121,8 @@
   <data name="AudioSetupVm_RecherchePeripheriquesAudio" xml:space="preserve"><value>Looking for audio devices…</value></data>
   <data name="AudioSetupVm_RecherchePeripheriquesImpossible" xml:space="preserve"><value>Could not look for devices: {0}</value></data>
   <data name="AudioSetupVm_Reecoute" xml:space="preserve"><value>Listening again: {0}</value></data>
-  <data name="AudioSetupVm_ReecouteEcouteCasqueEstCoupee" xml:space="preserve"><value>Listening again: {0} (« Hear yourself in the headphones » is off: nothing can be heard)</value></data>
-  <data name="AudioSetupVm_SansLuiAppliPeutTe" xml:space="preserve"><value>without it, the app may tell you « late » when you are playing on time.</value></data>
+  <data name="AudioSetupVm_ReecouteEcouteCasqueEstCoupee" xml:space="preserve"><value>Listening again: {0} (“Hear yourself in the headphones” is off: nothing can be heard)</value></data>
+  <data name="AudioSetupVm_SansLuiAppliPeutTe" xml:space="preserve"><value>without it, the app may tell you “late” when you are playing on time.</value></data>
   <data name="AudioSetupVm_SonsPartitionNonCharges" xml:space="preserve"><value>Score sounds not loaded: {0}</value></data>
   <data name="AudioSetupVm_TropFortCaSatureBaisse" xml:space="preserve"><value>Too loud: it clips ({0}). Turn down the interface's gain.</value></data>
   <data name="Audio_0Db" xml:space="preserve"><value>0 dB</value></data>
@@ -199,7 +199,7 @@
   <data name="Audio_TypePilote" xml:space="preserve"><value>Driver type</value></data>
   <data name="Audio_VerifierCalage" xml:space="preserve"><value>Check the calibration</value></data>
   <data name="CalibrationVm_CalibrationJouerChaqueClic" xml:space="preserve"><value>Calibration: play on each click…</value></data>
-  <data name="CalibrationVm_CalibrationTermineeLancerVerifierControl" xml:space="preserve"><value>Calibration done. Run « Check » to verify it.</value></data>
+  <data name="CalibrationVm_CalibrationTermineeLancerVerifierControl" xml:space="preserve"><value>Calibration done. Run “Check” to verify it.</value></data>
   <data name="CalibrationVm_Clic" xml:space="preserve"><value>click {0}/{1}</value></data>
   <data name="CalibrationVm_ClicsJoues" xml:space="preserve"><value>{0}/{1} clicks played</value></data>
   <data name="CalibrationVm_Decompte" xml:space="preserve"><value>count-in {0}/{1}</value></data>
@@ -218,14 +218,14 @@
   <data name="ContributorUploader_BeaucoupEnvoisCetteHeureCi" xml:space="preserve"><value>Many uploads this hour: the rest will go later.</value></data>
   <data name="ContributorUploader_CodeRefuseServeurVerifierCode" xml:space="preserve"><value>Code refused by the server: check the code given by the developer.</value></data>
   <data name="ContributorUploader_DepotDeveloppeurEstPleinToi" xml:space="preserve"><value>The developer's storage is full for you: let them know. Trying again later.</value></data>
-  <data name="ContributorUploader_PasCodeContributeurSaisirPuis" xml:space="preserve"><value>No contributor code: enter it, then « Save ».</value></data>
-  <data name="ContributorUploader_SeanceEteRefuseeServeurElle" xml:space="preserve"><value>A session was refused by the server: it stays available for « Export for the developer ».</value></data>
+  <data name="ContributorUploader_PasCodeContributeurSaisirPuis" xml:space="preserve"><value>No contributor code: enter it, then “Save”.</value></data>
+  <data name="ContributorUploader_SeanceEteRefuseeServeurElle" xml:space="preserve"><value>A session was refused by the server: it stays available for “Export for the developer”.</value></data>
   <data name="ContributorUploader_SeanceIllisibleNouvelEssaiPlus" xml:space="preserve"><value>Unreadable session ({0}): trying again later.</value></data>
   <data name="ContributorUploader_ServeurInjoignableNouvelEssaiPlus" xml:space="preserve"><value>Server unreachable: trying again later.</value></data>
   <data name="ContributorUploader_ServeurInjoignableVerifierConnexionInter" xml:space="preserve"><value>Server unreachable: check the Internet connection.</value></data>
   <data name="ContributorUploader_ServeurReponduHttp" xml:space="preserve"><value>The server answered HTTP {0}.</value></data>
   <data name="ContributorUploader_ServeurReponduHttpNouvelEssai" xml:space="preserve"><value>The server answered HTTP {0}: trying again later.</value></data>
-  <data name="ContributorVm_1SeanceEnvoyerExporterDeveloppeur" xml:space="preserve"><value>1 session to send: « Export for the developer ».</value></data>
+  <data name="ContributorVm_1SeanceEnvoyerExporterDeveloppeur" xml:space="preserve"><value>1 session to send: “Export for the developer”.</value></data>
   <data name="ContributorVm_ChaqueSeanceEcranMorceauEst" xml:space="preserve"><value>Each session of the Song screen is recorded. None to send.</value></data>
   <data name="ContributorVm_CodeEnregistreDansGestionnaireIdentifian" xml:space="preserve"><value>Code saved in Windows Credential Manager.</value></data>
   <data name="ContributorVm_CodeEnregistreSaisirRemplacer" xml:space="preserve"><value>Code saved (type to replace it)</value></data>
@@ -241,7 +241,7 @@
   <data name="ContributorVm_ExportImpossible" xml:space="preserve"><value>Could not export: {0}</value></data>
   <data name="ContributorVm_ModeContributeurCoupeRienN" xml:space="preserve"><value>Contributor mode off: nothing is recorded.</value></data>
   <data name="ContributorVm_SaisirCodeRemisDeveloppeur" xml:space="preserve"><value>Enter the code given by the developer.</value></data>
-  <data name="ContributorVm_SeancesEnvoyerExporterDeveloppeur" xml:space="preserve"><value>{0} sessions to send: « Export for the developer ».</value></data>
+  <data name="ContributorVm_SeancesEnvoyerExporterDeveloppeur" xml:space="preserve"><value>{0} sessions to send: “Export for the developer”.</value></data>
   <data name="ContributorVm_TestCours" xml:space="preserve"><value>Testing…</value></data>
   <data name="Editor_AccordNotesGratteesEnsemble" xml:space="preserve"><value>a chord: notes strummed together</value></data>
   <data name="Editor_Annuler" xml:space="preserve"><value>Cancel</value></data>
@@ -253,9 +253,9 @@
   <data name="Editor_CorrigerBrouillon" xml:space="preserve"><value>Correct the draft</value></data>
   <data name="Editor_Defaire" xml:space="preserve"><value>Undo</value></data>
   <data name="Editor_DefaitDerniereModificationMainOu" xml:space="preserve"><value>Undoes the last change (by hand or by Claude)</value></data>
-  <data name="Editor_EcouterJouerMorceauPuisCocher" xml:space="preserve"><value>To hear it: « Play this song », then tick « Hear the score » in the Song screen. The text can still be edited here, and « Play this song » updates the library.</value></data>
+  <data name="Editor_EcouterJouerMorceauPuisCocher" xml:space="preserve"><value>To hear it: “Play this song”, then tick “Hear the score” in the Song screen. The text can still be edited here, and “Play this song” updates the library.</value></data>
   <data name="Editor_Editeur" xml:space="preserve"><value>Editor</value></data>
-  <data name="Editor_EnregistrePuisOuvreMorceauDans" xml:space="preserve"><value>Saves, then opens the song in the « Song » screen</value></data>
+  <data name="Editor_EnregistrePuisOuvreMorceauDans" xml:space="preserve"><value>Saves, then opens the song in the “Song” screen</value></data>
   <data name="Editor_EnregistreTexteDans" xml:space="preserve"><value>Saves the text in {0}</value></data>
   <data name="Editor_Enregistrer" xml:space="preserve"><value>Save</value></data>
   <data name="Editor_HammerOnOuPullOff" xml:space="preserve"><value>hammer-on or pull-off, slide, full-step bend, added to the note: 5.3{h} 7.3</value></data>
@@ -345,7 +345,7 @@
   <data name="History_OuvreMorceauAvecCetteMesure" xml:space="preserve"><value>Opens the song with this bar looped</value></data>
   <data name="History_OuvreMorceauDansEcranMorceau" xml:space="preserve"><value>Opens this song in the Song screen</value></data>
   <data name="History_Ouvrir" xml:space="preserve"><value>Open</value></data>
-  <data name="History_PasEncoreSeanceJoueMorceau" xml:space="preserve"><value>No session yet: play a song to the end (or « End the session ») to see it here.</value></data>
+  <data name="History_PasEncoreSeanceJoueMorceau" xml:space="preserve"><value>No session yet: play a song to the end (or “End the session”) to see it here.</value></data>
   <data name="History_PassagesResistent" xml:space="preserve"><value>Tricky passages</value></data>
   <data name="History_Plus" xml:space="preserve"><value>more</value></data>
   <data name="History_Sam" xml:space="preserve"><value>Sat</value></data>
@@ -362,8 +362,8 @@
   <data name="ImportViewCs_PartitionProfesseur" xml:space="preserve"><value>The teacher's sheet</value></data>
   <data name="ImportViewCs_PdfOuPhoto" xml:space="preserve"><value>PDF or photo</value></data>
   <data name="ImportVm_AccordNotesGratteesEnsemble" xml:space="preserve"><value>a chord: notes strummed together</value></data>
-  <data name="ImportVm_AucunModeleIaNEst" xml:space="preserve"><value>No AI model is ready: open « AI model » (editor header) to choose the service, its key and the model, then run « Convert » again.</value></data>
-  <data name="ImportVm_AucuneTablatureOuverteDansEditeur" xml:space="preserve"><value>No tab open in the editor: create one (new_tab), or open one in the app (Editor screen, or « Correct » from a song).</value></data>
+  <data name="ImportVm_AucunModeleIaNEst" xml:space="preserve"><value>No AI model is ready: open “AI model” (editor header) to choose the service, its key and the model, then run “Convert” again.</value></data>
+  <data name="ImportVm_AucuneTablatureOuverteDansEditeur" xml:space="preserve"><value>No tab open in the editor: create one (new_tab), or open one in the app (Editor screen, or “Correct” from a song).</value></data>
   <data name="ImportVm_BarreMesureChaqueMesureDoit" xml:space="preserve"><value>bar line: each bar must be complete</value></data>
   <data name="ImportVm_Case3Corde2Cordes" xml:space="preserve"><value>fret 3 on string 2 (strings: 1 = high E … 6 = low E)</value></data>
   <data name="ImportVm_ChoisirPdfOuPhotoPartition" xml:space="preserve"><value>Choose the PDF (or the photo) of a sheet with tab.</value></data>
@@ -371,8 +371,8 @@
   <data name="ImportVm_ConversionPdfEstCoursDans" xml:space="preserve"><value>A PDF conversion is in progress in the editor: wait for it to finish.</value></data>
   <data name="ImportVm_ConvertiAvecErreursRestantesApres" xml:space="preserve"><value>Converted with errors left after {0} attempts: correct them in the text.</value></data>
   <data name="ImportVm_ConvertiEnregistreComparerAvecOriginal" xml:space="preserve"><value>Converted and saved ({0}). Compare with the original and correct the text if needed.</value></data>
-  <data name="ImportVm_CorrigerTexteRenduSuitPuis" xml:space="preserve"><value>{0}: correct the text (the rendering follows), then « Play this song ».</value></data>
-  <data name="ImportVm_CreeCommandeCompleterPuisJouer" xml:space="preserve"><value>{0} created by command: complete it, then « Play this song ».</value></data>
+  <data name="ImportVm_CorrigerTexteRenduSuitPuis" xml:space="preserve"><value>{0}: correct the text (the rendering follows), then “Play this song”.</value></data>
+  <data name="ImportVm_CreeCommandeCompleterPuisJouer" xml:space="preserve"><value>{0} created by command: complete it, then “Play this song”.</value></data>
   <data name="ImportVm_Croche4Noire16Double" xml:space="preserve"><value>eighth note (:4 quarter, :16 sixteenth): applies to the notes that follow</value></data>
   <data name="ImportVm_Enregistre" xml:space="preserve"><value>Saved: {0}</value></data>
   <data name="ImportVm_EnregistrementImpossible" xml:space="preserve"><value>Could not save: {0}</value></data>
@@ -380,12 +380,12 @@
   <data name="ImportVm_ImpossibleLire" xml:space="preserve"><value>Could not read {0}: {1}</value></data>
   <data name="ImportVm_MesuresJoueesAvecReprisesNotes" xml:space="preserve"><value>{0} · {1} bars ({2} played with the repeats) · {3} notes or chords to play · tempo {4:0}</value></data>
   <data name="ImportVm_ModificationAnnulee" xml:space="preserve"><value>Change cancelled.</value></data>
-  <data name="ImportVm_ModificationDefaiteRefaireRemettre" xml:space="preserve"><value>Change undone. « Redo » to put it back.</value></data>
+  <data name="ImportVm_ModificationDefaiteRefaireRemettre" xml:space="preserve"><value>Change undone. “Redo” to put it back.</value></data>
   <data name="ImportVm_ModificationRefaite" xml:space="preserve"><value>Change redone.</value></data>
   <data name="ImportVm_ModificationRetablie" xml:space="preserve"><value>Change restored.</value></data>
-  <data name="ImportVm_ModifieCommandeNonEnregistreEnregistrer" xml:space="preserve"><value>Changed by command: {0} Not saved: « Save » to keep it, « Undo » to go back.</value></data>
+  <data name="ImportVm_ModifieCommandeNonEnregistreEnregistrer" xml:space="preserve"><value>Changed by command: {0} Not saved: “Save” to keep it, “Undo” to go back.</value></data>
   <data name="ImportVm_NoteCorde2ContinueLiee" xml:space="preserve"><value>the note on string 2 goes on (tied), without being played again</value></data>
-  <data name="ImportVm_PageConvertirTranscrire" xml:space="preserve"><value>{0}: {1} page(s). « Convert » to transcribe it.</value></data>
+  <data name="ImportVm_PageConvertirTranscrire" xml:space="preserve"><value>{0}: {1} page(s). “Convert” to transcribe it.</value></data>
   <data name="ImportVm_PageSur" xml:space="preserve"><value>page {0} / {1}</value></data>
   <data name="ImportVm_PreparationPagesImages" xml:space="preserve"><value>Preparing the pages as images…</value></data>
   <data name="ImportVm_RenduPages" xml:space="preserve"><value>{0}: rendering the pages…</value></data>
@@ -394,9 +394,9 @@
   <data name="ImportVm_TablatureOuverteModificationsNonEnregist" xml:space="preserve"><value>The open tab ({0}) has unsaved changes: save them (save) or undo them (undo) before creating another one.</value></data>
   <data name="ImportVm_TexteChangePendantModificationSaisie" xml:space="preserve"><value>The text changed during the edit (typing in the editor): nothing was applied, read the bars again and retry.</value></data>
   <data name="ImportVm_TextePrecedentEstGardeDans" xml:space="preserve"><value> The previous text is kept in {0}.</value></data>
-  <data name="ImportVm_TranscriptionDejaEnregistreeRechargeeCon" xml:space="preserve"><value>Saved transcription reloaded ({0}). « Convert » does it again (a new paid call; the current text is kept aside).</value></data>
+  <data name="ImportVm_TranscriptionDejaEnregistreeRechargeeCon" xml:space="preserve"><value>Saved transcription reloaded ({0}). “Convert” does it again (a new paid call; the current text is kept aside).</value></data>
   <data name="InstrumentVm_AucunInstrumentPartitionEstJouee" xml:space="preserve"><value>No instrument: the score is played with the FreePats notes.</value></data>
-  <data name="InstrumentVm_ChargeSansSonChoisirSon" xml:space="preserve"><value>{0} loaded, without a sound: « Choose the sound » to load a guitar in it.</value></data>
+  <data name="InstrumentVm_ChargeSansSonChoisirSon" xml:space="preserve"><value>{0} loaded, without a sound: “Choose the sound” to load a guitar in it.</value></data>
   <data name="InstrumentVm_ChargementSonSon" xml:space="preserve"><value>Loading {0} and its sound…</value></data>
   <data name="InstrumentVm_ChoisisSonDansFenetreIl" xml:space="preserve"><value>Choose the sound in {0}'s window; it will be saved when it closes.</value></data>
   <data name="InstrumentVm_InstrumentNonCharge" xml:space="preserve"><value>Instrument not loaded: {0}</value></data>
@@ -419,8 +419,8 @@
   <data name="LibraryVm_ContinuerMesure" xml:space="preserve"><value>Continue, bar {0}</value></data>
   <data name="LibraryVm_ContinuerMesures" xml:space="preserve"><value>Continue, bars {0} to {1}</value></data>
   <data name="LibraryVm_DerniereSeance" xml:space="preserve"><value>last session on {0}{1}</value></data>
-  <data name="LibraryVm_EstAjouteBibliotheque" xml:space="preserve"><value>« {0} » is added to the library.</value></data>
-  <data name="LibraryVm_EstRetireBibliothequeSonHistorique" xml:space="preserve"><value>« {0} » is removed from the library. Its history is kept; adding it again brings it back.</value></data>
+  <data name="LibraryVm_EstAjouteBibliotheque" xml:space="preserve"><value>“{0}” is added to the library.</value></data>
+  <data name="LibraryVm_EstRetireBibliothequeSonHistorique" xml:space="preserve"><value>“{0}” is removed from the library. Its history is kept; adding it again brings it back.</value></data>
   <data name="LibraryVm_JamaisJoue" xml:space="preserve"><value>never played</value></data>
   <data name="LibraryVm_JamaisJoue2" xml:space="preserve"><value>Never played</value></data>
   <data name="LibraryVm_Jouer" xml:space="preserve"><value>Play</value></data>
@@ -428,7 +428,7 @@
   <data name="LibraryVm_MeilleureSeance" xml:space="preserve"><value>Best session</value></data>
   <data name="LibraryVm_MesureDescr" xml:space="preserve"><value>Bar {0} · {1}</value></data>
   <data name="LibraryVm_NMorceaux" xml:space="preserve"><value>{0} songs</value></data>
-  <data name="LibraryVm_NPlusFichierDansBibliotheque" xml:space="preserve"><value>« {0} » no longer has a file in the library: add it again.</value></data>
+  <data name="LibraryVm_NPlusFichierDansBibliotheque" xml:space="preserve"><value>“{0}” no longer has a file in the library: add it again.</value></data>
   <data name="LibraryVm_NSurMorceaux" xml:space="preserve"><value>{0} of {1} songs</value></data>
   <data name="LibraryVm_Nouveau" xml:space="preserve"><value>New</value></data>
   <data name="LibraryVm_PasEncoreJoue" xml:space="preserve"><value>Not played yet</value></data>
@@ -454,12 +454,12 @@
   <data name="Library_RetirerBibliotheque" xml:space="preserve"><value>Remove from the library</value></data>
   <data name="Library_Score" xml:space="preserve"><value>score</value></data>
   <data name="Library_SonHistoriqueEstGarde" xml:space="preserve"><value>Its history is kept</value></data>
-  <data name="Library_TaBibliothequeEstVideAjouter" xml:space="preserve"><value>Your library is empty. « Add a song », or open a song from the Song screen: it is kept there, with its history.</value></data>
+  <data name="Library_TaBibliothequeEstVideAjouter" xml:space="preserve"><value>Your library is empty. “Add a song”, or open a song from the Song screen: it is kept there, with its history.</value></data>
   <data name="Library_TitreArtisteFichier" xml:space="preserve"><value>Title, artist, file</value></data>
   <data name="Library_TonRepertoire" xml:space="preserve"><value>Your repertoire</value></data>
   <data name="Library_TrieDerniereSeance" xml:space="preserve"><value>Sorted by last session</value></data>
   <data name="MainWindowVm_Bibliotheque" xml:space="preserve"><value>Library</value></data>
-  <data name="MainWindowVm_BrouillonEnregistrementCorrigerNotesDans" xml:space="preserve"><value>Recording draft: correct the notes in the text (the rendering follows), then « Play this song ».</value></data>
+  <data name="MainWindowVm_BrouillonEnregistrementCorrigerNotesDans" xml:space="preserve"><value>Recording draft: correct the notes in the text (the rendering follows), then “Play this song”.</value></data>
   <data name="MainWindowVm_ModeleIa" xml:space="preserve"><value>AI model</value></data>
   <data name="MainWindowVm_MoteurApercu" xml:space="preserve"><value>Engine (preview)</value></data>
   <data name="Main_Accord" xml:space="preserve"><value>OK</value></data>
@@ -503,18 +503,18 @@
   <data name="Main_TelechargeNouvelleVersionInstalleRelance" xml:space="preserve"><value>Downloads the new version, installs it and restarts the app</value></data>
   <data name="Main_TousMorceauxGardesDansBase" xml:space="preserve"><value>All the songs, kept in the database</value></data>
   <data name="Main_VerifierMisesJour" xml:space="preserve"><value>Check for updates</value></data>
-  <data name="Main_VertJusteCorailFauxNe" xml:space="preserve"><value>The green « right » and the coral « wrong » do not change: they are landmarks. If your colour gets too close to them, they change shade to stay distinct. « As Windows » follows the system's light or dark mode.</value></data>
+  <data name="Main_VertJusteCorailFauxNe" xml:space="preserve"><value>The green “right” and the coral “wrong” do not change: they are landmarks. If your colour gets too close to them, they change shade to stay distinct. “As Windows” follows the system's light or dark mode.</value></data>
   <data name="RecordVm_AppliEcouteTaPrise" xml:space="preserve"><value>The app is listening to your take…</value></data>
   <data name="RecordVm_Arreter" xml:space="preserve"><value>Stop</value></data>
-  <data name="RecordVm_AucuneNoteReconnueDansEnregistrement" xml:space="preserve"><value>No note recognised in the recording. Could the guitar be heard (level meter in the « Audio » screen)?</value></data>
+  <data name="RecordVm_AucuneNoteReconnueDansEnregistrement" xml:space="preserve"><value>No note recognised in the recording. Could the guitar be heard (level meter in the “Audio” screen)?</value></data>
   <data name="RecordVm_Croches" xml:space="preserve"><value>Eighth notes</value></data>
   <data name="RecordVm_Decompte" xml:space="preserve"><value>Count-in</value></data>
   <data name="RecordVm_DoublesCroches" xml:space="preserve"><value>Sixteenth notes</value></data>
   <data name="RecordVm_EcouteEnregistrement" xml:space="preserve"><value>Listening to the recording…</value></data>
   <data name="RecordVm_Enregistrement" xml:space="preserve"><value>Recording of {0:MM/dd h:mm tt}</value></data>
-  <data name="RecordVm_EnregistrementEstDejaCoursEcran" xml:space="preserve"><value>A recording is already in progress (« Audio » screen): stop it first.</value></data>
+  <data name="RecordVm_EnregistrementEstDejaCoursEcran" xml:space="preserve"><value>A recording is already in progress (“Audio” screen): stop it first.</value></data>
   <data name="RecordVm_EnregistrementImpossible" xml:space="preserve"><value>Could not record: {0}</value></data>
-  <data name="RecordVm_EnregistrementJouerApresDecompteArreter" xml:space="preserve"><value>Recording: play after the count-in. « Stop » at the end.</value></data>
+  <data name="RecordVm_EnregistrementJouerApresDecompteArreter" xml:space="preserve"><value>Recording: play after the count-in. “Stop” at the end.</value></data>
   <data name="RecordVm_EnregistrementPerdu" xml:space="preserve"><value>Recording lost: {0}</value></data>
   <data name="RecordVm_EnregistrementPerduPeripheriqueAudioEte" xml:space="preserve"><value>Recording lost: the audio device was closed.</value></data>
   <data name="RecordVm_Enregistrer" xml:space="preserve"><value>Record</value></data>
@@ -529,10 +529,10 @@
   <data name="RecordVm_NoteTropGraveOuAigue" xml:space="preserve"><value> {0} note(s) too low or too high moved by an octave.</value></data>
   <data name="RecordVm_NotesOuAccordsMesureOuverts" xml:space="preserve"><value>{0} notes or chords over {1} bar(s), opened in the editor to correct them.{2}</value></data>
   <data name="RecordVm_NotesSontPlaceesGrilleChoisie" xml:space="preserve"><value>The notes are placed on the chosen grid.</value></data>
-  <data name="RecordVm_OuvrirAbordPeripheriqueAudioEcran" xml:space="preserve"><value>Open an audio device first (« Audio » screen).</value></data>
+  <data name="RecordVm_OuvrirAbordPeripheriqueAudioEcran" xml:space="preserve"><value>Open an audio device first (“Audio” screen).</value></data>
   <data name="RecordVm_PretEnregistrer" xml:space="preserve"><value>Ready to record</value></data>
   <data name="RecordVm_PriseCours" xml:space="preserve"><value>Take in progress</value></data>
-  <data name="RecordVm_ReglerTempoMesurePuisEnregistrer" xml:space="preserve"><value>Set the tempo and the time signature, then « Record »: one bar of count-in, and off you go.</value></data>
+  <data name="RecordVm_ReglerTempoMesurePuisEnregistrer" xml:space="preserve"><value>Set the tempo and the time signature, then “Record”: one bar of count-in, and off you go.</value></data>
   <data name="RecordVm_TranscriptionImpossible" xml:space="preserve"><value>Could not transcribe: {0}</value></data>
   <data name="Record_Accelerer" xml:space="preserve"><value>Speed up</value></data>
   <data name="Record_AccordsReconnusMaisVerifier" xml:space="preserve"><value>Chords: recognised, but to be checked</value></data>
@@ -569,12 +569,12 @@
   <data name="SongVm_Attente2" xml:space="preserve"><value>Waiting</value></data>
   <data name="SongVm_AttenteJouer" xml:space="preserve"><value>Waiting: play {0}</value></data>
   <data name="SongVm_AucunMorceau" xml:space="preserve"><value>No song</value></data>
-  <data name="SongVm_AucunMorceauOuvertDansEcran" xml:space="preserve"><value>No song open in the Song screen: open it first (library, or « Play this song » in the editor).</value></data>
+  <data name="SongVm_AucunMorceauOuvertDansEcran" xml:space="preserve"><value>No song open in the Song screen: open it first (library, or “Play this song” in the editor).</value></data>
   <data name="SongVm_AucuneNoteJouerDansPassage" xml:space="preserve"><value>No note to play in this passage: widen it.</value></data>
   <data name="SongVm_AvantJouerAccordage" xml:space="preserve"><value>Before playing, the song's tuning ({0}): play string {1} open ({2}) and let it ring.</value></data>
-  <data name="SongVm_BoucleDansTempo" xml:space="preserve"><value>Loop of {0} in « {1} », tempo {2} %.</value></data>
+  <data name="SongVm_BoucleDansTempo" xml:space="preserve"><value>Loop of {0} in “{1}”, tempo {2} %.</value></data>
   <data name="SongVm_BoucleMesures" xml:space="preserve"><value> · loop bars {0} to {1}</value></data>
-  <data name="SongVm_BoucleMesuresTempo" xml:space="preserve"><value>Loop over bars {0} to {1} of « {2} », tempo {3} %.</value></data>
+  <data name="SongVm_BoucleMesuresTempo" xml:space="preserve"><value>Loop over bars {0} to {1} of “{2}”, tempo {3} %.</value></data>
   <data name="SongVm_BpmMesures" xml:space="preserve"><value>{0:0} bpm · {1} bars</value></data>
   <data name="SongVm_CapoCase" xml:space="preserve"><value>Capo fret {0}</value></data>
   <data name="SongVm_CapoCase2" xml:space="preserve"><value>capo at fret {0}</value></data>
@@ -584,8 +584,8 @@
   <data name="SongVm_CordeAVide" xml:space="preserve"><value>string {0} open</value></data>
   <data name="SongVm_CordeCase" xml:space="preserve"><value>string {0} fret {1}</value></data>
   <data name="SongVm_CordeNonEntendue" xml:space="preserve"><value>string {0} not heard</value></data>
-  <data name="SongVm_CordeTropBasse" xml:space="preserve"><value>String {0} ({1}) is {2} cents too low: tune it, then « Check again ».</value></data>
-  <data name="SongVm_CordeTropHaute" xml:space="preserve"><value>String {0} ({1}) is {2} cents too high: tune it, then « Check again ».</value></data>
+  <data name="SongVm_CordeTropBasse" xml:space="preserve"><value>String {0} ({1}) is {2} cents too low: tune it, then “Check again”.</value></data>
+  <data name="SongVm_CordeTropHaute" xml:space="preserve"><value>String {0} ({1}) is {2} cents too high: tune it, then “Check again”.</value></data>
   <data name="SongVm_CordesNonEntendues" xml:space="preserve"><value>strings {0} not heard</value></data>
   <data name="SongVm_DebutBoucleMajClicSa" xml:space="preserve"><value>Loop start: {0}. Shift + click on its last note.</value></data>
   <data name="SongVm_Decompte" xml:space="preserve"><value>Count-in…</value></data>
@@ -614,12 +614,12 @@
   <data name="SongVm_Lieu" xml:space="preserve"><value>{0} instead of {1}</value></data>
   <data name="SongVm_MeilleurScoreAvantSeance" xml:space="preserve"><value>Best score before this session: {0:0} % ({1}) over {2} session.</value></data>
   <data name="SongVm_MeilleurScoreAvantSeances" xml:space="preserve"><value>Best score before this session: {0:0} % ({1}) over {2} sessions.</value></data>
-  <data name="SongVm_MemoriserGardeMorceau" xml:space="preserve"><value>« Save » keeps it for this song.</value></data>
+  <data name="SongVm_MemoriserGardeMorceau" xml:space="preserve"><value>“Save” keeps it for this song.</value></data>
   <data name="SongVm_MesureMin" xml:space="preserve"><value>bar {0}</value></data>
   <data name="SongVm_MesureSur" xml:space="preserve"><value>bar {0} of {1}</value></data>
   <data name="SongVm_MesureTemps" xml:space="preserve"><value>bar {0}, beat {1}</value></data>
-  <data name="SongVm_MesuresMesures1PremiereAvant" xml:space="preserve"><value>Bars {0} to {1}: « {2} » has {3} bars, from 1 to {4}, the first before the last.</value></data>
-  <data name="SongVm_MesuresNeSeSuiventPas" xml:space="preserve"><value>Bars {0} to {1} do not follow each other in « {2} ».</value></data>
+  <data name="SongVm_MesuresMesures1PremiereAvant" xml:space="preserve"><value>Bars {0} to {1}: “{2}” has {3} bars, from 1 to {4}, the first before the last.</value></data>
+  <data name="SongVm_MesuresNeSeSuiventPas" xml:space="preserve"><value>Bars {0} to {1} do not follow each other in “{2}”.</value></data>
   <data name="SongVm_MorceauOuvertMaisPasAjoute" xml:space="preserve"><value>Song open, but not added to the library: {0}</value></data>
   <data name="SongVm_MorceauSonnePlusBas" xml:space="preserve"><value>the song sounds {0} lower</value></data>
   <data name="SongVm_MsAvance" xml:space="preserve"><value>{0:0} ms early</value></data>
@@ -629,20 +629,20 @@
   <data name="SongVm_NoteCordeCase" xml:space="preserve"><value>{0} (string {1}, fret {2})</value></data>
   <data name="SongVm_NoteTrop" xml:space="preserve"><value>extra note</value></data>
   <data name="SongVm_Oubliee" xml:space="preserve"><value>missed</value></data>
-  <data name="SongVm_OuvrirAbordGuitarRigBouton" xml:space="preserve"><value>Open Guitar Rig first (« Guitar Rig » button).</value></data>
-  <data name="SongVm_OuvrirAbordPeripheriqueAudioOnglet" xml:space="preserve"><value>Open an audio device first (« Audio » tab): it sets the pace of playback.</value></data>
+  <data name="SongVm_OuvrirAbordGuitarRigBouton" xml:space="preserve"><value>Open Guitar Rig first (“Guitar Rig” button).</value></data>
+  <data name="SongVm_OuvrirAbordPeripheriqueAudioOnglet" xml:space="preserve"><value>Open an audio device first (“Audio” tab): it sets the pace of playback.</value></data>
   <data name="SongVm_OuvrirFichierGuitarProGp" xml:space="preserve"><value>Open a Guitar Pro (.gp, .gp3 to .gp5, .gpx) or alphaTex (.tex) file.</value></data>
   <data name="SongVm_Pause" xml:space="preserve"><value>Pause</value></data>
   <data name="SongVm_PauseIcone" xml:space="preserve"><value>⏸ Pause</value></data>
   <data name="SongVm_PluginOuvert" xml:space="preserve"><value>{0} open.</value></data>
   <data name="SongVm_PlusBoucle" xml:space="preserve"><value>No more loop.</value></data>
-  <data name="SongVm_PlusBoucleSeJoueEntier" xml:space="preserve"><value>No more loop: « {0} » plays in full.</value></data>
+  <data name="SongVm_PlusBoucleSeJoueEntier" xml:space="preserve"><value>No more loop: “{0}” plays in full.</value></data>
   <data name="SongVm_PlusPoints" xml:space="preserve"><value>+{0:0} points</value></data>
   <data name="SongVm_PointMesure" xml:space="preserve"><value> · bar {0}</value></data>
   <data name="SongVm_Points" xml:space="preserve"><value>{0:0} points</value></data>
   <data name="SongVm_PremiereSeanceEnregistreeMorceau" xml:space="preserve"><value>First session saved for this song.</value></data>
   <data name="SongVm_PullOffSansRepiquer" xml:space="preserve"><value> · pull-off (no new pick)</value></data>
-  <data name="SongVm_ReglageDansEcranAudio" xml:space="preserve"><value>{0} (set in the « Audio » screen)</value></data>
+  <data name="SongVm_ReglageDansEcranAudio" xml:space="preserve"><value>{0} (set in the “Audio” screen)</value></data>
   <data name="SongVm_ReportTitre" xml:space="preserve"><value>{0} · tempo {1} % · {2:0.0} min</value></data>
   <data name="SongVm_SansCapo" xml:space="preserve"><value> · no capo</value></data>
   <data name="SongVm_ScoreCounts" xml:space="preserve"><value>right {0} · wrong {1} · off time {2} · missed {3} · extra {4}</value></data>
@@ -650,7 +650,7 @@
   <data name="SongVm_SeanceCoursNoteJugee" xml:space="preserve"><value>Session in progress · {0} note judged, coloured on the score</value></data>
   <data name="SongVm_SeanceCoursNotesJugees" xml:space="preserve"><value>Session in progress · {0} notes judged, coloured on the score</value></data>
   <data name="SongVm_SonMemorise" xml:space="preserve"><value>Saved sound</value></data>
-  <data name="SongVm_SonMemoriseGarde" xml:space="preserve"><value> (« Saved sound » kept)</value></data>
+  <data name="SongVm_SonMemoriseGarde" xml:space="preserve"><value> (“Saved sound” kept)</value></data>
   <data name="SongVm_SonMemoriseMorceau" xml:space="preserve"><value>Sound saved for this song.</value></data>
   <data name="SongVm_SonMemoriseMorceauIlReviendra" xml:space="preserve"><value>Sound saved for this song: it will come back each time it opens.</value></data>
   <data name="SongVm_SonNonApplique" xml:space="preserve"><value>Sound not applied: {0}</value></data>
@@ -660,7 +660,7 @@
   <data name="SongVm_TempoResume" xml:space="preserve"><value>Tempo {0} % · {1}</value></data>
   <data name="SongVm_TempsMesureTemps" xml:space="preserve"><value>Beat {0}: bar {1} has {2} beats.</value></data>
   <data name="SongVm_TempsMsJusteCents" xml:space="preserve"><value>On time within ±{0:0} ms, in tune within ±{1:0} cents</value></data>
-  <data name="SongVm_Text" xml:space="preserve"><value>« {0} »</value></data>
+  <data name="SongVm_Text" xml:space="preserve"><value>“{0}”</value></data>
   <data name="SongVm_Tire" xml:space="preserve"><value> · bend</value></data>
   <data name="SongVm_Tire2" xml:space="preserve"><value>bend</value></data>
   <data name="SongVm_Trop" xml:space="preserve"><value>{0} extra</value></data>
@@ -678,13 +678,13 @@
   <data name="Song_Boucle2" xml:space="preserve"><value>Loop:</value></data>
   <data name="Song_BoucleMesuresOuEntreDeux" xml:space="preserve"><value>Loop over bars, or between two notes: Shift + click on the first, then on the last note of the score</value></data>
   <data name="Song_ChangerMorceau" xml:space="preserve"><value>Change song</value></data>
-  <data name="Song_ChoisirMorceauDansBibliothequeAjouter" xml:space="preserve"><value>Choose a song from the library (« Add a song… » opens a file there)</value></data>
+  <data name="Song_ChoisirMorceauDansBibliothequeAjouter" xml:space="preserve"><value>Choose a song from the library (“Add a song…” opens a file there)</value></data>
   <data name="Song_ClicChaqueTemps" xml:space="preserve"><value>A click on each beat</value></data>
   <data name="Song_CorrigerTablature" xml:space="preserve"><value>Correct the tab</value></data>
   <data name="Song_Debutant" xml:space="preserve"><value>Beginner</value></data>
   <data name="Song_Decompte" xml:space="preserve"><value>Count-in</value></data>
   <data name="Song_DerniereMesureBoucle" xml:space="preserve"><value>Last bar of the loop</value></data>
-  <data name="Song_EnregistreTaGuitareBrutePendant" xml:space="preserve"><value>Records your raw guitar while you play (« recordings » folder)</value></data>
+  <data name="Song_EnregistreTaGuitareBrutePendant" xml:space="preserve"><value>Records your raw guitar while you play (“recordings” folder)</value></data>
   <data name="Song_EnregistreTaGuitareBrutePendant2" xml:space="preserve"><value>Records your raw guitar while you play</value></data>
   <data name="Song_Enregistrer" xml:space="preserve"><value>Record myself</value></data>
   <data name="Song_Ensuite" xml:space="preserve"><value>NEXT</value></data>
@@ -742,7 +742,7 @@
   <data name="Song_SansCapo" xml:space="preserve"><value>No capo</value></data>
   <data name="Song_SonGuitare" xml:space="preserve"><value>Guitar sound</value></data>
   <data name="Song_SonLabel" xml:space="preserve"><value>Sound: {0}</value></data>
-  <data name="Song_SonTaGuitarePrereglageSimple" xml:space="preserve"><value>Your guitar's sound: a simple Guitar Rig preset, chosen from the score when the song opens. « Tools › Guitar Rig » opens its full settings.</value></data>
+  <data name="Song_SonTaGuitarePrereglageSimple" xml:space="preserve"><value>Your guitar's sound: a simple Guitar Rig preset, chosen from the score when the song opens. “Tools › Guitar Rig” opens its full settings.</value></data>
   <data name="Song_Tempo" xml:space="preserve"><value>Tempo</value></data>
   <data name="Song_TerminerSeanceEnregistrerDansHistorique" xml:space="preserve"><value>End the session, save it in the history and see the passages to work on</value></data>
   <data name="Song_TerminerSeanceVoirBilan" xml:space="preserve"><value>End the session and see the summary</value></data>

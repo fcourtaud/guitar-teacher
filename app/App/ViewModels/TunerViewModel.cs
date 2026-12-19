@@ -72,15 +72,18 @@ public partial class TunerViewModel : ViewModelBase
     }
 
     /// <summary>A tuning to tune to: its strings from the lowest (string 6) to string 1.</summary>
+    /// <remarks><see cref="Name"/> is the key kept in the settings (« un demi-ton plus bas »); <see cref="Label"/> is in the language of the app.</remarks>
     public sealed record TuningChoice(string Name, IReadOnlyList<int> LowToHigh)
     {
-        public string Label => (Name.Length > 0 ? char.ToUpperInvariant(Name[0]) + Name[1..] : Name)
+        private string Shown => Tunings.Display(Name);
+
+        public string Label => (Shown.Length > 0 ? char.ToUpperInvariant(Shown[0]) + Shown[1..] : Shown)
                              + " · " + string.Join(' ', LowToHigh.Select(m => NoteNames.Name(m).TrimEnd('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '-')));
     }
 
     /// <summary>Standard, the drop tunings and the other usual ones; a song's own tuning joins them.</summary>
     public ObservableCollection<TuningChoice> Choices { get; } =
-        new(Tunings.All.Select(t => new TuningChoice(Tunings.Display(t.Name), t.Midi.Reverse().ToList())));
+        new(Tunings.All.Select(t => new TuningChoice(t.Name, t.Midi.Reverse().ToList())));
 
     /// <summary>
     /// The choice for a tuning given from string 1 (high) to the lowest, as in a score; a tuning that

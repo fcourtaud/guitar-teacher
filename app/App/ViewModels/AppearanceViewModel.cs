@@ -48,7 +48,7 @@ public sealed partial class AppearanceViewModel : ViewModelBase
         var saved = settings?.Appearance ?? new AppearanceSettings();
         Languages =
         [
-            new(Lang.System, Lang.F(Ui.Appearance_LangueWindows, Lang.NativeName(Lang.Resolve(Lang.System, CultureInfo.InstalledUICulture)))),
+            new(Lang.System, Lang.F(Ui.Appearance_LangueWindows, Lang.NativeName(Lang.Resolve(Lang.System, Lang.WindowsDisplay)))),
             .. Lang.Codes.Select(code => new LanguageChoice(code, Lang.NativeName(code))),
         ];
         startLanguage = settings?.Language ?? Lang.System;

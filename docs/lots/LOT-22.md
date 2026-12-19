@@ -29,16 +29,19 @@ Ajouts demandés en cours de lot :
 
 ### Appli : le choix de la langue
 - **`Core/Localization/Lang`** :
-  - `Resolve` : le choix de l'utilisateur, sinon la langue de Windows si c'est l'une des quatre, sinon l'anglais ;
+  - `Resolve` : le choix de l'utilisateur, sinon la langue d'affichage de Windows si c'est l'une des quatre, sinon l'anglais. La langue d'affichage est lue au démarrage du processus (`CurrentUICulture`, avant que l'appli la change) : elle suit un module linguistique installé, ce que `InstalledUICulture` ne ferait pas ;
   - `FormatCulture` : le format régional de Windows s'il est dans cette langue (un Belge garde le sien), sinon fr-FR, en-US, de-DE ou es-ES ;
   - `Apply` règle `CurrentCulture` et `CurrentUICulture`, pour tout le processus ;
   - `F` formate un texte traduit.
 - **Réglage** `Language` dans `settings.json`. Valeurs : `system` (par défaut), `fr`, `en`, `de` ou `es`. Il est appliqué dans `Program.Main`, juste après Velopack, avant toute fenêtre.
-- **Panneau du logo** (celui des couleurs) : une ligne « Langue » avec une liste « Comme Windows (Français) », Français, English, Deutsch, Español.
+- **Panneau du logo** (celui des couleurs) : une liste « Comme Windows (Français) », Français, English, Deutsch, Español, à droite du titre « Apparence ». Placée là, elle n'allonge pas le panneau, qui tient en 1280 × 720 sans défiler.
   - **La nouvelle langue s'applique au prochain lancement**, car les textes de l'AXAML sont lus une fois.
   - Un bouton « Relancer maintenant » ferme l'appli et la relance. Le nouveau processus reçoit `--restart-wait` : il attend, 20 secondes au plus, que l'ancien ait libéré le verrou d'instance unique, au lieu de réveiller l'ancienne fenêtre.
 - **Option `--lang fr|en|de|es`** : montre l'appli dans une langue sans toucher au réglage. Elle a servi aux captures.
 - Les noms des couleurs du sélecteur sont traduits (Ambre → Amber, Bernstein, Ámbar…).
+- L'interrupteur « Vérifier les mises à jour » affichait « On » en toutes lettres : son texte est vidé, comme les autres interrupteurs de l'appli.
+- L'accordage choisi dans l'accordeur est gardé dans les réglages sous son nom interne, et non sous son libellé traduit : il survit à un changement de langue.
+- Typographie : guillemets « » en français et en espagnol, „ “ en allemand, “ ” en anglais.
 
 ### Appli : l'aide
 - Une entrée **« Aide »** en bas du rail, au-dessus d'Audio, avec un « ? » dans un cercle. La touche **F1** fait la même chose.
@@ -95,11 +98,12 @@ Ajouts demandés en cours de lot :
   - chaque page du site existe dans les quatre langues, avec les mêmes `{{…}}`, le bon `lang` et `hreflang="x-default"` ;
   - le lien du Setup est le même partout ;
   - le choix de la langue est gardé dans les réglages.
-- Vérifié à l'écran en 1280 × 720, en lançant l'exe de ce lot avec `--lang` (aucune autre instance ne tournait) :
-  - en anglais et en allemand : Morceau, En jeu, Bibliothèque, Audio, panneau des couleurs ;
-  - en allemand : Accordeur et Historique ;
-  - en espagnol : Morceau.
+- Vérifié à l'écran en 1280 × 720, en lançant l'exe de ce lot (build Debug) avec `--lang`. Aucune autre instance ne tournait.
+  - En anglais et en allemand : Morceau, En jeu, Bibliothèque, Audio, panneau des couleurs.
+  - En allemand : Accordeur et Historique. En espagnol : Morceau. En français : Morceau et panneau des couleurs.
   - Trois libellés allemands et un espagnol étaient coupés ; ils ont été raccourcis (« Streng », « Timing », « lückenhaft », « desfasadas »).
+- **Relance** : une instance lancée avec `--restart-wait` attend que la première se ferme, puis s'ouvre ; un lancement ordinaire laisse toujours la place à l'instance déjà ouverte. Le clic sur « Relancer maintenant » lui-même n'a pas été essayé, car il aurait changé `settings.json`.
+- Les assemblys satellites `en`, `de` et `es` de l'App et du Core sont dans la sortie du build. `dotnet publish` (Release, Velopack) n'a pas été lancé : aucun réglage ne les exclut (`SatelliteResourceLanguages`, trimming), mais c'est à confirmer sur la prochaine version publiée.
 - Pages du site produites et relues : aucun mot français restant dans les pages anglaises, allemandes et espagnoles, liens internes vers la bonne langue.
 
 ## Reste à faire
@@ -115,6 +119,9 @@ Ajouts demandés en cours de lot :
   - Allemand : « Noten » sert à la fois pour « partition » et pour « notes », selon le contexte. Dans le bilan, « Ton für Ton » évite « Noten, Note für Note ».
   - Anglais : « wrong / off time / missed / extra » pour les verdicts. « Off time » pourrait devenir « off the beat ».
   - Une relecture par un germanophone et un hispanophone serait utile, surtout pour l'aide du site.
-- **À 1280 × 720, déjà avant ce lot** : la deuxième ligne de compteurs de « Ce que l'appli a entendu » est rognée en bas (dans toutes les langues), et le panneau du logo dépasse la hauteur de la fenêtre et défile. La ligne « Langue » l'allonge d'environ 40 px. Pas de changement de mise en page dans ce lot.
+- **À 1280 × 720, déjà avant ce lot** : la deuxième ligne de compteurs de « Ce que l'appli a entendu » est rognée en bas, dans toutes les langues, français compris. Pas de changement de mise en page dans ce lot.
+- **Code signing policy** : j'ai compris « reste identique » comme « même section dans chaque langue, avec la phrase SignPath à l'identique en anglais » ; le reste est traduit. Si tu préfères la section entière en anglais partout, c'est un remplacement dans `tr_de.py`, `tr_es.py` et la page française.
+- La capture de l'écran En jeu en tête de l'accueil (`/images/en-jeu.png`) montre l'appli en français dans toutes les langues ; à refaire par langue si besoin.
+- Pages du site non affichées dans un navigateur : le sélecteur de langue et l'encart Edge (`<details>`) n'ont été vérifiés que dans le HTML. L'étape Pack de `publier.ps1` n'a pas été lancée (seuls le format des dates et la syntaxe du script ont été vérifiés).
 - La langue ne s'applique pas à chaud. Il faudrait remplacer chaque `x:Static` par une liaison qui se rafraîchit ; c'est trop invasif pour un gain faible.
 - Les morceaux d'exemple (titres « Exercice de démonstration », « Notes simples ») restent en français : ce sont des données, pas l'interface.

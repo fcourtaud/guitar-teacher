@@ -62,7 +62,7 @@
   <data name="TabImporter_FormatsAcceptesPdfPngJpeg" xml:space="preserve"><value>Accepted formats: PDF, PNG, JPEG.</value></data>
   <data name="TabImporter_LecturePartitionModele" xml:space="preserve"><value>The model is reading the sheet…</value></data>
   <data name="TabWriter_MesureNonPriseCharge" xml:space="preserve"><value>Time signature not supported.</value></data>
-  <data name="ThemePalette_CouleurAttenduRrvvbb" xml:space="preserve"><value>Colour « {0} »: #RRGGBB expected.</value></data>
+  <data name="ThemePalette_CouleurAttenduRrvvbb" xml:space="preserve"><value>Colour “{0}”: #RRGGBB expected.</value></data>
   <data name="Tolerance_Debutant" xml:space="preserve"><value>Beginner (±120 ms, ±45 cents)</value></data>
   <data name="Tolerance_Exigeant" xml:space="preserve"><value>Demanding (±50 ms, ±20 cents)</value></data>
   <data name="Tolerance_Normal" xml:space="preserve"><value>Normal (±80 ms, ±30 cents)</value></data>
