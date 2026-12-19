@@ -201,6 +201,8 @@ function Invoke-Pack {
         'de' = @('de-DE', 'd. MMMM yyyy'); 'es' = @('es-ES', "d 'de' MMMM 'de' yyyy")
     }
     $today = Get-Date
+    # Browsers keep an old style.css for a while: each version of it gets its own address.
+    $cssHash = (Get-FileHash (Join-Path $siteOut 'style.css') -Algorithm SHA256).Hash.Substring(0, 10).ToLowerInvariant()
     foreach ($page in Get-ChildItem $siteOut -Recurse -Filter '*.html') {
         $language = ([IO.Path]::GetRelativePath($siteOut, $page.FullName) -split '[\\/]')[0]
         if (-not $dateFormats.ContainsKey($language)) { $language = 'fr' }
@@ -208,6 +210,7 @@ function Invoke-Pack {
         $date = $today.ToString($pattern, [Globalization.CultureInfo]::GetCultureInfo($culture))
         $text = [IO.File]::ReadAllText($page.FullName)
         $text = $text.Replace('{{VERSION}}', $Version).Replace('{{SETUP_MB}}', "$sizeMb").Replace('{{DATE}}', $date)
+        $text = $text.Replace('href="/style.css"', "href=`"/style.css?v=$cssHash`"")
         [IO.File]::WriteAllText($page.FullName, $text, [Text.UTF8Encoding]::new($false))
     }
     Write-Host "Site ready (fr, en, de, es): version $Version, Setup $sizeMb Mo."
