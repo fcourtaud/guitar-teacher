@@ -224,3 +224,8 @@ Vérifié par captures (sombre, clair, 1440 × 900 et 1100 × 700) et par les te
 - [ ] Relancer un morceau pendant un envoi (séance longue) : l'envoi s'arrête, puis repart après la séance.
 - [ ] Côté développeur : `tools\contributeur.ps1 -Recuperer` télécharge la séance, la retire du serveur et la rejoue à l'identique.
 
+
+## 19/12 — l'accordage avant de jouer
+
+- [ ] Au lancement de l'appli, le dernier morceau rouvert affiche le bandeau « Avant de jouer, l'accordage du morceau… » dès que l'interface est ouverte.
+- [ ] « Jouer » (ou « Continuer » dans la Bibliothèque) pendant la vérification : l'écran reste sur le bandeau ; après les six cordes, ou « Passer », « Jouer » passe en plein écran.

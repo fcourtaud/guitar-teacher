@@ -222,7 +222,7 @@ public class SongTuningTests
             Assert.True(main.Song.Open(path), main.Song.Error);
             Assert.True(main.Song.IsCheckingTuning);
             Assert.Equal(["C#2", "G#2", "C#3", "F#3", "A#3", "D#4"], main.Song.CheckStrings.Select(c => c.Name));
-            Assert.Equal("Accordage du morceau (drop C#) : joue la corde 6 à vide (C#2) et laisse-la sonner.", main.Song.TuningCheckText);
+            Assert.Equal("Avant de jouer, l'accordage du morceau (drop C#) : joue la corde 6 à vide (C#2) et laisse-la sonner.", main.Song.TuningCheckText);
             Assert.True(main.Song.CheckStrings[0].IsCurrent);
 
             foreach (int midi in new[] { 37, 44, 49, 54, 58, 63 })
@@ -230,6 +230,54 @@ public class SongTuningTests
             Assert.False(main.Song.IsCheckingTuning);
             Assert.Equal("drop C#", tuner.SelectedTuning.Name);
             Assert.True(main.IsSongScreen);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Playing_WaitsForTheTuningCheck_UntilItIsDoneOrSkipped()
+    {
+        var path = DropSong();
+        try
+        {
+            var song = new SongViewModel(isAudioOpen: () => true);
+            Assert.True(song.Open(path), song.Error);
+
+            song.StartPlayingCommand.Execute(null);
+            Assert.False(song.IsFullScreen); // the banner stays in view: tune first
+            Assert.True(song.IsCheckingTuning);
+
+            song.SkipTuningCheckCommand.Execute(null);
+            song.StartPlayingCommand.Execute(null);
+            Assert.True(song.IsFullScreen);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void TheAudioOpeningAfterTheSong_StartsTheCheck_OnlyOnce()
+    {
+        var path = DropSong();
+        try
+        {
+            bool open = false;
+            var song = new SongViewModel(isAudioOpen: () => open);
+            Assert.True(song.Open(path), song.Error);
+            Assert.False(song.IsCheckingTuning); // no interface yet: nothing to listen to
+
+            open = true;
+            song.OnAudioOpened();
+            Assert.True(song.IsCheckingTuning);
+
+            song.SkipTuningCheckCommand.Execute(null);
+            song.OnAudioOpened(); // the interface reopened (new settings): not asked again for this song
+            Assert.False(song.IsCheckingTuning);
         }
         finally
         {

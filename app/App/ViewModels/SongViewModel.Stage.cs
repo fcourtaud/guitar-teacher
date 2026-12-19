@@ -64,12 +64,20 @@ public partial class SongViewModel
         : LoopFromBar == LoopToBar ? $"Jouer la mesure {LoopFromBar}"
         : $"Jouer, mesures {LoopFromBar} à {LoopToBar}";
 
-    /// <summary>Plays full screen: the « Jouer » button of the screen before a session.</summary>
+    /// <summary>
+    /// Plays full screen: the « Jouer » button of the screen before a session. While the song's tuning
+    /// is being checked, the session waits: tune (or « Passer ») first, as before full screen existed.
+    /// </summary>
     [RelayCommand]
     private void StartPlaying()
     {
         if (Song is null)
             return;
+        if (IsCheckingTuning)
+        {
+            IsFullScreen = false; // the banner above the score says which string to play
+            return;
+        }
         IsFullScreen = true;
         if (!IsPlaying)
             PlayPause();

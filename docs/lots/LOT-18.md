@@ -174,3 +174,11 @@ Ni la détection ni le moteur audio n'ont changé.
 - « Maintenant » et « Ensuite » disent où jouer en clair : « G3 · corde 3 à vide », « A2 + D3 · corde 5 à vide, corde 4 à vide », « Accord x32010 (de la corde grave à l'aiguë) ».
 - Une note liée dit si c'est un hammer-on (elle monte depuis la note d'avant sur la même corde) ou un pull-off (elle descend), « sans repiquer ».
 - Tests : `StageScreenTests` (2 nouveaux). Police Barlow retirée (plus utilisée depuis le lot 18).
+
+## Complément du 19/12 — l'accordage avant de jouer
+
+Signalé par l'utilisateur : la vérification de l'accordage à l'ouverture d'un morceau (06/12) semblait avoir disparu. Elle existait toujours, mais « Jouer » passait en plein écran, qui ne montre pas le bandeau, et « Continuer » de la Bibliothèque (lot 19) aussi.
+
+- « Jouer » et « Continuer » attendent la fin de la vérification : tant qu'elle est en cours, l'écran reste sur le bandeau « Avant de jouer, l'accordage du morceau… », avec « Accordeur » et « Passer ».
+- La vérification démarre aussi quand l'interface audio s'ouvre après le morceau (au démarrage, le dernier morceau s'ouvre avant l'interface), une seule fois par morceau : faite ou passée, elle ne revient pas avant le morceau suivant.
+- Tests : `SongTuningTests` (2 nouveaux). Pas vu à l'écran avec l'interface ouverte (à vérifier à la guitare).

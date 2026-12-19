@@ -136,6 +136,19 @@ public partial class SongViewModel : ViewModelBase
 
     private string SongTuningName => SongTuning is { } t ? Tunings.NameOf(t) ?? string.Join(' ', t.Select(NoteNames.Name)) : "";
 
+    /// <summary>The tuning of the open song was checked or skipped: not asked again until another song opens.</summary>
+    private bool tuningSettled;
+
+    /// <summary>
+    /// The audio interface opened after the song (at start-up, the last song opens first): the check
+    /// the song could not start then starts now, unless it was already done or skipped.
+    /// </summary>
+    public void OnAudioOpened()
+    {
+        if (Song is not null && !tuningSettled && tuningCheck is null)
+            StartTuningCheck();
+    }
+
     private void StartTuningCheck()
     {
         IsCheckingTuning = false;
@@ -169,7 +182,7 @@ public partial class SongViewModel : ViewModelBase
                             + $"de {cents} cents : accorde-la, puis « Revérifier ».";
         }
         else if (!check.Done)
-            TuningCheckText = $"Accordage du morceau ({SongTuningName}) : joue la corde {count - check.Current} à vide "
+            TuningCheckText = $"Avant de jouer, l'accordage du morceau ({SongTuningName}) : joue la corde {count - check.Current} à vide "
                             + $"({NoteNames.Name(check.LowToHigh[check.Current])}) et laisse-la sonner.";
     }
 
@@ -181,6 +194,7 @@ public partial class SongViewModel : ViewModelBase
         if (check.Done)
         {
             IsCheckingTuning = false;
+            tuningSettled = true;
             if (SongTuning is { } tuning)
                 TuningVerified?.Invoke(tuning);
         }
@@ -189,7 +203,11 @@ public partial class SongViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private void SkipTuningCheck() => IsCheckingTuning = false;
+    private void SkipTuningCheck()
+    {
+        IsCheckingTuning = false;
+        tuningSettled = true;
+    }
 
     [RelayCommand]
     private void RecheckTuning()
@@ -483,6 +501,7 @@ public partial class SongViewModel : ViewModelBase
         var staff = loaded.Score.Tracks[loaded.TrackIndex].Staves[0];
         SongTuning = staff.Tuning.Count == 6 ? staff.Tuning.Select(m => (int)m).ToList() : null;
         Song = loaded;
+        tuningSettled = false;
         StartTuningCheck();
         Title = string.IsNullOrEmpty(loaded.Artist) ? loaded.Title : $"{loaded.Title} — {loaded.Artist}";
         SetSongHeader(loaded);

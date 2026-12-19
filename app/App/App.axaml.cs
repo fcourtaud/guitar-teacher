@@ -240,6 +240,8 @@ public partial class App : Application
             {
                 if (e.PropertyName == nameof(AudioSetupViewModel.IsOpen) && !audio.IsOpen)
                     record.OnAudioClosed();
+                if (e.PropertyName == nameof(AudioSetupViewModel.IsOpen) && audio.IsOpen)
+                    song.OnAudioOpened(); // the song opened before the interface: check its tuning now
             };
             audio.Calibration = new CalibrationViewModel(transport, metronome, audio, evaluator);
             audio.Calibration.EngineLent += lent => song.LendEngine(lent);
