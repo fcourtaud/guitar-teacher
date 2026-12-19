@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guitar Teacher — confidentialité</title>
+<meta name="description" content="Ce que Guitar Teacher envoie sur internet, et comment le couper.">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="/"><span class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 18V5l11-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="17" cy="16" r="3"></circle></svg></span>Guitar Teacher <small>· Confidentialité</small></a>
+  <nav class="site" aria-label="Site"><a href="/">Accueil</a><a href="/aide/">Aide</a><a class="cta" href="/#telecharger">Télécharger</a></nav>
+</header>
+<section class="politique">
+  <h2>Politique de confidentialité</h2>
+  <p>Guitar Teacher est une application de bureau. Tes séances, ton historique, ta bibliothèque, tes réglages et tes enregistrements restent sur ton PC, dans <code>%APPDATA%\GuitarTeacher</code>. L'appli n'a pas de compte, pas de publicité, pas de mesure d'audience.</p>
+  <h3>Ce qui sort de ton PC</h3>
+  <ul>
+    <li><b>La vérification des mises à jour.</b> Au lancement puis toutes les heures, l'appli demande au serveur <code>guitar-teacher.cheapbutsmart.com</code> la liste des versions publiées, et télécharge la nouvelle version quand il y en a une. Comme pour toute requête sur internet, le serveur voit ton adresse IP ; il ne reçoit rien d'autre et n'en garde que les journaux techniques habituels. Cette vérification est annoncée au premier lancement, et tu peux la couper à tout moment : logo en haut à gauche de l'appli, « Vérifier les mises à jour ».</li>
+    <li><b>La conversion d'une partition, seulement quand tu la demandes.</b> Quand tu cliques sur « Convertir » dans l'Éditeur, les pages de la partition choisie sont envoyées au service d'IA que tu as réglé toi-même (API Anthropic, ou un routeur compatible OpenAI de ton choix), avec ta propre clé. Ce service applique sa propre politique de confidentialité. Sans clé réglée, rien n'est envoyé.</li>
+  </ul>
+  <h3>Ce qui ne sort jamais</h3>
+  <ul>
+    <li>Le son de ta guitare, tes séances et ton historique. Le mode contributeur, coupé par défaut, produit un fichier zip sur ton Bureau : c'est toi qui décides de le transmettre, ou non.</li>
+    <li>Tes clés d'API : elles sont rangées dans le Gestionnaire d'identifiants de Windows et ne sont envoyées qu'au service auquel elles appartiennent.</li>
+  </ul>
+  <p>Le serveur MCP de l'appli (pour Claude Desktop ou Claude Code) n'écoute que sur ton PC (<code>127.0.0.1</code>) : il n'est pas joignable depuis le réseau.</p>
+  <p>Ce site lui-même n'utilise ni cookie, ni traceur, ni police ou script venant d'un autre site.</p>
+  <p class="meta">Questions : <a href="https://github.com/fcourtaud/guitar-teacher/issues">tickets du dépôt GitHub</a>.</p>
+</section>
+</div>
+<footer>
+  <div class="wrap">
+    <span>Guitar Teacher {{VERSION}} · projet personnel, libre (AGPLv3)</span>
+    <nav aria-label="Liens"><a href="/aide/">Aide</a><a href="/confidentialite.html">Confidentialité</a><a href="/#code-signing-policy">Code signing policy</a><a href="https://github.com/fcourtaud/guitar-teacher">Code source</a></nav>
+  </div>
+</footer>
+</body>
+</html>

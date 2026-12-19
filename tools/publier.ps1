@@ -166,7 +166,7 @@ function Invoke-Pack {
             Invoke-Step 'vpk: latest published package' { dotnet vpk download http --url $feedUrl --outputDir $releases }
         }
         Invoke-Step 'vpk: pack' {
-            dotnet vpk pack --packId $packId --packVersion $Version --packDir $publish --mainExe 'GuitarTeacher.App.exe' `
+            dotnet vpk pack --packId $packId --packVersion $Version --runtime win-x64 --packDir $publish --mainExe 'GuitarTeacher.App.exe' `
                 --packTitle 'Guitar Teacher' --packAuthors 'Fabrice Courtaud' --icon (Join-Path $root 'app\App\Assets\avalonia-logo.ico') `
                 --shortcuts 'Desktop,StartMenuRoot' --outputDir $releases
         }

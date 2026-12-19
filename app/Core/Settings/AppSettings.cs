@@ -112,7 +112,7 @@ public sealed record AppSettings
 
 /// <summary>
 /// Lot 17, "mode contributeur": each session of the song screen is recorded for the developer.
-/// On by default in an installed copy (the delivery to the teacher), off in a development build.
+/// Off until the player turns it on (lot 20; it was on by default in the teacher's USB delivery).
 /// </summary>
 public sealed record ContributorSettings
 {

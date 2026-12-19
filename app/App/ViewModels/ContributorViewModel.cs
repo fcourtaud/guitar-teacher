@@ -23,8 +23,9 @@ public sealed partial class ContributorViewModel : ObservableObject
     {
         this.store = store;
         this.exportFolder = exportFolder ?? (() => Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory));
-        // Never chosen: on in an installed copy (the teacher's), off in a development build.
-        enabled = store.Load().Contributor?.Enabled ?? installedCopy ?? Directory.Exists(FirstRunSeed.DefaultFolder);
+        // Never chosen: off. Since the public distribution (lot 20) nothing is recorded unless the
+        // player turns it on (the teacher does it in the Audio screen); the tests can force a default.
+        enabled = store.Load().Contributor?.Enabled ?? installedCopy ?? false;
         Recorder = new ContributorRecorder(engine, () => Enabled, isAudioOpen, latencySeconds, lowestHz, folder);
         Recorder.SessionsChanged += Refresh;
         Refresh();

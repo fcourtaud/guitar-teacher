@@ -231,7 +231,7 @@ public partial class App : Application
             audio.Effect = new EffectViewModel(new NativePluginHost(), new SettingsStore(SettingsStore.DefaultPath), history);
             audio.Instrument = new InstrumentViewModel(new NativeInstrumentHost(), new SettingsStore(SettingsStore.DefaultPath));
             _ = audio.ApplyGuitarSoundsAsync(); // the score played with the FreePats guitar notes
-            // Lot 17: sessions recorded for the developer (on by default in an installed copy).
+            // Lot 17: sessions recorded for the developer (off until the player turns it on, lot 20).
             var contributor = new ContributorViewModel(new SettingsStore(SettingsStore.DefaultPath), audioEngine, () => audio.IsOpen,
                                                        () => audio.CalibratedLatency, () => tuner.CurrentLowestFrequency);
             audio.Contributor = contributor;

@@ -7,7 +7,7 @@
     2. App published self-contained for win-x64 (no .NET to install), with gt_engine.dll and the
        Visual C++ runtime next to it (app-local, no redistributable to install).
     3. First-start content next to the exe ("premier-demarrage"): the test songs of
-       installer\morceaux and the FreePats notes (CC0) from %APPDATA%\GuitarTeacher\sons-freepats.
+       installer\morceaux and the FreePats notes (CC0) of installer\sons-freepats.
     4. Installer compiled by Inno Setup (installer\GuitarTeacher.iss).
     5. User guide: prive\livraison\mode-operatoire.html (kept out of the public repository) printed to PDF by Edge.
     6. Everything zipped in dist\.
@@ -69,9 +69,8 @@ Get-ChildItem $publish -Filter '*.pdb' -Recurse | Remove-Item
 $seed = Join-Path $publish 'premier-demarrage'
 New-Item -ItemType Directory -Force (Join-Path $seed 'morceaux'), (Join-Path $seed 'sons-freepats') | Out-Null
 Copy-Item (Join-Path $root 'installer\morceaux\*') (Join-Path $seed 'morceaux')
-$sounds = Join-Path $env:APPDATA 'GuitarTeacher\sons-freepats'
-$wavs = Get-ChildItem $sounds -Filter '*.wav' -ErrorAction SilentlyContinue
-if (-not $wavs) { throw "No FreePats notes in $sounds (see docs\lots\LOT-08.md to import them)" }
+$sounds = Join-Path $root 'installer\sons-freepats'   # CC0, in the repository since lot 20
+$wavs = Get-ChildItem $sounds -Filter '*.wav'
 $wavs | Copy-Item -Destination (Join-Path $seed 'sons-freepats')
 Write-Host "$((Get-ChildItem (Join-Path $seed 'morceaux')).Count) songs, $($wavs.Count) FreePats notes"
 
