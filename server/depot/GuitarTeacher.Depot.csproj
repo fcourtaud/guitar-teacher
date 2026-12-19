@@ -5,5 +5,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <InvariantGlobalization>true</InvariantGlobalization>
     <RootNamespace>GuitarTeacher.Depot</RootNamespace>
+    <!-- Repeated from the repository's Directory.Build.props: the server builds this folder alone. -->
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
   </PropertyGroup>
 </Project>
