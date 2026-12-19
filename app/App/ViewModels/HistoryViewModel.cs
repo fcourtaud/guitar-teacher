@@ -4,6 +4,8 @@ using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GuitarTeacher.Core.History;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -17,7 +19,7 @@ public enum HistoryPeriod { Week, Month, All }
 /// </summary>
 public partial class HistoryViewModel : ViewModelBase
 {
-    private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
+    private static CultureInfo French => CultureInfo.CurrentCulture;
 
     /// <summary>Sessions drawn in a song's chart.</summary>
     public const int ChartSessions = 10;
@@ -148,10 +150,9 @@ public partial class HistoryViewModel : ViewModelBase
         all = Progress.AllSessions(history);
         Songs.Clear();
         foreach (var song in history.Songs())
-            Songs.Add(new SongLine(song, string.Create(French,
-                $"{song.Title} — {song.Sessions} séance{(song.Sessions > 1 ? "s" : "")}, meilleur {song.BestScore:0} %"))
+            Songs.Add(new SongLine(song, Lang.F(Ui.HistoryVm_SongLine, song.Title, SessionCount(song.Sessions), song.BestScore))
             {
-                Meta = $"{song.Sessions} séance{(song.Sessions > 1 ? "s" : "")}"
+                Meta = SessionCount(song.Sessions)
                        + (song.LastPlayed is { } last ? " · " + LibraryViewModel.ShortDate(last) : ""),
             });
         SongPages.SetItems(Songs.ToList(), keepPage: true);
@@ -182,22 +183,25 @@ public partial class HistoryViewModel : ViewModelBase
         DateTime start = days > 0 ? end.AddDays(-days) : DateTime.MinValue;
         var stats = Progress.Stats(all, start, end);
         PeriodStats? before = days > 0 ? Progress.Stats(all, start.AddDays(-days), start) : null;
-        string previous = $"les {days} jours d'avant";
+        string previous = Lang.F(Ui.HistoryVm_JoursAvant, days);
 
-        Figures.Add(new Figure("Temps de jeu", Progress.Duration(stats.PlayTime),
-            before is null ? $"en {stats.Sessions} séance{(stats.Sessions > 1 ? "s" : "")}" : $"contre {Progress.Duration(before.PlayTime)} {previous}",
+        Figures.Add(new Figure(Ui.HistoryVm_TempsJeu, Progress.Duration(stats.PlayTime),
+            before is null ? Lang.F(Ui.HistoryVm_EnSeances, SessionCount(stats.Sessions)) : Lang.F(Ui.HistoryVm_ContrePrevious, Progress.Duration(before.PlayTime), previous),
             before is not null && stats.PlayTime > before.PlayTime));
-        Figures.Add(new Figure("Jours joués", stats.DaysPlayed.ToString(French),
-            stats.DaysPlayed == 0 ? "pas encore de séance"
-            : (days > 0 ? $"sur {days} · " : "") + (stats.LongestStreak > 1 ? $"{stats.LongestStreak} jours de suite au mieux" : "jamais deux jours de suite"),
+        Figures.Add(new Figure(Ui.HistoryVm_JoursJoues, stats.DaysPlayed.ToString(French),
+            stats.DaysPlayed == 0 ? Ui.HistoryVm_PasEncoreSeance
+            : (days > 0 ? Lang.F(Ui.HistoryVm_SurJours, days) : "") + (stats.LongestStreak > 1 ? Lang.F(Ui.HistoryVm_JoursSuiteMieux, stats.LongestStreak) : Ui.HistoryVm_JamaisDeuxJoursSuite),
             false));
-        Figures.Add(new Figure("Score moyen", stats.AverageScore is { } avg ? string.Create(French, $"{avg:0} %") : "—",
-            stats.AverageScore is null ? "pas encore de séance"
-            : before?.AverageScore is { } prev ? string.Create(French, $"contre {prev:0} % {previous}") : "toutes séances confondues",
+        Figures.Add(new Figure(Ui.HistoryVm_ScoreMoyen, stats.AverageScore is { } avg ? string.Create(French, $"{avg:0} %") : "—",
+            stats.AverageScore is null ? Ui.HistoryVm_PasEncoreSeance
+            : before?.AverageScore is { } prev ? Lang.F(Ui.HistoryVm_ContrePrevPercent, prev, previous) : Ui.HistoryVm_ToutesSeancesConfondues,
             stats.AverageScore is { } a && before?.AverageScore is { } p && a > p));
-        Figures.Add(new Figure("Morceaux travaillés", stats.SongsPlayed.ToString(French),
-            stats.Sessions == 0 ? "pas encore de séance" : $"en {stats.Sessions} séance{(stats.Sessions > 1 ? "s" : "")}", false));
+        Figures.Add(new Figure(Ui.HistoryVm_MorceauxTravailles, stats.SongsPlayed.ToString(French),
+            stats.Sessions == 0 ? Ui.HistoryVm_PasEncoreSeance : Lang.F(Ui.HistoryVm_EnSeances, SessionCount(stats.Sessions)), false));
     }
+
+    /// <summary>« 1 séance », « 3 séances », in the current language.</summary>
+    internal static string SessionCount(int count) => Lang.F(count > 1 ? Ui.Common_NSeances : Ui.Common_NSeance, count);
 
     // --- Calendar of the days played ----------------------------------------------------------------
 
@@ -221,7 +225,7 @@ public partial class HistoryViewModel : ViewModelBase
                 double played = minutes.TryGetValue(day, out var m) ? m : 0;
                 bool inSpan = day <= today;
                 cells.Add(new DayCell(day, inSpan ? LevelFor(played) : 0, inSpan, day == today,
-                    day.ToString("dddd d MMMM", French) + (played > 0 ? $" · {Progress.Duration(TimeSpan.FromMinutes(played))}" : inSpan ? " · pas joué" : "")));
+                    day.ToString(Ui.Format_JourLong, French) + (played > 0 ? $" · {Progress.Duration(TimeSpan.FromMinutes(played))}" : inSpan ? Ui.HistoryVm_PasJoue : "")));
             }
             Calendar.Add(new WeekRow(monday.Day.ToString(French), cells));
         }
@@ -254,7 +258,7 @@ public partial class HistoryViewModel : ViewModelBase
                     ChartHeight * Math.Clamp(s.Score / 100, 0, 1),
                     new Thickness(0, 0, 0, Math.Max(0, ChartHeight * Math.Clamp(s.TempoPercent / ChartMaxTempo, 0, 1) - 5)),
                     $"{s.TempoPercent}%",
-                    string.Create(French, $"{s.StartedAt:d MMM HH:mm} · {s.Score:0} % au tempo {s.TempoPercent} %"),
+                    Lang.F(Ui.HistoryVm_Tempo, s.StartedAt, s.Score, s.TempoPercent),
                     s.Score >= Progress.ReadyScore));
 
             foreach (var bar in history.MostMissedBars(value.Song.Id, 3))
@@ -271,11 +275,11 @@ public partial class HistoryViewModel : ViewModelBase
             if (sessions.Count >= 2)
             {
                 double first = sessions[0].Score, last = sessions[^1].Score;
-                Summary = string.Create(French, $"Progression : {first:0} % à la première séance, {last:0} % à la dernière ({last - first:+0;-0;0} points).");
+                Summary = Lang.F(Ui.HistoryVm_ProgressionPremiereSeanceDernierePoints, first, last, last - first);
             }
             else
             {
-                Summary = "Une seule séance pour l'instant.";
+                Summary = Ui.HistoryVm_SeuleSeanceInstant;
             }
         }
         ShowRecent();
@@ -290,17 +294,17 @@ public partial class HistoryViewModel : ViewModelBase
     }
 
     private static SessionLine Line(SessionRecord s, string song, string path) =>
-        new(Capitalize(s.StartedAt.ToString("ddd d MMM, HH:mm", French)),
+        new(Capitalize(s.StartedAt.ToString(Ui.Format_SeanceDate, French)),
             $"{s.TempoPercent} %",
             string.Create(French, $"{s.Score:0} %"),
-            $"justes {s.Correct} · fausses {s.Wrong} · décalées {s.Timing} · oubliées {s.Missed} · en trop {s.Extra}"
-            + (s.Incomplete > 0 ? $" · accords incomplets {s.Incomplete}" : "")
+            Lang.F(Ui.HistoryVm_JustesFaussesDecaleesOublieesTrop, s.Correct, s.Wrong, s.Timing, s.Missed, s.Extra)
+            + (s.Incomplete > 0 ? Lang.F(Ui.HistoryVm_AccordsIncomplets, s.Incomplete) : "")
             + (s.LoopFromBar is { } from ? $" · boucle {from}-{s.LoopToBar}" : "")
-            + (s.WaitMode ? " · mode attente" : ""))
+            + (s.WaitMode ? Ui.HistoryVm_ModeAttente : ""))
         {
             Song = song,
             SongPath = path,
-            Mode = s.WaitMode ? "attente" : "en rythme",
+            Mode = s.WaitMode ? "attente" : Ui.HistoryVm_Rythme,
             IsReady = s.Score >= Progress.ReadyScore,
         };
 
@@ -325,11 +329,11 @@ public partial class HistoryViewModel : ViewModelBase
     public static string Describe(BarFaults bar)
     {
         var parts = new List<string>();
-        if (bar.Wrong > 0) parts.Add($"{bar.Wrong} fausse{(bar.Wrong > 1 ? "s" : "")}");
-        if (bar.Timing > 0) parts.Add($"{bar.Timing} décalée{(bar.Timing > 1 ? "s" : "")}");
-        if (bar.Missed > 0) parts.Add($"{bar.Missed} oubliée{(bar.Missed > 1 ? "s" : "")}");
-        if (bar.Extra > 0) parts.Add($"{bar.Extra} en trop");
-        if (bar.Incomplete > 0) parts.Add($"{bar.Incomplete} accord{(bar.Incomplete > 1 ? "s" : "")} incomplet{(bar.Incomplete > 1 ? "s" : "")}");
+        if (bar.Wrong > 0) parts.Add(Lang.F(bar.Wrong > 1 ? Ui.HistoryVm_NFausses : Ui.HistoryVm_NFausse, bar.Wrong));
+        if (bar.Timing > 0) parts.Add(Lang.F(bar.Timing > 1 ? Ui.HistoryVm_NDecalees : Ui.HistoryVm_NDecalee, bar.Timing));
+        if (bar.Missed > 0) parts.Add(Lang.F(bar.Missed > 1 ? Ui.HistoryVm_NOubliees : Ui.HistoryVm_NOubliee, bar.Missed));
+        if (bar.Extra > 0) parts.Add(Lang.F(Ui.HistoryVm_Trop, bar.Extra));
+        if (bar.Incomplete > 0) parts.Add(Lang.F(bar.Incomplete > 1 ? Ui.HistoryVm_NAccordsIncomplets : Ui.HistoryVm_NAccordIncomplet, bar.Incomplete));
         return $"Mesure {bar.Bar} : {bar.Total} faute{(bar.Total > 1 ? "s" : "")} ({string.Join(", ", parts)})";
     }
 }

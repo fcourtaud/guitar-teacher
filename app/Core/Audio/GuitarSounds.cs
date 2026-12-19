@@ -1,3 +1,5 @@
+using GuitarTeacher.Core.Resources;
+using GuitarTeacher.Core.Localization;
 namespace GuitarTeacher.Core.Audio;
 
 /// <summary>The ready-made guitar sounds of the song screen (lot 14).</summary>
@@ -23,10 +25,10 @@ public static class GuitarSounds
 
     public static string Label(GuitarSound sound) => sound switch
     {
-        GuitarSound.Clean => "Clair",
-        GuitarSound.Crunch => "Crunch",
-        GuitarSound.Distortion => "Saturé",
-        GuitarSound.Lead => "Solo",
+        GuitarSound.Clean => CoreText.GuitarSounds_Clair,
+        GuitarSound.Crunch => CoreText.GuitarSounds_Crunch,
+        GuitarSound.Distortion => CoreText.GuitarSounds_Sature,
+        GuitarSound.Lead => CoreText.GuitarSounds_Solo,
         _ => sound.ToString(),
     };
 

@@ -3,6 +3,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GuitarTeacher.Core.Audio;
 using GuitarTeacher.Interop;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -20,7 +22,7 @@ public partial class CalibrationViewModel : ViewModelBase
     public const int CountInClicks = 4, MeasuredClicks = 16;
     public const double Interval = 0.6, Lead = 0.5, PassThreshold = 0.020;
 
-    private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
+    private static CultureInfo French => CultureInfo.CurrentCulture;
 
     private readonly ITransport transport;
     private readonly IMetronome metronome;
@@ -49,7 +51,7 @@ public partial class CalibrationViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(CalibrateCommand), nameof(VerifyCommand))]
     private bool isRunning;
 
-    [ObservableProperty] private string status = "Jouer sur chaque clic, cordes étouffées : 4 clics de décompte, puis 16 clics mesurés.";
+    [ObservableProperty] private string status = Ui.CalibrationVm_JouerChaqueClicCordesEtouffees;
     [ObservableProperty] private string result = "";
     [ObservableProperty] private bool? passed;
     [ObservableProperty] private string clickProgress = "";
@@ -71,7 +73,7 @@ public partial class CalibrationViewModel : ViewModelBase
     {
         if (!audio.IsOpen)
         {
-            Status = "Ouvrir d'abord le périphérique audio (en haut de cet onglet).";
+            Status = Ui.CalibrationVm_OuvrirAbordPeripheriqueAudioHaut;
             return;
         }
         verifying = verify;
@@ -93,7 +95,7 @@ public partial class CalibrationViewModel : ViewModelBase
         transport.Seek(0);
         transport.Play();
         IsRunning = true;
-        Status = verify ? "Vérification : jouer sur chaque clic…" : "Calibration : jouer sur chaque clic…";
+        Status = verify ? Ui.CalibrationVm_VerificationJouerChaqueClic : Ui.CalibrationVm_CalibrationJouerChaqueClic;
     }
 
     public void OnEngineEvent(in GtEvent e)
@@ -105,7 +107,7 @@ public partial class CalibrationViewModel : ViewModelBase
             case GtEventType.Click:
                 clicks.Add(e.TimeSeconds);
                 int measured = clicks.Count - CountInClicks;
-                ClickProgress = measured <= 0 ? $"décompte {clicks.Count}/{CountInClicks}" : $"clic {measured}/{MeasuredClicks}";
+                ClickProgress = measured <= 0 ? Lang.F(Ui.CalibrationVm_Decompte, clicks.Count, CountInClicks) : $"clic {measured}/{MeasuredClicks}";
                 break;
             case GtEventType.Onset:
                 onsets.Add(e.TimeSeconds);
@@ -152,28 +154,26 @@ public partial class CalibrationViewModel : ViewModelBase
         SaveRun(compensation);
         if (run.Matched < MeasuredClicks / 2)
         {
-            Status = $"Trop peu d'attaques entendues ({run.Matched}/{MeasuredClicks}) : vérifier le niveau de la guitare et recommencer.";
+            Status = Lang.F(Ui.CalibrationVm_TropPeuAttaquesEntenduesVerifier, run.Matched, MeasuredClicks);
             Passed = false;
             return;
         }
 
-        string matched = $"{run.Matched}/{MeasuredClicks} clics joués";
+        string matched = Lang.F(Ui.CalibrationVm_ClicsJoues, run.Matched, MeasuredClicks);
         if (!verifying)
         {
             audio.SaveLatency(run.Median!.Value);
             VerifyCommand.NotifyCanExecuteChanged();
-            Status = "Calibration terminée. Lancer « Vérifier » pour contrôler.";
-            Result = string.Create(French,
-                $"Latence mesurée : {run.Median * 1000:0} ms · régularité ±{run.MeanAbsoluteDeviation * 1000:0} ms · {matched}");
+            Status = Ui.CalibrationVm_CalibrationTermineeLancerVerifierControl;
+            Result = Lang.F(Ui.CalibrationVm_LatenceMesureeMsRegulariteMs, run.Median * 1000, run.MeanAbsoluteDeviation * 1000, matched);
             Passed = null;
         }
         else
         {
             double mean = run.MeanDelay!.Value;
             Passed = Math.Abs(mean) < PassThreshold;
-            Status = Passed == true ? "Vérification réussie." : "Écart trop grand : recalibrer, en jouant bien sur les clics.";
-            Result = string.Create(French,
-                $"Écart moyen après compensation : {mean * 1000:+0.0;-0.0;0.0} ms (objectif < {PassThreshold * 1000:0} ms) · régularité ±{run.MeanAbsoluteDeviation * 1000:0} ms · {matched}");
+            Status = Passed == true ? Ui.CalibrationVm_VerificationReussie : Ui.CalibrationVm_EcartTropGrandRecalibrerJouant;
+            Result = Lang.F(Ui.CalibrationVm_EcartMoyenApresCompensationMs, mean * 1000, PassThreshold * 1000, run.MeanAbsoluteDeviation * 1000, matched);
         }
     }
 }

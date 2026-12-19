@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Headers;
 using GuitarTeacher.Core.Import;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.Services;
 
@@ -60,13 +62,13 @@ public sealed class ContributorUploader(ContributorRecorder recorder, ICredentia
             return response.StatusCode switch
             {
                 HttpStatusCode.NoContent or HttpStatusCode.OK => null,
-                HttpStatusCode.Unauthorized => "Code refusé par le serveur : vérifier le code remis par le développeur.",
-                var other => $"Le serveur a répondu HTTP {(int)other}.",
+                HttpStatusCode.Unauthorized => Ui.ContributorUploader_CodeRefuseServeurVerifierCode,
+                var other => Lang.F(Ui.ContributorUploader_ServeurReponduHttp, (int)other),
             };
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellation.IsCancellationRequested)
         {
-            return "Serveur injoignable : vérifier la connexion à Internet.";
+            return Ui.ContributorUploader_ServeurInjoignableVerifierConnexionInter;
         }
     }
 
@@ -79,7 +81,7 @@ public sealed class ContributorUploader(ContributorRecorder recorder, ICredentia
         try
         {
             if (Read() is not { } code)
-                return new UploadRound(0, "Pas de code contributeur : le saisir, puis « Enregistrer ».", RetryLater: false);
+                return new UploadRound(0, Ui.ContributorUploader_PasCodeContributeurSaisirPuis, RetryLater: false);
             string? error = null;
             using var http = Client(TimeSpan.FromMinutes(30));
             foreach (var session in recorder.PendingSessions().Where(s => !refused.Contains(s)))
@@ -102,25 +104,25 @@ public sealed class ContributorUploader(ContributorRecorder recorder, ICredentia
                             continue;
                         case HttpStatusCode.RequestEntityTooLarge or HttpStatusCode.UnsupportedMediaType:
                             refused.Add(session);
-                            error = "Une séance a été refusée par le serveur : elle reste disponible pour « Exporter pour le développeur ».";
+                            error = Ui.ContributorUploader_SeanceEteRefuseeServeurElle;
                             continue;
                         case HttpStatusCode.Unauthorized:
-                            return new UploadRound(sent, "Code refusé par le serveur : vérifier le code remis par le développeur.", RetryLater: false);
+                            return new UploadRound(sent, Ui.ContributorUploader_CodeRefuseServeurVerifierCode, RetryLater: false);
                         case HttpStatusCode.TooManyRequests:
-                            return new UploadRound(sent, "Beaucoup d'envois cette heure-ci : la suite partira plus tard.", RetryLater: true);
+                            return new UploadRound(sent, Ui.ContributorUploader_BeaucoupEnvoisCetteHeureCi, RetryLater: true);
                         case HttpStatusCode.InsufficientStorage:
-                            return new UploadRound(sent, "Le dépôt du développeur est plein pour toi : le prévenir. Nouvel essai plus tard.", RetryLater: true);
+                            return new UploadRound(sent, Ui.ContributorUploader_DepotDeveloppeurEstPleinToi, RetryLater: true);
                         default:
-                            return new UploadRound(sent, $"Le serveur a répondu HTTP {(int)response.StatusCode} : nouvel essai plus tard.", RetryLater: true);
+                            return new UploadRound(sent, Lang.F(Ui.ContributorUploader_ServeurReponduHttpNouvelEssai, (int)response.StatusCode), RetryLater: true);
                     }
                 }
                 catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException && !cancellation.IsCancellationRequested)
                 {
-                    return new UploadRound(sent, "Serveur injoignable : nouvel essai plus tard.", RetryLater: true);
+                    return new UploadRound(sent, Ui.ContributorUploader_ServeurInjoignableNouvelEssaiPlus, RetryLater: true);
                 }
                 catch (IOException ex)
                 {
-                    return new UploadRound(sent, $"Séance illisible ({ex.Message}) : nouvel essai plus tard.", RetryLater: true);
+                    return new UploadRound(sent, Lang.F(Ui.ContributorUploader_SeanceIllisibleNouvelEssaiPlus, ex.Message), RetryLater: true);
                 }
                 finally
                 {

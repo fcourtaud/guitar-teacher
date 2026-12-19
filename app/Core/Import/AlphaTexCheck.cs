@@ -1,6 +1,8 @@
 using AlphaTab.Importer;
 using AlphaTab.Model;
 using GuitarTeacher.Core.Songs;
+using GuitarTeacher.Core.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.Core.Import;
 
@@ -16,7 +18,7 @@ public static class AlphaTexCheck
     public static AlphaTexCheckResult Check(string alphaTex, string sourcePath = "import.tex")
     {
         if (string.IsNullOrWhiteSpace(alphaTex))
-            return new AlphaTexCheckResult(null, "Texte vide.");
+            return new AlphaTexCheckResult(null, CoreText.AlphaTexCheck_TexteVide);
         Score score;
         lock (AlphaTabGate.Lock)
         {
@@ -33,7 +35,7 @@ public static class AlphaTexCheck
         {
             var song = SongLoader.FromScore(score, sourcePath);
             return song.Events.Count == 0
-                ? new AlphaTexCheckResult(null, "Aucune note à jouer dans la tablature.")
+                ? new AlphaTexCheckResult(null, CoreText.AlphaTexCheck_AucuneNoteJouerDansTablature)
                 : new AlphaTexCheckResult(song, null);
         }
         catch (SongLoadException ex)

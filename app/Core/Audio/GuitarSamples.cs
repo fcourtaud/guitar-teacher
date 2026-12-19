@@ -1,4 +1,6 @@
 using System.Globalization;
+using GuitarTeacher.Core.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.Core.Audio;
 
@@ -157,9 +159,9 @@ public static class GuitarSamples
     /// <summary>« 18 notes de guitare FreePats (C2 à C#6) », or that the synthesized string plays.</summary>
     public static string Describe(IReadOnlyList<GuitarSample> samples) => samples.Count switch
     {
-        0 => "Partition jouée par une corde synthétique : banque FreePats absente (voir docs/lots/LOT-08.md).",
-        _ => $"Partition jouée avec {samples.Count} notes de guitare FreePats ({Music.NoteNames.Name(samples.Min(s => s.Midi))} à "
-           + $"{Music.NoteNames.Name(samples.Max(s => s.Midi))}), transposées jusqu'à 7 demi-tons ; au-delà, corde synthétique.",
+        0 => CoreText.GuitarSamples_PartitionJoueeCordeSynthetiqueBanque,
+        _ => Lang.F(CoreText.GuitarSamples_PartitionJoueeAvec, samples.Count, Music.NoteNames.Name(samples.Min(s => s.Midi)),
+                    Music.NoteNames.Name(samples.Max(s => s.Midi))),
     };
 }
 
@@ -170,10 +172,10 @@ public static class Wav
     {
         using var reader = new BinaryReader(File.OpenRead(path));
         if (new string(reader.ReadChars(4)) != "RIFF")
-            throw new InvalidDataException("Pas un fichier WAV.");
+            throw new InvalidDataException(CoreText.GuitarSamples_PasFichierWav);
         reader.ReadInt32();
         if (new string(reader.ReadChars(4)) != "WAVE")
-            throw new InvalidDataException("Pas un fichier WAV.");
+            throw new InvalidDataException(CoreText.GuitarSamples_PasFichierWav);
         int channels = 0, rate = 0, bits = 0, format = 0;
         while (reader.BaseStream.Position + 8 <= reader.BaseStream.Length)
         {
@@ -199,7 +201,7 @@ public static class Wav
             else if (id == "data")
             {
                 if (channels <= 0 || rate <= 0)
-                    throw new InvalidDataException("WAV sans format.");
+                    throw new InvalidDataException(CoreText.GuitarSamples_WavSansFormat);
                 int bytesPerSample = bits / 8;
                 long frames = Math.Min(size, reader.BaseStream.Length - reader.BaseStream.Position) / (bytesPerSample * channels);
                 var samples = new float[frames];
@@ -214,7 +216,7 @@ public static class Wav
             }
             reader.BaseStream.Position = Math.Min(next, reader.BaseStream.Length);
         }
-        throw new InvalidDataException("WAV sans données.");
+        throw new InvalidDataException(CoreText.GuitarSamples_WavSansDonnees);
     }
 
     private static double ReadSample(BinaryReader reader, int format, int bits) => (format, bits) switch
@@ -223,7 +225,7 @@ public static class Wav
         (1, 16) => reader.ReadInt16() / 32768.0,
         (1, 24) => ((reader.ReadByte() | (reader.ReadByte() << 8) | (reader.ReadByte() << 16)) << 8 >> 8) / 8388608.0,
         (1, 32) => reader.ReadInt32() / 2147483648.0,
-        _ => throw new InvalidDataException($"Format WAV non lu ({format}, {bits} bits)."),
+        _ => throw new InvalidDataException(Lang.F(CoreText.GuitarSamples_FormatWavNonLuBits, format, bits)),
     };
 
     public static void WriteMono16(string path, float[] samples, int rate)

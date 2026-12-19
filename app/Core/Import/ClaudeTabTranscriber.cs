@@ -1,6 +1,8 @@
 using System.Reflection;
 using Anthropic;
 using Anthropic.Models.Beta.Messages;
+using GuitarTeacher.Core.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.Core.Import;
 
@@ -82,13 +84,13 @@ public sealed class ClaudeTabTranscriber : ITabTranscriber
         }
         catch (Exception ex)
         {
-            throw new TranscriptionException($"Appel au modèle impossible : {ex.Message}", ex);
+            throw new TranscriptionException(Lang.F(CoreText.ClaudeTabTranscriber_AppelModeleImpossible, ex.Message), ex);
         }
 
         if (refused)
-            throw new TranscriptionException("Le modèle a refusé de traiter ce document.");
+            throw new TranscriptionException(CoreText.ClaudeTabTranscriber_ModeleRefuseTraiterDocument);
         if (truncated)
-            throw new TranscriptionException("Réponse du modèle trop longue (coupée) : essayer avec moins de pages.");
+            throw new TranscriptionException(CoreText.ClaudeTabTranscriber_ReponseModeleTropLongueCoupee);
         return text.ToString();
     }
 

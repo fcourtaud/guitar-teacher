@@ -4,6 +4,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GuitarTeacher.Core.Recording;
 using GuitarTeacher.Interop;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -15,7 +17,7 @@ namespace GuitarTeacher.App.ViewModels;
 /// </summary>
 public partial class RecordViewModel : ViewModelBase
 {
-    private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
+    private static CultureInfo French => CultureInfo.CurrentCulture;
     public const double MaxSeconds = 600;
 
     private readonly IAudioEngine? engine;
@@ -70,12 +72,12 @@ public partial class RecordViewModel : ViewModelBase
     private string? lastDraftPath;
 
     /// <summary>The headline next to the record button.</summary>
-    public string Headline => IsRecording ? "Prise en cours" : IsTranscribing ? "L'appli écoute ta prise…" : "Prêt à enregistrer";
+    public string Headline => IsRecording ? Ui.RecordVm_PriseCours : IsTranscribing ? Ui.RecordVm_AppliEcouteTaPrise : Ui.RecordVm_PretEnregistrer;
 
     public string HeadlineNote => IsRecording
-        ? (MetronomeOn ? "Le métronome bat au casque. Arrête quand tu veux." : "Joue, puis arrête quand tu veux.")
-        : IsTranscribing ? "Les notes sont placées sur la grille choisie."
-        : "Une mesure de décompte, puis joue.";
+        ? (MetronomeOn ? Ui.RecordVm_MetronomeBatCasqueArreteQuand : Ui.RecordVm_JouePuisArreteQuandTu)
+        : IsTranscribing ? Ui.RecordVm_NotesSontPlaceesGrilleChoisie
+        : Ui.RecordVm_MesureDecomptePuisJoue;
 
     [RelayCommand]
     private void Slower() => Tempo = Math.Max(MinTempo, Tempo - TempoStep);
@@ -132,7 +134,7 @@ public partial class RecordViewModel : ViewModelBase
 
     public IReadOnlyList<Choice<int>> Grids { get; } =
     [
-        new(4, "Doubles croches"), new(2, "Croches"), new(1, "Noires"),
+        new(4, Ui.RecordVm_DoublesCroches), new(2, "Croches"), new(1, "Noires"),
     ];
 
     /// <summary>Raised with true when recording takes the transport, false when it gives it back.</summary>
@@ -159,10 +161,10 @@ public partial class RecordViewModel : ViewModelBase
 
     [ObservableProperty] private string counter = "";
     [ObservableProperty] private string counterDetail = "";
-    [ObservableProperty] private string status = "Régler le tempo et la mesure, puis « Enregistrer » : une mesure de décompte, et c'est parti.";
+    [ObservableProperty] private string status = Ui.RecordVm_ReglerTempoMesurePuisEnregistrer;
     [ObservableProperty] private bool hasError;
 
-    public string RecordWord => IsRecording ? "Arrêter" : "Enregistrer";
+    public string RecordWord => IsRecording ? Ui.RecordVm_Arreter : "Enregistrer";
     public bool IsIdle => !IsRecording && !IsTranscribing;
 
     private double BeatSeconds => 60.0 / Math.Clamp(Tempo, 30, 300) * 4.0 / SelectedTimeSignature.Value.Unit;
@@ -183,12 +185,12 @@ public partial class RecordViewModel : ViewModelBase
     {
         if (engine is null || transport is null || !isAudioOpen())
         {
-            SetStatus("Ouvrir d'abord un périphérique audio (écran « Audio »).", error: true);
+            SetStatus(Ui.RecordVm_OuvrirAbordPeripheriqueAudioEcran, error: true);
             return;
         }
         if (engine.GetAudioState().Recording)
         {
-            SetStatus("Un enregistrement est déjà en cours (écran « Audio ») : l'arrêter d'abord.", error: true);
+            SetStatus(Ui.RecordVm_EnregistrementEstDejaCoursEcran, error: true);
             return;
         }
         EngineLent?.Invoke(true);
@@ -216,7 +218,7 @@ public partial class RecordViewModel : ViewModelBase
         catch (EngineException ex)
         {
             EngineLent?.Invoke(false);
-            SetStatus($"Enregistrement impossible : {ex.Message}", error: true);
+            SetStatus(Lang.F(Ui.RecordVm_EnregistrementImpossible, ex.Message), error: true);
             return;
         }
         // Recording runs before the song starts: the engine anchors it on the first block played.
@@ -224,7 +226,7 @@ public partial class RecordViewModel : ViewModelBase
         transport.Play();
         startedAt = DateTime.Now;
         IsRecording = true;
-        SetStatus("Enregistrement : jouer après le décompte. « Arrêter » à la fin.");
+        SetStatus(Ui.RecordVm_EnregistrementJouerApresDecompteArreter);
     }
 
     private async Task StopAsync()
@@ -245,18 +247,18 @@ public partial class RecordViewModel : ViewModelBase
         catch (EngineException ex)
         {
             EngineLent?.Invoke(false);
-            SetStatus($"Enregistrement perdu : {ex.Message}", error: true);
+            SetStatus(Lang.F(Ui.RecordVm_EnregistrementPerdu, ex.Message), error: true);
             return;
         }
         EngineLent?.Invoke(false);
         if (anchor is not { } a)
         {
-            SetStatus("Le métronome n'a pas démarré pendant l'enregistrement : rien à placer sur les temps.", error: true);
+            SetStatus(Ui.RecordVm_MetronomeNPasDemarrePendant, error: true);
             return;
         }
 
         IsTranscribing = true;
-        SetStatus("Écoute de l'enregistrement…");
+        SetStatus(Ui.RecordVm_EcouteEnregistrement);
         try
         {
             var notes = await transcribe(wavPath);
@@ -265,7 +267,7 @@ public partial class RecordViewModel : ViewModelBase
                 sampleRate, a.Sample, a.PositionSeconds, a.TempoRatio, latency(), Tempo);
             var (beatsPerBar, unit) = SelectedTimeSignature.Value;
             string name = string.IsNullOrWhiteSpace(Title)
-                ? string.Create(French, $"Enregistrement du {startedAt:dd/MM HH:mm}")
+                ? Lang.F(Ui.RecordVm_Enregistrement, startedAt)
                 : Title.Trim();
             var draft = TabWriter.Write(heard, new TabWriterOptions
             {
@@ -277,13 +279,13 @@ public partial class RecordViewModel : ViewModelBase
             string changes = (draft.TransposedNotes, draft.DroppedNotes) switch
             {
                 (0, 0) => "",
-                (var t, 0) => $" {t} note(s) trop grave(s) ou aiguë(s) déplacée(s) d'une octave.",
-                (0, var d) => $" {d} note(s) sans place sur le manche retirée(s).",
-                var (t, d) => $" {t} note(s) déplacée(s) d'une octave, {d} retirée(s).",
+                (var t, 0) => Lang.F(Ui.RecordVm_NoteTropGraveOuAigue, t),
+                (0, var d) => Lang.F(Ui.RecordVm_NoteSansPlaceMancheRetiree, d),
+                var (t, d) => Lang.F(Ui.RecordVm_NoteDeplaceeOctaveRetiree, t, d),
             };
             SetStatus(draft.EventCount == 0
-                ? "Aucune note reconnue dans l'enregistrement. La guitare était-elle audible (vumètre de l'écran « Audio ») ?"
-                : $"{draft.EventCount} notes ou accords sur {draft.BarCount} mesure(s), ouverts dans l'éditeur pour les corriger.{changes}",
+                ? Ui.RecordVm_AucuneNoteReconnueDansEnregistrement
+                : Lang.F(Ui.RecordVm_NotesOuAccordsMesureOuverts, draft.EventCount, draft.BarCount, changes),
                 error: draft.EventCount == 0);
             if (draft.EventCount > 0)
             {
@@ -293,7 +295,7 @@ public partial class RecordViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is EngineException or IOException or UnauthorizedAccessException or ArgumentException)
         {
-            SetStatus($"Transcription impossible : {ex.Message}", error: true);
+            SetStatus(Lang.F(Ui.RecordVm_TranscriptionImpossible, ex.Message), error: true);
         }
         finally
         {
@@ -313,7 +315,7 @@ public partial class RecordViewModel : ViewModelBase
         if (position < 0)
         {
             Counter = (-beatIndex).ToString(French);
-            CounterDetail = "Décompte";
+            CounterDetail = Ui.RecordVm_Decompte;
             return;
         }
         int bar = beatIndex / perBar + 1;
@@ -328,7 +330,7 @@ public partial class RecordViewModel : ViewModelBase
             return;
         IsRecording = false;
         EngineLent?.Invoke(false);
-        SetStatus("Enregistrement perdu : le périphérique audio a été fermé.", error: true);
+        SetStatus(Ui.RecordVm_EnregistrementPerduPeripheriqueAudioEte, error: true);
     }
 
     private void SetStatus(string message, bool error = false)

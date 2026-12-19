@@ -38,10 +38,15 @@ sealed class Program
         }
 
         // Lot 22: the language of the interface (and the format of numbers and dates), before any text is read.
-        GuitarTeacher.Core.Localization.Lang.Apply(new SettingsStore(SettingsStore.DefaultPath).Load().Language);
+        // --lang fr|en|de|es shows the app in that language without keeping it (screen checks).
+        int langAt = Array.IndexOf(args, "--lang");
+        string? forcedLanguage = langAt >= 0 && langAt + 1 < args.Length ? args[langAt + 1] : null;
+        GuitarTeacher.Core.Localization.Lang.Apply(forcedLanguage ?? new SettingsStore(SettingsStore.DefaultPath).Load().Language);
 
         // One instance only: two would fight over the audio driver (ASIO serves one program at a time).
         using var single = new Mutex(true, @"Local\GuitarTeacher.App", out bool first);
+        if (!first && args.Contains(RestartArgument))
+            first = WaitForPreviousInstance(single);
         if (!first)
         {
             ShowRunningInstance();
@@ -70,6 +75,22 @@ sealed class Program
 #endif
             .WithInterFont()
             .LogToTrace();
+
+    /// <summary>Lot 22: passed by the app to the copy it starts when it restarts (new language).</summary>
+    public const string RestartArgument = "--restart-wait";
+
+    /// <summary>The instance that asked for the restart is closing: wait until it is gone (20 s at most).</summary>
+    private static bool WaitForPreviousInstance(Mutex single)
+    {
+        try
+        {
+            return single.WaitOne(TimeSpan.FromSeconds(20));
+        }
+        catch (AbandonedMutexException)
+        {
+            return true; // ended without releasing it: the mutex is ours anyway
+        }
+    }
 
     private static void ShowRunningInstance()
     {

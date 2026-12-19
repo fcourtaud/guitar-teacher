@@ -6,13 +6,15 @@ using GuitarTeacher.Core.Editing;
 using GuitarTeacher.Core.Music;
 using GuitarTeacher.Core.Settings;
 using GuitarTeacher.Interop;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
 /// <summary>Lot 2 screen: tuner (continuous pitch) and the notes the engine recognises.</summary>
 public partial class TunerViewModel : ViewModelBase
 {
-    private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
+    private static CultureInfo French => CultureInfo.CurrentCulture;
 
     /// <summary>Without a pitch for this long the display clears.</summary>
     public const double HoldSeconds = 0.4;
@@ -78,7 +80,7 @@ public partial class TunerViewModel : ViewModelBase
 
     /// <summary>Standard, the drop tunings and the other usual ones; a song's own tuning joins them.</summary>
     public ObservableCollection<TuningChoice> Choices { get; } =
-        new(Tunings.All.Select(t => new TuningChoice(t.Name, t.Midi.Reverse().ToList())));
+        new(Tunings.All.Select(t => new TuningChoice(Tunings.Display(t.Name), t.Midi.Reverse().ToList())));
 
     /// <summary>
     /// The choice for a tuning given from string 1 (high) to the lowest, as in a score; a tuning that
@@ -189,7 +191,7 @@ public partial class TunerViewModel : ViewModelBase
             case GtEventType.NoteOn:
                 RecentNotes.Insert(0, new RecognizedNote(NoteNames.Name(e.Midi), string.Create(French, $"{e.Cents:+0;−0;0} c"),
                     Math.Abs(e.Cents) < InTuneCents,
-                    string.Create(French, $"{NoteNames.Name(e.Midi)} ({NoteNames.Solfege(e.Midi)}) à {e.TimeSeconds:0.000} s, {e.Cents:+0;-0;0} cents")));
+                    Lang.F(Ui.TunerVm_Cents, NoteNames.WithSolfege(e.Midi), e.TimeSeconds, e.Cents)));
                 while (RecentNotes.Count > RecentCount)
                     RecentNotes.RemoveAt(RecentNotes.Count - 1);
                 break;
@@ -233,9 +235,9 @@ public partial class TunerViewModel : ViewModelBase
     /// </summary>
     public static string VerdictFor(double cents) => StateFor(cents) switch
     {
-        TunerStringState.InTune => "Juste, passe à la corde suivante",
-        TunerStringState.TooHigh => Math.Abs(cents) <= SlightlyCents ? "Un peu trop haut : desserre doucement" : "Trop haut : desserre",
-        _ => Math.Abs(cents) <= SlightlyCents ? "Un peu trop bas : serre doucement" : "Trop bas : serre",
+        TunerStringState.InTune => Ui.TunerVm_JustePasseCordeSuivante,
+        TunerStringState.TooHigh => Math.Abs(cents) <= SlightlyCents ? Ui.TunerVm_PeuTropHautDesserreDoucement : Ui.TunerVm_TropHautDesserre,
+        _ => Math.Abs(cents) <= SlightlyCents ? Ui.TunerVm_PeuTropBasSerreDoucement : Ui.TunerVm_TropBasSerre,
     };
 
     /// <summary>
@@ -255,9 +257,9 @@ public partial class TunerViewModel : ViewModelBase
         }
         ClosestString = index;
         int semitones = (int)Math.Round(Math.Abs(away));
-        string amount = semitones == 1 ? "d'un demi-ton" : semitones == 2 ? "d'un ton" : $"de {semitones} demi-tons";
+        string amount = semitones == 1 ? Ui.TunerVm_DunDemiTon : semitones == 2 ? Ui.TunerVm_DunTon : Lang.F(Ui.TunerVm_DeNDemiTons, semitones);
         StringHint = semitones == 0 ? ""
-            : $"Corde {targets.Count - index} ({NoteNames.Name(targets[index])}) : {(away > 0 ? "descendre" : "monter")} {amount}";
+            : Lang.F(away > 0 ? Ui.TunerVm_CordeDescendre : Ui.TunerVm_CordeMonter, targets.Count - index, NoteNames.Name(targets[index]), amount);
     }
 
     /// <summary>An open string of the chosen tuning, as its tile shows it.</summary>
@@ -284,9 +286,9 @@ public partial class TunerViewModel : ViewModelBase
         public string StateText => State switch
         {
             TunerStringState.InTune => "Juste",
-            TunerStringState.TooHigh => "Trop haut, desserre",
-            TunerStringState.TooLow => "Trop bas, serre",
-            _ => "Pas encore jouée",
+            TunerStringState.TooHigh => Ui.TunerVm_TropHautDesserre2,
+            TunerStringState.TooLow => Ui.TunerVm_TropBasSerre2,
+            _ => Ui.TunerVm_PasEncoreJouee,
         };
     }
 

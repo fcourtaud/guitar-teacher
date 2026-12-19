@@ -241,7 +241,7 @@
                                         <TextBlock Classes="meta" Text="{x:Static r:Ui.History_90PretAccelerer}"/>
                                     </StackPanel>
                                 </StackPanel>
-                                <TextBlock Classes="section" Text="{Binding SelectedSong.Title, StringFormat='{}{0}, séance après séance', FallbackValue=''}"
+                                <TextBlock Classes="section" Text="{Binding SelectedSong.Title, StringFormat={x:Static r:Ui.History_SeanceApresSeance}, FallbackValue=''}"
                                            TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Summary}"/>
                             </DockPanel>
                             <Border BorderBrush="{StaticResource GtDividerFort}" BorderThickness="0,0,0,1" Padding="4,0">

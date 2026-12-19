@@ -5,6 +5,8 @@ using GuitarTeacher.App.Services;
 using GuitarTeacher.Core.Editing;
 using GuitarTeacher.Core.Import;
 using GuitarTeacher.Core.Songs;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -94,12 +96,12 @@ public partial class ImportViewModel : ViewModelBase
     /// <summary>The codes of the tablature text, as reminders above it (code, meaning).</summary>
     public static IReadOnlyList<(string Code, string Hint)> Codes { get; } =
     [
-        ("3.2", "case 3 sur la corde 2 (cordes : 1 = Mi aigu … 6 = Mi grave)"),
-        ("(0.1 2.2)", "un accord : notes grattées ensemble"),
-        (":8", "croche (:4 noire, :16 double) : vaut pour les notes qui suivent"),
-        ("r", "un silence"),
-        ("-.2", "la note de la corde 2 continue (liée), sans être rejouée"),
-        ("|", "barre de mesure : chaque mesure doit être complète"),
+        ("3.2", Ui.ImportVm_Case3Corde2Cordes),
+        ("(0.1 2.2)", Ui.ImportVm_AccordNotesGratteesEnsemble),
+        (":8", Ui.ImportVm_Croche4Noire16Double),
+        ("r", Ui.ImportVm_Silence),
+        ("-.2", Ui.ImportVm_NoteCorde2ContinueLiee),
+        ("|", Ui.ImportVm_BarreMesureChaqueMesureDoit),
     ];
 
     public IReadOnlyList<CodeHint> CodeHints { get; } = Codes.Select(c => new CodeHint(c.Code, c.Hint)).ToList();
@@ -123,7 +125,7 @@ public partial class ImportViewModel : ViewModelBase
     /// <summary>The last rendering that worked: kept while the text has errors.</summary>
     [ObservableProperty] private RenderedScore? rendered;
 
-    [ObservableProperty] private string status = "Choisir le PDF (ou la photo) d'une partition avec tablature.";
+    [ObservableProperty] private string status = Ui.ImportVm_ChoisirPdfOuPhotoPartition;
 
     [ObservableProperty] private bool hasError;
 
@@ -153,7 +155,7 @@ public partial class ImportViewModel : ViewModelBase
     public string? BackupPath => SourcePath is null ? null : Path.ChangeExtension(SourcePath, ".avant-conversion.tex");
 
     public string Summary => Song is { } s
-        ? $"{s.Title} · {s.Score.MasterBars.Count} mesures ({s.Bars.Count} jouées avec les reprises) · {s.Events.Count} notes ou accords à jouer · tempo {s.InitialTempo:0}"
+        ? Lang.F(Ui.ImportVm_MesuresJoueesAvecReprisesNotes, s.Title, s.Score.MasterBars.Count, s.Bars.Count, s.Events.Count, s.InitialTempo)
         : "";
 
     /// <summary>Opens a sheet. A transcription saved earlier is reloaded instead of being paid for again.</summary>
@@ -168,7 +170,7 @@ public partial class ImportViewModel : ViewModelBase
         SourcePath = Path.GetFullPath(path);
         Rendered = null;
         renderedWidth = 0;
-        SetStatus($"{SourceName} : rendu des pages…");
+        SetStatus(Lang.F(Ui.ImportVm_RenduPages, SourceName));
         try
         {
             Pages = await pageLoader(SourcePath);
@@ -176,7 +178,7 @@ public partial class ImportViewModel : ViewModelBase
         catch (Exception ex)
         {
             Pages = [];
-            SetStatus($"Impossible d'afficher {SourceName} : {ex.Message}", error: true);
+            SetStatus(Lang.F(Ui.ImportVm_ImpossibleAfficher, SourceName, ex.Message), error: true);
             return;
         }
 
@@ -185,7 +187,7 @@ public partial class ImportViewModel : ViewModelBase
             AlphaTex = await File.ReadAllTextAsync(TexPath);
             history.Reset(AlphaTex);
             await CheckNowAsync();
-            SetStatus($"Transcription déjà enregistrée rechargée ({Path.GetFileName(TexPath)}). « Convertir » la refait (nouvel appel payant ; le texte actuel est gardé à part).");
+            SetStatus(Lang.F(Ui.ImportVm_TranscriptionDejaEnregistreeRechargeeCon, Path.GetFileName(TexPath)));
         }
         else
         {
@@ -193,7 +195,7 @@ public partial class ImportViewModel : ViewModelBase
             history.Reset(AlphaTex);
             Song = null;
             CheckError = null;
-            SetStatus($"{SourceName} : {Pages.Count} page(s). « Convertir » pour la transcrire.");
+            SetStatus(Lang.F(Ui.ImportVm_PageConvertirTranscrire, SourceName, Pages.Count));
         }
     }
 
@@ -215,11 +217,11 @@ public partial class ImportViewModel : ViewModelBase
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             AlphaTex = "";
-            SetStatus($"Impossible de lire {SourceName} : {ex.Message}", error: true);
+            SetStatus(Lang.F(Ui.ImportVm_ImpossibleLire, SourceName, ex.Message), error: true);
             return;
         }
         await CheckNowAsync();
-        SetStatus(status ?? $"{SourceName} : corriger le texte (le rendu suit), puis « Jouer ce morceau ».");
+        SetStatus(status ?? Lang.F(Ui.ImportVm_CorrigerTexteRenduSuitPuis, SourceName));
     }
 
     private bool CanConvert() => HasSource && !IsConverting && !IsDraft;
@@ -231,7 +233,7 @@ public partial class ImportViewModel : ViewModelBase
             return;
         if (transcriberFactory() is not { } transcriber)
         {
-            SetStatus("Aucun modèle d'IA n'est prêt : ouvrir « Modèle d'IA » (en-tête de l'éditeur) pour choisir le service, sa clé et le modèle, puis relancer « Convertir ».", error: true);
+            SetStatus(Ui.ImportVm_AucunModeleIaNEst, error: true);
             return;
         }
 
@@ -241,7 +243,7 @@ public partial class ImportViewModel : ViewModelBase
             var document = ImportDocument.Load(SourcePath);
             if (document.IsPdf && transcriber.WantsPageImages)
             {
-                SetStatus("Préparation des pages en images…");
+                SetStatus(Ui.ImportVm_PreparationPagesImages);
                 document = document with { PageImages = await pageImageLoader(SourcePath) };
             }
             var progress = new Progress<string>(message => SetStatus(message));
@@ -255,18 +257,18 @@ public partial class ImportViewModel : ViewModelBase
             if (File.Exists(TexPath))
             {
                 File.Copy(TexPath!, BackupPath!, overwrite: true);
-                kept = $" Le texte précédent est gardé dans {Path.GetFileName(BackupPath)}.";
+                kept = Lang.F(Ui.ImportVm_TextePrecedentEstGardeDans, Path.GetFileName(BackupPath));
             }
             // Saved at once: a conversion costs an API call, it must not be lost.
             await File.WriteAllTextAsync(TexPath!, AlphaTex, CancellationToken.None);
             SetStatus((result.Check.IsValid
-                ? $"Converti et enregistré ({Path.GetFileName(TexPath)}). Comparer avec l'original et corriger le texte si besoin."
-                : $"Converti avec des erreurs restantes après {result.Attempts} essais : les corriger dans le texte.") + kept,
+                ? Lang.F(Ui.ImportVm_ConvertiEnregistreComparerAvecOriginal, Path.GetFileName(TexPath))
+                : Lang.F(Ui.ImportVm_ConvertiAvecErreursRestantesApres, result.Attempts)) + kept,
                 error: !result.Check.IsValid);
         }
         catch (OperationCanceledException)
         {
-            SetStatus("Conversion annulée.");
+            SetStatus(Ui.ImportVm_ConversionAnnulee);
         }
         catch (Exception ex) when (ex is TranscriptionException or IOException or NotSupportedException or UnauthorizedAccessException)
         {
@@ -361,11 +363,11 @@ public partial class ImportViewModel : ViewModelBase
         try
         {
             await File.WriteAllTextAsync(TexPath, AlphaTex);
-            SetStatus($"Enregistré : {TexPath}");
+            SetStatus(Lang.F(Ui.ImportVm_Enregistre, TexPath));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            SetStatus($"Enregistrement impossible : {ex.Message}", error: true);
+            SetStatus(Lang.F(Ui.ImportVm_EnregistrementImpossible, ex.Message), error: true);
         }
     }
 
@@ -381,12 +383,12 @@ public partial class ImportViewModel : ViewModelBase
         string before = AlphaTex;
         var result = await Task.Run(() => edit(before));
         if (AlphaTex != before)
-            throw new TabEditException("Le texte a changé pendant la modification (saisie dans l'éditeur) : rien n'a été appliqué, relire les mesures et recommencer.");
+            throw new TabEditException(Ui.ImportVm_TexteChangePendantModificationSaisie);
         history.Record(before);
         await ShowTextAsync(result.Text);
         history.Record(result.Text);
         RefreshHistoryCommands();
-        SetStatus($"Modifié par commande : {result.Summary} Non enregistré : « Enregistrer » pour garder, « Défaire » pour revenir en arrière.");
+        SetStatus(Lang.F(Ui.ImportVm_ModifieCommandeNonEnregistreEnregistrer, result.Summary));
         return result;
     }
 
@@ -400,9 +402,9 @@ public partial class ImportViewModel : ViewModelBase
     private void RequireDocument()
     {
         if (!HasSource)
-            throw new TabEditException("Aucune tablature ouverte dans l'éditeur : en créer une (new_tab), ou en ouvrir une dans l'appli (écran Éditeur, ou « Corriger » depuis un morceau).");
+            throw new TabEditException(Ui.ImportVm_AucuneTablatureOuverteDansEditeur);
         if (IsConverting)
-            throw new TabEditException("Une conversion du PDF est en cours dans l'éditeur : attendre qu'elle se termine.");
+            throw new TabEditException(Ui.ImportVm_ConversionPdfEstCoursDans);
     }
 
     private bool CanUndo() => HasSource && history.CanUndo(AlphaTex);
@@ -424,8 +426,8 @@ public partial class ImportViewModel : ViewModelBase
             return null;
         await ShowTextAsync(previous);
         RefreshHistoryCommands();
-        SetStatus("Modification défaite. « Refaire » pour la remettre.");
-        return await Task.Run(() => TabEditor.Compare(current, previous, "Modification annulée."));
+        SetStatus(Ui.ImportVm_ModificationDefaiteRefaireRemettre);
+        return await Task.Run(() => TabEditor.Compare(current, previous, Ui.ImportVm_ModificationAnnulee));
     }
 
     public async Task<TabEditResult?> RedoEditAsync()
@@ -436,8 +438,8 @@ public partial class ImportViewModel : ViewModelBase
             return null;
         await ShowTextAsync(next);
         RefreshHistoryCommands();
-        SetStatus("Modification refaite.");
-        return await Task.Run(() => TabEditor.Compare(current, next, "Modification rétablie."));
+        SetStatus(Ui.ImportVm_ModificationRefaite);
+        return await Task.Run(() => TabEditor.Compare(current, next, Ui.ImportVm_ModificationRetablie));
     }
 
     private async Task ShowTextAsync(string text)
@@ -460,9 +462,9 @@ public partial class ImportViewModel : ViewModelBase
     public async Task<string> CreateTabAsync(string title, string alphaTex)
     {
         if (IsConverting)
-            throw new TabEditException("Une conversion du PDF est en cours dans l'éditeur : attendre qu'elle se termine.");
+            throw new TabEditException(Ui.ImportVm_ConversionPdfEstCoursDans);
         if (HasUnsavedChanges())
-            throw new TabEditException($"La tablature ouverte ({SourceName}) a des modifications non enregistrées : les enregistrer (save) ou les défaire (undo) avant d'en créer une autre.");
+            throw new TabEditException(Lang.F(Ui.ImportVm_TablatureOuverteModificationsNonEnregist, SourceName));
         Directory.CreateDirectory(NewTabDirectory);
         string name = string.Concat(title.Trim().Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '-' : c));
         if (name.Length == 0)
@@ -471,7 +473,7 @@ public partial class ImportViewModel : ViewModelBase
         for (int n = 2; File.Exists(path); n++)
             path = Path.Combine(NewTabDirectory, $"{name} ({n}).tex");
         await File.WriteAllTextAsync(path, alphaTex);
-        await OpenDraftAsync(path, $"{Path.GetFileName(path)} créé par commande : le compléter, puis « Jouer ce morceau ».");
+        await OpenDraftAsync(path, Lang.F(Ui.ImportVm_CreeCommandeCompleterPuisJouer, Path.GetFileName(path)));
         return path;
     }
 
@@ -509,7 +511,7 @@ public partial class ImportViewModel : ViewModelBase
         RequireDocument();
         await CheckNowAsync(); // the last edit may still wait for its check
         if (Song is null)
-            throw new TabEditException($"La tablature ne se lit pas comme un morceau : {CheckError ?? Status}");
+            throw new TabEditException(Lang.F(Ui.ImportVm_TablatureNeSeLitPas, CheckError ?? Status));
         await SaveAsync();
         if (HasError || TexPath is not { } path)
             throw new TabEditException(Status);

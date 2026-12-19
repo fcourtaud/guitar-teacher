@@ -1,3 +1,5 @@
+using GuitarTeacher.Core.Resources;
+using GuitarTeacher.Core.Localization;
 namespace GuitarTeacher.Core.Evaluation;
 
 /// <summary>What happened to one expected note (or an extra attack), as shown to the player.</summary>
@@ -37,9 +39,9 @@ public static class ToleranceProfiles
 
     public static string Label(ToleranceProfile profile) => profile switch
     {
-        ToleranceProfile.Beginner => "Débutant (±120 ms, ±45 cents)",
-        ToleranceProfile.Demanding => "Exigeant (±50 ms, ±20 cents)",
-        _ => "Normal (±80 ms, ±30 cents)",
+        ToleranceProfile.Beginner => CoreText.Tolerance_Debutant,
+        ToleranceProfile.Demanding => CoreText.Tolerance_Exigeant,
+        _ => CoreText.Tolerance_Normal,
     };
 }
 

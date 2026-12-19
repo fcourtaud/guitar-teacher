@@ -375,7 +375,7 @@
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <Button Classes="ghost" Content="{x:Static r:Ui.Audio_Charger}" Command="{Binding LoadCommand}"
-                                            ToolTip.Tip="{Binding PluginName, StringFormat='Charge {0} : le son va directement au casque, avec son propre ampli'}"/>
+                                            ToolTip.Tip="{Binding PluginName, StringFormat={x:Static r:Ui.Audio_ChargeSonDirectCasque}}"/>
                                     <Button Classes="ghost" Content="{x:Static r:Ui.Audio_ChoisirSon}" Command="{Binding ChooseSoundCommand}"
                                             ToolTip.Tip="{x:Static r:Ui.Audio_OuvreFenetreInstrumentSonEst}"/>
                                     <Button Classes="ghost" Content="{x:Static r:Ui.Audio_Retirer}" Command="{Binding UnloadCommand}"

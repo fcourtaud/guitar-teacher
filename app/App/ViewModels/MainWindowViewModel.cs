@@ -1,7 +1,9 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GuitarTeacher.Core.Import;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -42,7 +44,7 @@ public partial class MainWindowViewModel : ViewModelBase
         Record = record ?? new RecordViewModel();
         // Recording borrows the transport from the song, then gives it back.
         Record.EngineLent += lent => Song.LendEngine(lent);
-        Record.DraftReady += path => _ = EditAsync(path, "Brouillon de l'enregistrement : corriger les notes dans le texte (le rendu suit), puis « Jouer ce morceau ».");
+        Record.DraftReady += path => _ = EditAsync(path, Ui.MainWindowVm_BrouillonEnregistrementCorrigerNotesDans);
         Song.EditRequested += path => _ = EditAsync(path, null);
         Song.LibraryRequested += () => SelectedTabIndex = TabNames.ToList().IndexOf("library");
         Song.LibraryChanged += Library.Refresh;
@@ -139,7 +141,7 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     /// <summary>Parameterless constructor for the XAML previewer.</summary>
-    public MainWindowViewModel() : this("Moteur (aperçu)", null, null) { }
+    public MainWindowViewModel() : this(Ui.MainWindowVm_MoteurApercu, null, null) { }
 
     public string EngineVersion { get; }
 
@@ -163,7 +165,25 @@ public partial class MainWindowViewModel : ViewModelBase
     public static IReadOnlyList<string> TabNames { get; } = ["song", "tuner", "audio", "history", "import", "library", "record", "ai"];
 
     /// <summary>Screen names, in the order of <see cref="TabNames"/>, as the header menu shows them.</summary>
-    public static IReadOnlyList<string> ScreenNames { get; } = ["Morceau", "Accordeur", "Audio", "Historique", "Éditeur", "Bibliothèque", "Enregistrer", "Modèle d'IA"];
+    public static IReadOnlyList<string> ScreenNames =>
+        [Ui.Main_Morceau, Ui.Main_Accordeur, Ui.Main_Audio, Ui.Main_Historique, Ui.Main_Editeur, Ui.Main_Bibliotheque, Ui.Main_Enregistrer, Ui.Main_ModeleIa];
+
+    /// <summary>Lot 22: the help page of the current screen (the play screen in full screen too), in the language of the app.</summary>
+    public string HelpUrl => HelpLinks.Url(SelectedTabIndex >= 0 && SelectedTabIndex < TabNames.Count ? TabNames[SelectedTabIndex] : "library", Lang.Current);
+
+    /// <summary>Opens <see cref="HelpUrl"/> in the browser (the rail's « Aide », or F1).</summary>
+    [RelayCommand]
+    private void OpenHelp()
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(HelpUrl) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            // No browser: nothing else to do.
+        }
+    }
 
     private static readonly string[] ViewIds = ["SongView", "TunerView", "AudioSetupView", "HistoryView", "ImportView", "LibraryView", "RecordView", "AiSettingsView"];
 

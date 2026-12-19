@@ -1,4 +1,6 @@
 using System.Globalization;
+using GuitarTeacher.Core.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.Core.Settings;
 
@@ -9,7 +11,7 @@ public readonly record struct Rgb(byte R, byte G, byte B)
     {
         string h = hex.Trim().TrimStart('#');
         if (h.Length != 6 || !uint.TryParse(h, NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint value))
-            throw new FormatException($"Couleur « {hex} » : attendu #RRVVBB.");
+            throw new FormatException(Lang.F(CoreText.ThemePalette_CouleurAttenduRrvvbb, hex));
         return new Rgb((byte)(value >> 16), (byte)(value >> 8), (byte)value);
     }
 

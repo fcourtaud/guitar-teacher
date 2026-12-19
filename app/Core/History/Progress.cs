@@ -1,4 +1,6 @@
 using System.Globalization;
+using GuitarTeacher.Core.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.Core.History;
 
@@ -15,7 +17,7 @@ public sealed record PeriodStats(TimeSpan PlayTime, int DaysPlayed, int LongestS
 /// </summary>
 public static class Progress
 {
-    private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
+    private static CultureInfo French => CultureInfo.CurrentCulture;
 
     /// <summary>A session at or above this score is ready for a faster tempo.</summary>
     public const double ReadyScore = 90;
@@ -63,7 +65,7 @@ public static class Progress
     public static string Duration(TimeSpan time)
     {
         int minutes = (int)Math.Round(time.TotalMinutes);
-        return minutes < 60 ? $"{minutes} min" : $"{minutes / 60} h {minutes % 60:00}";
+        return minutes < 60 ? Lang.F(CoreText.Progress_DureeMin, minutes) : Lang.F(CoreText.Progress_DureeHeures, minutes / 60, minutes % 60);
     }
 
     /// <summary>
@@ -73,10 +75,10 @@ public static class Progress
     {
         string score = string.Create(French, $"{last.Score:0} %");
         if (last.Score < ReadyScore)
-            return $"Dernière séance à {score} au tempo {last.TempoPercent} %. Reste à ce tempo jusqu'à dépasser 90 %, puis accélère de 10 %.";
+            return Lang.F(CoreText.Progress_DerniereSeanceTempoResteTempo, score, last.TempoPercent);
         if (last.TempoPercent >= 100)
-            return $"Dernière séance à {score} au tempo du morceau : il est en place.";
-        return $"Dernière séance à {score} au tempo {last.TempoPercent} % : tu peux monter à {Math.Min(100, last.TempoPercent + 10)} %.";
+            return Lang.F(CoreText.Progress_DerniereSeanceTempoMorceauIl, score);
+        return Lang.F(CoreText.Progress_DerniereSeanceTempoTuPeux, score, last.TempoPercent, Math.Min(100, last.TempoPercent + 10));
     }
 
     /// <summary>
@@ -91,12 +93,12 @@ public static class Progress
     {
         var kinds = new (int Count, string Name)[]
         {
-            (bar.Wrong, "des fausses notes"), (bar.Timing, "hors du temps"), (bar.Missed, "des notes oubliées"),
-            (bar.Incomplete, "des accords incomplets"), (bar.Extra, "des notes en trop"),
+            (bar.Wrong, CoreText.Progress_DesFaussesNotes), (bar.Timing, CoreText.Progress_HorsDuTemps), (bar.Missed, CoreText.Progress_DesNotesOubliees),
+            (bar.Incomplete, CoreText.Progress_DesAccordsIncomplets), (bar.Extra, CoreText.Progress_DesNotesEnTrop),
         };
         var main = kinds.OrderByDescending(k => k.Count).First();
-        string total = $"{bar.Total} faute{(bar.Total > 1 ? "s" : "")}";
-        return main.Count == 0 ? total : $"{total}, surtout {main.Name}";
+        string total = Lang.F(bar.Total > 1 ? CoreText.Progress_NFautes : CoreText.Progress_NFaute, bar.Total);
+        return main.Count == 0 ? total : Lang.F(CoreText.Progress_TotalSurtout, total, main.Name);
     }
 
     /// <summary>
@@ -105,11 +107,11 @@ public static class Progress
     public static string TrendCaption(IReadOnlyList<SessionRecord> sessions)
     {
         if (sessions.Count == 0)
-            return "Pas encore de séance.";
+            return CoreText.Progress_PasEncoreSeance;
         var last = sessions[^1];
-        string tempo = sessions.All(s => s.TempoPercent == last.TempoPercent) ? $", au tempo {last.TempoPercent} %" : "";
+        string tempo = sessions.All(s => s.TempoPercent == last.TempoPercent) ? Lang.F(CoreText.Progress_Tempo, last.TempoPercent) : "";
         if (sessions.Count == 1)
-            return string.Create(French, $"Une seule séance pour l'instant : {last.Score:0} %{tempo}.");
-        return string.Create(French, $"De {sessions[0].Score:0} % à {last.Score:0} % en {sessions.Count} séances{tempo}.");
+            return Lang.F(CoreText.Progress_SeuleSeanceInstant, last.Score, tempo);
+        return Lang.F(CoreText.Progress_Seances, sessions[0].Score, last.Score, sessions.Count, tempo);
     }
 }

@@ -54,15 +54,21 @@ public static class Lang
     public static string Current { get; private set; } = "fr";
 
     /// <summary>Sets the language of the texts and the format of numbers and dates for the whole process.</summary>
-    public static void Apply(string? choice)
+    /// <remarks>
+    /// <paramref name="processWide"/> false only changes the calling thread (tests, which run in parallel).
+    /// </remarks>
+    public static void Apply(string? choice, bool processWide = true)
     {
         var windowsUi = CultureInfo.InstalledUICulture;
         var windowsFormat = CultureInfo.CurrentCulture;
         Current = Resolve(choice, windowsUi);
         var ui = CultureInfo.GetCultureInfo(Current);
         var format = FormatCulture(Current, windowsFormat);
-        CultureInfo.DefaultThreadCurrentUICulture = ui;
-        CultureInfo.DefaultThreadCurrentCulture = format;
+        if (processWide)
+        {
+            CultureInfo.DefaultThreadCurrentUICulture = ui;
+            CultureInfo.DefaultThreadCurrentCulture = format;
+        }
         CultureInfo.CurrentUICulture = ui;
         CultureInfo.CurrentCulture = format;
     }

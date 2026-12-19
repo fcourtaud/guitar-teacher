@@ -155,7 +155,7 @@
                               ToolTip.Tip="{x:Static r:Ui.Song_SonTaGuitarePrereglageSimple}">
                         <ComboBox.ItemTemplate>
                             <DataTemplate x:DataType="vm:SongViewModel+SoundChoice">
-                                <TextBlock Text="{Binding Label, StringFormat='Son : {0}'}"/>
+                                <TextBlock Text="{Binding Label, StringFormat={x:Static r:Ui.Song_SonLabel}}"/>
                             </DataTemplate>
                         </ComboBox.ItemTemplate>
                     </ComboBox>
@@ -448,7 +448,7 @@
                                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" TextAlignment="Center"
                                                ShowButtonSpinner="False" ToolTip.Tip="{x:Static r:Ui.Song_MoletteOuFlechesClavierChanger}"
                                                AutomationProperties.Name="{x:Static r:Ui.Song_PremiereMesureBoucle}"/>
-                                <TextBlock Classes="meta" Text="à" VerticalAlignment="Center"/>
+                                <TextBlock Classes="meta" Text="{x:Static r:Ui.Song_A}" VerticalAlignment="Center"/>
                                 <NumericUpDown Value="{Binding LoopToBar}" Minimum="1" Maximum="{Binding BarCount}" Increment="1"
                                                FormatString="0" Width="50" MinWidth="0" MinHeight="28" Height="28" FontSize="13" Padding="0"
                                                HorizontalContentAlignment="Center" VerticalContentAlignment="Center" TextAlignment="Center"

@@ -3,6 +3,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GuitarTeacher.Core.Import;
 using GuitarTeacher.Core.Settings;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -85,16 +87,16 @@ public sealed partial class AiSettingsViewModel : ViewModelBase
     /// <summary>Where the key of the service shown comes from, in words.</summary>
     public string KeyState => Shown.KeySource switch
     {
-        KeySource.Saved => "Clé enregistrée dans le Gestionnaire d'identifiants de Windows.",
-        KeySource.Environment => $"Clé lue dans la variable d'environnement {AiSetup.KeyVariable(Provider)}.",
-        _ => "Aucune clé pour ce service.",
+        KeySource.Saved => Ui.AiSettingsVm_CleEnregistreeDansGestionnaireIdentifian,
+        KeySource.Environment => Lang.F(Ui.AiSettingsVm_CleLueDansVariableEnvironnement, AiSetup.KeyVariable(Provider)),
+        _ => Ui.AiSettingsVm_AucuneCleService,
     };
 
-    public string KeyHint => HasSavedKey ? "Nouvelle clé (pour remplacer celle enregistrée)" : "Clé d'API";
+    public string KeyHint => HasSavedKey ? Ui.AiSettingsVm_NouvelleCleRemplacerCelleEnregistree : Ui.AiSettingsVm_CleApi;
 
     public string ServiceHint => IsRouter
-        ? "Un routeur compatible OpenAI (POST chat/completions). Son adresse se termine en général par /v1/."
-        : "L'API d'Anthropic, avec ta propre clé (console.anthropic.com).";
+        ? Ui.AiSettingsVm_RouteurCompatibleOpenaiPostChat
+        : Ui.AiSettingsVm_ApiAnthropicAvecTaPropre;
 
     /// <summary>The service a conversion uses now, for the editor and the header of this screen.</summary>
     public string Summary
@@ -102,8 +104,8 @@ public sealed partial class AiSettingsViewModel : ViewModelBase
         get
         {
             var current = AiSetup.Current(store?.Load().Ai ?? new AiSettings(), credentials, environment);
-            string service = current.Provider == AiProvider.Router ? "routeur" : "API Anthropic";
-            return current.IsReady ? $"Conversion par {service}, modèle {current.Model}." : "Aucun modèle d'IA prêt : la conversion est impossible.";
+            string service = current.Provider == AiProvider.Router ? "routeur" : Ui.AiSettingsVm_ApiAnthropic;
+            return current.IsReady ? Lang.F(Ui.AiSettingsVm_ConversionModele, service, current.Model) : Ui.AiSettingsVm_AucunModeleIaPretConversion;
         }
     }
 
@@ -125,7 +127,7 @@ public sealed partial class AiSettingsViewModel : ViewModelBase
     {
         if (IsRouter && !string.IsNullOrWhiteSpace(RouterUrl) && RouterTabTranscriber.BaseAddress(RouterUrl) is null)
         {
-            Report("L'adresse du routeur n'est pas valable : elle doit commencer par https://.", error: true);
+            Report(Ui.AiSettingsVm_AdresseRouteurNEstPas, error: true);
             return;
         }
         try
@@ -135,7 +137,7 @@ public sealed partial class AiSettingsViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            Report($"La clé n'a pas pu être enregistrée dans Windows : {ex.Message}", error: true);
+            Report(Lang.F(Ui.AiSettingsVm_CleNPasPuEtre, ex.Message), error: true);
             return;
         }
         NewKey = "";
@@ -146,7 +148,7 @@ public sealed partial class AiSettingsViewModel : ViewModelBase
         }
         Refresh();
         var choice = Shown;
-        Report(choice.IsReady ? $"Enregistré. {Summary}" : $"Enregistré, mais il manque {(choice.Key is null ? "la clé" : "l'adresse du routeur")}.",
+        Report(choice.IsReady ? Lang.F(Ui.AiSettingsVm_Enregistre, Summary) : (choice.Key is null ? Ui.AiSettingsVm_EnregistreManqueCle : Ui.AiSettingsVm_EnregistreManqueAdresse),
                error: !choice.IsReady);
     }
 
@@ -159,13 +161,13 @@ public sealed partial class AiSettingsViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            Report($"La clé n'a pas pu être retirée : {ex.Message}", error: true);
+            Report(Lang.F(Ui.AiSettingsVm_CleNPasPuEtre2, ex.Message), error: true);
             return;
         }
         Refresh();
         Report(Shown.KeySource == KeySource.Environment
-            ? $"Clé retirée de Windows. La variable {AiSetup.KeyVariable(Provider)} reste utilisée."
-            : "Clé retirée de Windows.", error: false);
+            ? Lang.F(Ui.AiSettingsVm_CleRetireeWindowsVariableReste, AiSetup.KeyVariable(Provider))
+            : Ui.AiSettingsVm_CleRetireeWindows, error: false);
     }
 
     /// <summary>Asks the service for its models (free): checks the address and the key, and fills the list.</summary>
@@ -175,11 +177,11 @@ public sealed partial class AiSettingsViewModel : ViewModelBase
         string? key = !string.IsNullOrWhiteSpace(NewKey) ? NewKey.Trim() : Shown.Key;
         if (key is null)
         {
-            Report("Saisir une clé avant de tester.", error: true);
+            Report(Ui.AiSettingsVm_SaisirCleAvantTester, error: true);
             return;
         }
         IsTesting = true;
-        Report("Test en cours…", error: false);
+        Report(Ui.AiSettingsVm_TestCours, error: false);
         try
         {
             var models = await AiConnectionTest.ListModelsAsync(Provider, RouterUrl, key, handler);
@@ -188,8 +190,8 @@ public sealed partial class AiSettingsViewModel : ViewModelBase
                 Models.Add(id);
             bool served = models.Contains(Model);
             Report(served || models.Count == 0
-                ? $"Connexion réussie : {models.Count} modèles proposés{(served ? $", dont {Model}" : "")}."
-                : $"Connexion réussie, mais le modèle {Model} n'est pas proposé : en choisir un dans la liste.",
+                ? (served ? Lang.F(Ui.AiSettingsVm_ConnexionReussieModelesDont, models.Count, Model) : Lang.F(Ui.AiSettingsVm_ConnexionReussieModeles, models.Count))
+                : Lang.F(Ui.AiSettingsVm_ConnexionReussieMaisModeleN, Model),
                 error: !served && models.Count > 0);
         }
         catch (TranscriptionException ex)

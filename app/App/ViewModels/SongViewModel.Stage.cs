@@ -6,6 +6,8 @@ using GuitarTeacher.Core.Editing;
 using GuitarTeacher.Core.Evaluation;
 using GuitarTeacher.Core.Music;
 using GuitarTeacher.Core.Songs;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -39,7 +41,7 @@ public partial class SongViewModel
 
     // --- Header ---------------------------------------------------------------------------------
 
-    [ObservableProperty] private string songName = "Aucun morceau";
+    [ObservableProperty] private string songName = Ui.SongVm_AucunMorceau;
     [ObservableProperty] private string artistName = "";
 
     /// <summary>Small facts under the title: capo, tempo and bars, tuning.</summary>
@@ -51,18 +53,18 @@ public partial class SongViewModel
         ArtistName = loaded.Artist ?? "";
         HeaderChips.Clear();
         if (loaded.Capo > 0)
-            HeaderChips.Add($"Capo case {loaded.Capo}");
+            HeaderChips.Add(Lang.F(Ui.SongVm_CapoCase, loaded.Capo));
         int bars = Math.Max(1, loaded.Bars.Count == 0 ? 1 : loaded.Bars.Max(b => b.BarIndex) + 1);
         HeaderChips.Add(string.Create(French, $"{loaded.InitialTempo:0} bpm · {bars} mesures"));
         if (SongTuning is { } tuning)
-            HeaderChips.Add(Tunings.NameOf(tuning) is { } name ? $"Accordage {name}" : string.Join(' ', tuning.Select(NoteNames.Name)));
+            HeaderChips.Add(Tunings.NameOf(tuning) is { } name ? Lang.F(Ui.SongVm_AccordageChip, Tunings.Display(name)) : string.Join(' ', tuning.Select(NoteNames.Name)));
     }
 
     /// <summary>The main button: plays full screen, the loop if one is set.</summary>
     public string PlayButtonText => !LoopEnabled ? "Jouer"
-        : PointLoop is not null ? "Jouer la boucle"
-        : LoopFromBar == LoopToBar ? $"Jouer la mesure {LoopFromBar}"
-        : $"Jouer, mesures {LoopFromBar} à {LoopToBar}";
+        : PointLoop is not null ? Ui.SongVm_JouerBoucle
+        : LoopFromBar == LoopToBar ? Lang.F(Ui.SongVm_JouerMesure, LoopFromBar)
+        : Lang.F(Ui.SongVm_JouerMesures, LoopFromBar, LoopToBar);
 
     /// <summary>
     /// Plays full screen: the « Jouer » button of the screen before a session. While the song's tuning
@@ -107,7 +109,7 @@ public partial class SongViewModel
         get
         {
             var (timing, pitch) = ToleranceProfiles.Values(Tolerance);
-            return string.Create(French, $"À temps à ±{timing:0} ms, juste à ±{pitch:0} cents");
+            return Lang.F(Ui.SongVm_TempsMsJusteCents, timing, pitch);
         }
     }
 
@@ -123,7 +125,7 @@ public partial class SongViewModel
     /// <summary>The score as an arc of the ring, in degrees.</summary>
     [ObservableProperty] private double scoreSweep;
 
-    [ObservableProperty] private string scoreCardSubtitle = "Clique sur une note pour t'y placer · Maj + clic : début et fin d'une boucle";
+    [ObservableProperty] private string scoreCardSubtitle = Ui.SongVm_CliqueNoteYPlacerMaj;
 
     /// <summary>The latest faults of the session, in plain words (three at most).</summary>
     public ObservableCollection<Remark> Remarks { get; } = [];
@@ -141,8 +143,8 @@ public partial class SongViewModel
         MissedCount = Results.Count(FaultKind.Missed);
         ScoreSweep = Math.Clamp(Results.ScorePercent, 0, 100) * 3.6;
         ScoreCardSubtitle = HasResults
-            ? $"Séance en cours · {Results.Judged} note{(Results.Judged > 1 ? "s" : "")} jugée{(Results.Judged > 1 ? "s" : "")}, colorées sur la partition"
-            : "Clique sur une note pour t'y placer · Maj + clic : début et fin d'une boucle";
+            ? Lang.F(Results.Judged > 1 ? Ui.SongVm_SeanceCoursNotesJugees : Ui.SongVm_SeanceCoursNoteJugee, Results.Judged)
+            : Ui.SongVm_CliqueNoteYPlacerMaj;
 
         Remarks.Clear();
         if (!HasResults)
@@ -158,7 +160,7 @@ public partial class SongViewModel
         {
             var expected = fault.ExpectedId >= 0 ? song.Events.FirstOrDefault(e => e.Id == fault.ExpectedId) : null;
             int bar = expected?.BarIndex ?? song.Bars.FirstOrDefault(b => fault.Position >= b.StartSeconds && fault.Position < b.EndSeconds)?.BarIndex ?? -1;
-            string where = bar >= 0 ? $"Mesure {bar + 1}" : "Hors mesure";
+            string where = bar >= 0 ? $"Mesure {bar + 1}" : Ui.SongVm_HorsMesure;
             Remarks.Add(new Remark($"{where} : {Phrase(fault.Kind, expected, fault.PlayedMidi, fault.OffsetMs)}", ToneOf(fault.Kind, fault.OffsetMs)));
         }
     }
@@ -182,30 +184,30 @@ public partial class SongViewModel
     /// <summary>What happened to a note, in words: "juste, à temps", "D3 au lieu de E3", "corde 1 (E4) non entendue"...</summary>
     private static string Phrase(FaultKind kind, ExpectedEvent? expected, int playedOrMask, double offsetMs)
     {
-        string Timing(double ms) => string.Create(French, $"{Math.Abs(ms):0} ms {(ms < 0 ? "en avance" : "en retard")}");
+        string Timing(double ms) => Lang.F(ms < 0 ? Ui.SongVm_MsAvance : Ui.SongVm_MsRetard, Math.Abs(ms));
         switch (kind)
         {
             case FaultKind.Correct:
-                return Math.Abs(offsetMs) > OnTimeMs ? $"juste, {Timing(offsetMs)}" : "juste, à temps";
+                return Math.Abs(offsetMs) > OnTimeMs ? $"juste, {Timing(offsetMs)}" : Ui.SongVm_JusteTemps;
             case FaultKind.Early or FaultKind.Late:
-                return $"juste mais {Timing(offsetMs)}";
+                return Lang.F(Ui.SongVm_JusteMais, Timing(offsetMs));
             case FaultKind.Missed:
-                return "oubliée";
+                return Ui.SongVm_Oubliee;
             case FaultKind.Extra:
-                return playedOrMask >= 0 ? $"{NoteNames.Name(playedOrMask)} en trop" : "note en trop";
+                return playedOrMask >= 0 ? Lang.F(Ui.SongVm_Trop, NoteNames.Name(playedOrMask)) : Ui.SongVm_NoteTrop;
             case FaultKind.IncompleteChord when expected is not null:
             {
                 // The engine's field is the mask of the expected notes not heard.
                 var silent = expected.Notes.Where((_, i) => (playedOrMask & (1 << i)) != 0).OrderBy(n => n.String).ToList();
                 if (silent.Count == 0)
-                    return "accord incomplet";
+                    return Ui.SongVm_AccordIncomplet;
                 string strings = string.Join(", ", silent.Select(n => $"{n.String} ({NoteNames.Name(n.Midi)})"));
-                return silent.Count == 1 ? $"corde {strings} non entendue" : $"cordes {strings} non entendues";
+                return silent.Count == 1 ? Lang.F(Ui.SongVm_CordeNonEntendue, strings) : Lang.F(Ui.SongVm_CordesNonEntendues, strings);
             }
             case FaultKind.WrongNote when expected is { Notes.Count: 1 } && playedOrMask >= 0:
-                return $"{NoteNames.Name(playedOrMask)} au lieu de {NoteNames.Name(expected.Notes[0].Midi)}";
+                return Lang.F(Ui.SongVm_Lieu, NoteNames.Name(playedOrMask), NoteNames.Name(expected.Notes[0].Midi));
             default:
-                return "fausse note";
+                return Ui.SongVm_FausseNote;
         }
     }
 
@@ -247,7 +249,7 @@ public partial class SongViewModel
     private void UpdateNowNext(Song song, int index)
     {
         NowText = index >= 0 ? Describe(song.Events[index], index > 0 ? song.Events[index - 1] : null) : "";
-        NextText = index + 1 < song.Events.Count ? Describe(song.Events[index + 1], index >= 0 ? song.Events[index] : null) : "Fin du morceau";
+        NextText = index + 1 < song.Events.Count ? Describe(song.Events[index + 1], index >= 0 ? song.Events[index] : null) : Ui.SongVm_FinMorceau;
     }
 
     /// <summary>
@@ -258,25 +260,25 @@ public partial class SongViewModel
     /// </summary>
     public static string Describe(ExpectedEvent e, ExpectedEvent? previous)
     {
-        static string Place(ExpectedNote n) => $"corde {n.String} {(n.Fret == 0 ? "à vide" : $"case {n.Fret}")}";
+        static string Place(ExpectedNote n) => n.Fret == 0 ? Lang.F(Ui.SongVm_CordeAVide, n.String) : Lang.F(Ui.SongVm_CordeCase, n.String, n.Fret);
         var notes = e.Notes.OrderByDescending(n => n.String).ToList();
         string text = notes.Count switch
         {
             0 => "",
             1 => $"{NoteNames.Name(notes[0].Midi)} · {Place(notes[0])}",
             <= 3 => $"{string.Join(" + ", notes.Select(n => NoteNames.Name(n.Midi)))} · {string.Join(", ", notes.Select(Place))}",
-            _ => $"Accord {Shape(notes)} (de la corde grave à l'aiguë)",
+            _ => Lang.F(Ui.SongVm_AccordCordeGraveAigue, Shape(notes)),
         };
         if (e.Techniques.HasFlag(Technique.HammerPull))
         {
             var from = previous?.Notes.FirstOrDefault(p => notes.Any(n => n.String == p.String));
             var to = from is null ? null : notes.First(n => n.String == from.String);
-            text += from is not null && to!.Midi < from.Midi ? " · pull-off (sans repiquer)" : " · hammer-on (sans repiquer)";
+            text += from is not null && to!.Midi < from.Midi ? Ui.SongVm_PullOffSansRepiquer : Ui.SongVm_HammerOnSansRepiquer;
         }
         else if (e.Techniques.HasFlag(Technique.Slide))
-            text += " · glissé";
+            text += Ui.SongVm_Glisse;
         else if (e.Techniques.HasFlag(Technique.Bend))
-            text += " · tiré";
+            text += Ui.SongVm_Tire;
         return text;
     }
 

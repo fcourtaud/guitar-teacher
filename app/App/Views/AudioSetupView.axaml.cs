@@ -2,6 +2,8 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using GuitarTeacher.App.ViewModels;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.Views;
 
@@ -21,9 +23,9 @@ public partial class AudioSetupView : UserControl
 
         var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Fichier WAV à rejouer comme entrée guitare",
+            Title = Ui.AudioSetupViewCs_FichierWavRejouerCommeEntree,
             AllowMultiple = false,
-            FileTypeFilter = [new FilePickerFileType("Fichiers WAV") { Patterns = ["*.wav"] }],
+            FileTypeFilter = [new FilePickerFileType(Ui.AudioSetupViewCs_FichiersWav) { Patterns = ["*.wav"] }],
         });
         if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)
             vm.SimulateInput(path);

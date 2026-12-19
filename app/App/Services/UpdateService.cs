@@ -1,6 +1,8 @@
 using System.Reflection;
 using GuitarTeacher.Core.Settings;
 using Velopack;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.Services;
 
@@ -121,7 +123,7 @@ public static class StartupUpdate
         if (await Task.WhenAny(check, Task.Delay(timeout)).ConfigureAwait(false) != check)
         {
             cancel.Cancel();
-            return new UpdateCheck(UpdateState.Failed, Error: "délai dépassé");
+            return new UpdateCheck(UpdateState.Failed, Error: Ui.UpdateService_DelaiDepasse);
         }
         try
         {
@@ -129,7 +131,7 @@ public static class StartupUpdate
         }
         catch (OperationCanceledException)
         {
-            return new UpdateCheck(UpdateState.Failed, Error: "annulé");
+            return new UpdateCheck(UpdateState.Failed, Error: Ui.UpdateService_Annule);
         }
     }
 }

@@ -7,7 +7,8 @@ namespace GuitarTeacher.App.Services;
 /// <c>--play</c> starts playing the song (<c>--wait-mode</c>: waiting on each note),
 /// <c>--calibrate</c> / <c>--verify</c> start the latency calibration,
 /// <c>--import file.pdf</c> opens a sheet in the import tab,
-/// <c>--full-screen</c> plays the opened song full screen (lot 18).
+/// <c>--full-screen</c> plays the opened song full screen (lot 18),
+/// <c>--lang fr|en|de|es</c> shows the app in that language without keeping it (lot 22, read in Program).
 /// </summary>
 public sealed record CommandLineOptions(string? Tab, string? SimulateInput, string? OpenSong = null, bool Play = false,
                                         bool Calibrate = false, bool Verify = false, bool WaitMode = false)

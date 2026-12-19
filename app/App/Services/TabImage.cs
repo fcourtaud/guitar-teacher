@@ -2,6 +2,8 @@ using AlphaSkia;
 using AlphaTab.Model;
 using BridgeImage = AlphaTab.Platform.Skia.AlphaSkiaBridge.AlphaSkiaImage;
 using AlphaTab.Rendering;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.Services;
 
@@ -45,9 +47,9 @@ public static class TabImage
             renderer.Error.On(e => error = e);
             renderer.RenderScore(score, [trackIndex]);
             if (error is not null)
-                throw new InvalidOperationException($"Rendu de la tablature impossible : {error.Message}");
+                throw new InvalidOperationException(Lang.F(Ui.TabImage_RenduTablatureImpossible, error.Message));
             if (totalWidth < 1 || totalHeight < 1)
-                throw new InvalidOperationException("Rendu de la tablature vide.");
+                throw new InvalidOperationException(Ui.TabImage_RenduTablatureVide);
 
             using var canvas = new AlphaSkiaCanvas();
             canvas.BeginRender((int)Math.Ceiling(totalWidth), (int)Math.Ceiling(totalHeight), 1);
@@ -55,8 +57,8 @@ public static class TabImage
             canvas.FillRect(0, 0, (float)totalWidth, (float)totalHeight);
             foreach (var part in parts)
                 canvas.DrawImage(part.Image.Image, (float)part.X, (float)part.Y, (float)part.Width, (float)part.Height);
-            using var result = canvas.EndRender() ?? throw new InvalidOperationException("Rendu de la tablature vide.");
-            return result.ToPng() ?? throw new InvalidOperationException("Image de tablature vide.");
+            using var result = canvas.EndRender() ?? throw new InvalidOperationException(Ui.TabImage_RenduTablatureVide);
+            return result.ToPng() ?? throw new InvalidOperationException(Ui.TabImage_ImageTablatureVide);
         }
         finally
         {

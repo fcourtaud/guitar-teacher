@@ -135,6 +135,20 @@
                                 <TextBlock Classes="meta" TextWrapping="Wrap" FontSize="12"
                                            Text="{x:Static r:Ui.Main_VertJusteCorailFauxNe}"/>
                                 <Border Height="1" Background="{StaticResource GtDivider}"/>
+                                <!-- Lot 22: the language of the interface, applied at the next start. -->
+                                <StackPanel Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                        <TextBlock Text="{x:Static r:Ui.Main_Langue}" FontWeight="SemiBold" Foreground="{StaticResource GtTitle}" VerticalAlignment="Center"/>
+                                        <ComboBox Grid.Column="1" MinWidth="190" ItemsSource="{Binding Appearance.Languages}" SelectedItem="{Binding Appearance.SelectedLanguage}"
+                                                  AutomationProperties.Name="{x:Static r:Ui.Main_Langue}"/>
+                                    </Grid>
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" IsVisible="{Binding Appearance.LanguageChanged}">
+                                        <TextBlock Classes="meta" TextWrapping="Wrap" FontSize="12" VerticalAlignment="Center"
+                                                   Text="{x:Static r:Ui.Main_LangueProchainLancement}"/>
+                                        <Button Grid.Column="1" Content="{x:Static r:Ui.Main_RelancerMaintenant}" Command="{Binding Appearance.RestartCommand}"/>
+                                    </Grid>
+                                </StackPanel>
+                                <Border Height="1" Background="{StaticResource GtDivider}"/>
                                 <!-- Lot 20: the update checks can be turned off (privacy). -->
                                 <StackPanel Spacing="6">
                                     <Grid ColumnDefinitions="*,Auto">
@@ -155,6 +169,17 @@
 
                 <!-- Audio at the bottom, with the state of the audio interface; the contributor mode under it. -->
                 <StackPanel DockPanel.Dock="Bottom" Spacing="8">
+                    <!-- Lot 22: the help of the current screen, on the web site, in the language of the app (F1). -->
+                    <Button Classes="nav" Command="{Binding OpenHelpCommand}" Padding="0,4" MinHeight="0"
+                            AutomationProperties.Name="{x:Static r:Ui.Main_Aide}" ToolTip.Tip="{x:Static r:Ui.Main_AideEcranF1}">
+                        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                            <Border Width="20" Height="20" CornerRadius="10" BorderThickness="1.6" BorderBrush="{StaticResource GtMuted}">
+                                <TextBlock Text="?" FontSize="12" FontWeight="Bold" Foreground="{StaticResource GtMuted}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Classes="nom" Text="{x:Static r:Ui.Main_Aide}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                     <Button Classes="nav" Classes.courant="{Binding IsAudioScreen}" Command="{Binding SelectScreenCommand}" CommandParameter="2"
                             IsEnabled="{Binding EngineAvailable}" AutomationProperties.Name="{x:Static r:Ui.Main_Audio}">
                         <ToolTip.Tip>

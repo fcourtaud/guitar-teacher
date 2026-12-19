@@ -6,6 +6,8 @@ using GuitarTeacher.Core.Import;
 using GuitarTeacher.Core.History;
 using GuitarTeacher.Core.Settings;
 using GuitarTeacher.Interop;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -88,12 +90,12 @@ public sealed partial class ContributorViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            Report($"Le code n'a pas pu être enregistré : {ex.Message}", error: true);
+            Report(Lang.F(Ui.ContributorVm_CodeNPasPuEtre, ex.Message), error: true);
             return;
         }
         NewCode = "";
         HasCode = true;
-        Report("Code enregistré dans le Gestionnaire d'identifiants de Windows.", error: false);
+        Report(Ui.ContributorVm_CodeEnregistreDansGestionnaireIdentifian, error: false);
     }
 
     [RelayCommand]
@@ -105,12 +107,12 @@ public sealed partial class ContributorViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
-            Report($"Le code n'a pas pu être retiré : {ex.Message}", error: true);
+            Report(Lang.F(Ui.ContributorVm_CodeNPasPuEtre2, ex.Message), error: true);
             return;
         }
         HasCode = false;
         AutoUpload = false;
-        Report("Code retiré : plus aucun envoi automatique.", error: false);
+        Report(Ui.ContributorVm_CodeRetirePlusAucunEnvoi, error: false);
     }
 
     /// <summary>Asks the depot whether the code (typed, else saved) is known. Sends nothing.</summary>
@@ -120,12 +122,12 @@ public sealed partial class ContributorViewModel : ObservableObject
         string? code = !string.IsNullOrWhiteSpace(NewCode) ? NewCode.Trim() : SafeRead();
         if (code is null)
         {
-            Report("Saisir le code remis par le développeur.", error: true);
+            Report(Ui.ContributorVm_SaisirCodeRemisDeveloppeur, error: true);
             return;
         }
-        Report("Test en cours…", error: false);
+        Report(Ui.ContributorVm_TestCours, error: false);
         string? problem = await Uploader.PingAsync(code);
-        Report(problem ?? "Code reconnu par le serveur.", error: problem is not null);
+        Report(problem ?? Ui.ContributorVm_CodeReconnuServeur, error: problem is not null);
     }
 
     private string? SafeRead()
@@ -150,7 +152,7 @@ public sealed partial class ContributorViewModel : ObservableObject
             return;
         sending = new CancellationTokenSource();
         IsSending = true;
-        Report("Envoi au développeur…", error: false);
+        Report(Ui.ContributorVm_EnvoiDeveloppeur, error: false);
         try
         {
             var round = await Uploader.SendPendingAsync(sending.Token);
@@ -200,19 +202,18 @@ public sealed partial class ContributorViewModel : ObservableObject
         PendingCount = Recorder.PendingSessions().Count;
         PendingText = PendingCount switch
         {
-            _ when AutoUpload && HasCode => $"Envoi automatique : {Plural(uploaded, "séance envoyée", "séances envoyées")}, {PendingCount} en attente.",
-            0 when Enabled => "Chaque séance de l'écran Morceau est enregistrée. Aucune à envoyer.",
-            0 => "Mode contributeur coupé : rien n'est enregistré.",
-            1 => "1 séance à envoyer : « Exporter pour le développeur ».",
-            var n => $"{n} séances à envoyer : « Exporter pour le développeur ».",
+            _ when AutoUpload && HasCode => Lang.F(uploaded <= 1 ? Ui.ContributorVm_EnvoiAutoSeance : Ui.ContributorVm_EnvoiAutoSeances, uploaded, PendingCount),
+            0 when Enabled => Ui.ContributorVm_ChaqueSeanceEcranMorceauEst,
+            0 => Ui.ContributorVm_ModeContributeurCoupeRienN,
+            1 => Ui.ContributorVm_1SeanceEnvoyerExporterDeveloppeur,
+            var n => Lang.F(Ui.ContributorVm_SeancesEnvoyerExporterDeveloppeur, n),
         };
     }
 
     /// <summary>The code field's hint: whether a code is already kept.</summary>
     public static Avalonia.Data.Converters.IValueConverter CodeWatermark { get; } =
-        new Avalonia.Data.Converters.FuncValueConverter<bool, string>(has => has ? "Code enregistré (saisir pour le remplacer)" : "Coller le code ici");
+        new Avalonia.Data.Converters.FuncValueConverter<bool, string>(has => has ? Ui.ContributorVm_CodeEnregistreSaisirRemplacer : Ui.ContributorVm_CollerCodeIci);
 
-    private static string Plural(int n, string one, string many) => n <= 1 ? $"{n} {one}" : $"{n} {many}";
 
     [RelayCommand(CanExecute = nameof(CanExport))]
     private void Export()
@@ -221,7 +222,7 @@ public sealed partial class ContributorViewModel : ObservableObject
         {
             if (Recorder.Export(exportFolder()) is not { } zip)
                 return;
-            PendingText = $"Écrit sur le Bureau : {Path.GetFileName(zip)}. À remettre au développeur.";
+            PendingText = Lang.F(Ui.ContributorVm_EcritBureauRemettreDeveloppeur, Path.GetFileName(zip));
             try
             {
                 Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{zip}\"") { UseShellExecute = true });
@@ -233,7 +234,7 @@ public sealed partial class ContributorViewModel : ObservableObject
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            PendingText = $"Export impossible : {ex.Message}";
+            PendingText = Lang.F(Ui.ContributorVm_ExportImpossible, ex.Message);
         }
     }
 

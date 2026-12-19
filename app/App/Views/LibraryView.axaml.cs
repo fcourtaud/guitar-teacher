@@ -4,6 +4,8 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using GuitarTeacher.App.ViewModels;
 using GuitarTeacher.Core.Songs;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.Views;
 
@@ -60,7 +62,7 @@ public partial class LibraryView : UserControl
             return;
         var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Ajouter des morceaux à la bibliothèque",
+            Title = Ui.LibraryViewCs_AjouterMorceauxBibliotheque,
             AllowMultiple = true,
             FileTypeFilter =
             [

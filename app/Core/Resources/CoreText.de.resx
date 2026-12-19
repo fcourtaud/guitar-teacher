@@ -4,4 +4,69 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AiConnectionTest_AdresseIntrouvableVerifierAdresseRouteur" xml:space="preserve"><value>Adresse nicht gefunden: Prüf die Adresse des Routers (sie endet oft auf /v1/).</value></data>
+  <data name="AiConnectionTest_AdresseRouteurNEstPas" xml:space="preserve"><value>Die Adresse des Routers ist ungültig: Sie muss mit https:// beginnen.</value></data>
+  <data name="AiConnectionTest_CleRefuseeServiceVerifierCle" xml:space="preserve"><value>Schlüssel vom Dienst abgelehnt: Prüf den Schlüssel.</value></data>
+  <data name="AiConnectionTest_ServiceEstInjoignable" xml:space="preserve"><value>Der Dienst ist nicht erreichbar: {0}</value></data>
+  <data name="AiConnectionTest_ServiceNPasReponduDans" xml:space="preserve"><value>Der Dienst hat nicht innerhalb von 20 Sekunden geantwortet.</value></data>
+  <data name="AiConnectionTest_ServiceReponduHttp" xml:space="preserve"><value>Der Dienst hat mit HTTP {0} geantwortet.</value></data>
+  <data name="AiConnectionTest_ServiceReponduMaisPasAvec" xml:space="preserve"><value>Der Dienst hat geantwortet, aber nicht mit einer Modellliste: Ist das die richtige Adresse?</value></data>
+  <data name="AlphaTexCheck_AucuneNoteJouerDansTablature" xml:space="preserve"><value>Keine spielbare Note in der Tabulatur.</value></data>
+  <data name="AlphaTexCheck_TexteVide" xml:space="preserve"><value>Leerer Text.</value></data>
+  <data name="ClaudeTabTranscriber_AppelModeleImpossible" xml:space="preserve"><value>Das Modell konnte nicht aufgerufen werden: {0}</value></data>
+  <data name="ClaudeTabTranscriber_ModeleRefuseTraiterDocument" xml:space="preserve"><value>Das Modell hat die Verarbeitung dieses Dokuments abgelehnt.</value></data>
+  <data name="ClaudeTabTranscriber_ReponseModeleTropLongueCoupee" xml:space="preserve"><value>Die Antwort des Modells ist zu lang (abgeschnitten): Versuch es mit weniger Seiten.</value></data>
+  <data name="GuitarSamples_FormatWavNonLuBits" xml:space="preserve"><value>WAV-Format nicht gelesen ({0}, {1} Bit).</value></data>
+  <data name="GuitarSamples_PartitionJoueeAvec" xml:space="preserve"><value>Noten gespielt mit {0} FreePats-Gitarrentönen ({1} bis {2}), bis zu 7 Halbtöne transponiert; darüber hinaus eine synthetische Saite.</value></data>
+  <data name="GuitarSamples_PartitionJoueeCordeSynthetiqueBanque" xml:space="preserve"><value>Noten werden mit einer synthetischen Saite gespielt: FreePats-Bank fehlt (siehe docs/lots/LOT-08.md).</value></data>
+  <data name="GuitarSamples_PasFichierWav" xml:space="preserve"><value>Keine WAV-Datei.</value></data>
+  <data name="GuitarSamples_WavSansDonnees" xml:space="preserve"><value>WAV ohne Daten.</value></data>
+  <data name="GuitarSamples_WavSansFormat" xml:space="preserve"><value>WAV ohne Format.</value></data>
+  <data name="GuitarSounds_Clair" xml:space="preserve"><value>Clean</value></data>
+  <data name="GuitarSounds_Crunch" xml:space="preserve"><value>Crunch</value></data>
+  <data name="GuitarSounds_Sature" xml:space="preserve"><value>Verzerrt</value></data>
+  <data name="GuitarSounds_Solo" xml:space="preserve"><value>Solo</value></data>
+  <data name="Progress_DerniereSeanceTempoMorceauIl" xml:space="preserve"><value>Letzte Session mit {0} im Originaltempo: Das Stück sitzt.</value></data>
+  <data name="Progress_DerniereSeanceTempoResteTempo" xml:space="preserve"><value>Letzte Session mit {0} bei {1} % Tempo. Bleib bei diesem Tempo, bis du über 90 % kommst, dann werde 10 % schneller.</value></data>
+  <data name="Progress_DerniereSeanceTempoTuPeux" xml:space="preserve"><value>Letzte Session mit {0} bei {1} % Tempo: Du kannst auf {2} % gehen.</value></data>
+  <data name="Progress_DesAccordsIncomplets" xml:space="preserve"><value>unvollständige Akkorde</value></data>
+  <data name="Progress_DesFaussesNotes" xml:space="preserve"><value>falsche Noten</value></data>
+  <data name="Progress_DesNotesEnTrop" xml:space="preserve"><value>überzählige Noten</value></data>
+  <data name="Progress_DesNotesOubliees" xml:space="preserve"><value>ausgelassene Noten</value></data>
+  <data name="Progress_DureeHeures" xml:space="preserve"><value>{0} Std. {1:00}</value></data>
+  <data name="Progress_DureeMin" xml:space="preserve"><value>{0} Min.</value></data>
+  <data name="Progress_HorsDuTemps" xml:space="preserve"><value>nicht im Takt</value></data>
+  <data name="Progress_NFaute" xml:space="preserve"><value>{0} Fehler</value></data>
+  <data name="Progress_NFautes" xml:space="preserve"><value>{0} Fehler</value></data>
+  <data name="Progress_PasEncoreSeance" xml:space="preserve"><value>Noch keine Session.</value></data>
+  <data name="Progress_Seances" xml:space="preserve"><value>Von {0:0} % auf {1:0} % in {2} Sessions{3}.</value></data>
+  <data name="Progress_SeuleSeanceInstant" xml:space="preserve"><value>Bisher nur eine Session: {0:0} %{1}.</value></data>
+  <data name="Progress_Tempo" xml:space="preserve"><value>, bei {0} % Tempo</value></data>
+  <data name="Progress_TotalSurtout" xml:space="preserve"><value>{0}, vor allem {1}</value></data>
+  <data name="RouterTabTranscriber_ChoisirModeleServiRouteurDans" xml:space="preserve"><value> Wähl in der Variable {0} ein Modell, das der Router anbietet.</value></data>
+  <data name="RouterTabTranscriber_ForfaitCetteCleEstEpuise" xml:space="preserve"><value> Das Kontingent dieses Schlüssels ist aufgebraucht.</value></data>
+  <data name="RouterTabTranscriber_ModeleNRienRepondu" xml:space="preserve"><value>Das Modell hat nichts geantwortet.</value></data>
+  <data name="RouterTabTranscriber_ModeleRefuseTraiterDocument" xml:space="preserve"><value>Das Modell hat die Verarbeitung dieses Dokuments abgelehnt.</value></data>
+  <data name="RouterTabTranscriber_PagesPartitionNOntPas" xml:space="preserve"><value>Die Seiten der Noten konnten nicht in Bilder umgewandelt werden.</value></data>
+  <data name="RouterTabTranscriber_ReponseModeleTropLongueCoupee" xml:space="preserve"><value>Die Antwort des Modells ist zu lang (abgeschnitten): Versuch es mit weniger Seiten.</value></data>
+  <data name="RouterTabTranscriber_RouteurEstInjoignable" xml:space="preserve"><value>Der Router ist nicht erreichbar: {0}</value></data>
+  <data name="RouterTabTranscriber_RouteurNPasReponduDans" xml:space="preserve"><value>Der Router hat nicht rechtzeitig geantwortet (10 Minuten).</value></data>
+  <data name="RouterTabTranscriber_VerifierCleDansVariable" xml:space="preserve"><value> Prüf den Schlüssel in der Variable {0}.</value></data>
+  <data name="Router_Erreur" xml:space="preserve"><value>Fehler</value></data>
+  <data name="Router_ModeleArreteReponse" xml:space="preserve"><value>Das Modell hat mitten in der Antwort aufgehört: {0}.</value></data>
+  <data name="Router_RouteurRefuseDemande" xml:space="preserve"><value>Der Router hat die Anfrage abgelehnt (HTTP {0}): {1}.{2}</value></data>
+  <data name="Router_SansDetail" xml:space="preserve"><value>ohne Details</value></data>
+  <data name="SongLoader_AucunePisteGuitareTablatureDans" xml:space="preserve"><value>Keine Gitarrenspur (Tabulatur) in dieser Datei.</value></data>
+  <data name="SongLoader_FichierIllisible" xml:space="preserve"><value>Datei nicht lesbar: {0}</value></data>
+  <data name="TabImporter_CorrectionErreursSyntaxeEssai" xml:space="preserve"><value>Syntaxfehler werden korrigiert (Versuch {0})…</value></data>
+  <data name="TabImporter_FormatsAcceptesPdfPngJpeg" xml:space="preserve"><value>Akzeptierte Formate: PDF, PNG, JPEG.</value></data>
+  <data name="TabImporter_LecturePartitionModele" xml:space="preserve"><value>Das Modell liest die Noten…</value></data>
+  <data name="TabWriter_MesureNonPriseCharge" xml:space="preserve"><value>Taktart nicht unterstützt.</value></data>
+  <data name="ThemePalette_CouleurAttenduRrvvbb" xml:space="preserve"><value>Farbe „{0}“: #RRGGBB erwartet.</value></data>
+  <data name="Tolerance_Debutant" xml:space="preserve"><value>Anfänger (±120 ms, ±45 Cent)</value></data>
+  <data name="Tolerance_Exigeant" xml:space="preserve"><value>Anspruchsvoll (±50 ms, ±20 Cent)</value></data>
+  <data name="Tolerance_Normal" xml:space="preserve"><value>Normal (±80 ms, ±30 Cent)</value></data>
+  <data name="Tunings_DemiTonPlusBas" xml:space="preserve"><value>einen Halbton tiefer</value></data>
+  <data name="Tunings_Standard" xml:space="preserve"><value>Standard</value></data>
+  <data name="Tunings_TonPlusBas" xml:space="preserve"><value>einen Ganzton tiefer</value></data>
 </root>

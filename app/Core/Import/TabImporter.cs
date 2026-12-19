@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using GuitarTeacher.Core.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.Core.Import;
 
@@ -12,7 +14,7 @@ public sealed record ImportDocument(string Path, byte[] Bytes, string MediaType)
             ".pdf" => "application/pdf",
             ".png" => "image/png",
             ".jpg" or ".jpeg" => "image/jpeg",
-            _ => throw new NotSupportedException("Formats acceptés : PDF, PNG, JPEG."),
+            _ => throw new NotSupportedException(CoreText.TabImporter_FormatsAcceptesPdfPngJpeg),
         };
         return new ImportDocument(path, File.ReadAllBytes(path), mediaType);
     }
@@ -51,7 +53,7 @@ public sealed class TabImporter(ITabTranscriber transcriber, int maxAttempts = 3
         var rejected = new List<TranscriptionAttempt>();
         for (int attempt = 1; ; attempt++)
         {
-            progress?.Report(attempt == 1 ? "Lecture de la partition par le modèle…" : $"Correction des erreurs de syntaxe (essai {attempt})…");
+            progress?.Report(attempt == 1 ? CoreText.TabImporter_LecturePartitionModele : Lang.F(CoreText.TabImporter_CorrectionErreursSyntaxeEssai, attempt));
             string answer = await transcriber.TranscribeAsync(document, rejected, cancellation).ConfigureAwait(false);
             string alphaTex = ExtractAlphaTex(answer);
             var check = await Task.Run(() => AlphaTexCheck.Check(alphaTex, Path.ChangeExtension(document.Path, ".tex")), cancellation)

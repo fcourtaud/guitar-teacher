@@ -10,6 +10,8 @@ using GuitarTeacher.Core.History;
 using GuitarTeacher.Core.Import;
 using GuitarTeacher.Core.Settings;
 using GuitarTeacher.Interop;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App;
 
@@ -58,6 +60,13 @@ public partial class App : Application
             Services.ThemeService.Apply(Core.Settings.ThemePalette.From(theme, light));
         var viewModel = CreateMainViewModel();
         viewModel.Appearance = new AppearanceViewModel(appearanceStore);
+        // Lot 22: a new language shows after a restart; the new process waits for this one to end.
+        viewModel.Appearance.RestartRequested += () =>
+        {
+            if (Environment.ProcessPath is { } exe)
+                System.Diagnostics.Process.Start(exe, Program.RestartArgument);
+            desktop.MainWindow?.Close();
+        };
         desktop.MainWindow = new MainWindow { DataContext = viewModel };
         _ = StartMcpAsync(viewModel);
         desktop.Exit += (_, _) =>
@@ -171,7 +180,7 @@ public partial class App : Application
             && Environment.GetCommandLineArgs().ElementAtOrDefault(draftAt + 1) is { } draft)
         {
             viewModel.SelectedTabIndex = MainWindowViewModel.TabNames.ToList().IndexOf("import");
-            _ = viewModel.Import.OpenDraftAsync(Path.GetFullPath(draft), "Brouillon de l'enregistrement : corriger les notes dans le texte (le rendu suit), puis « Jouer ce morceau ».");
+            _ = viewModel.Import.OpenDraftAsync(Path.GetFullPath(draft), Ui.AppCs_BrouillonEnregistrementCorrigerNotesDans);
         }
         if (options.ThemeLater is { } later)
             Avalonia.Threading.DispatcherTimer.RunOnce(
@@ -276,7 +285,7 @@ public partial class App : Application
         {
             // Songs still work without the engine; tuner and audio tabs are disabled.
             var songOnly = new SongViewModel { History = history, Library = history };
-            return new MainWindowViewModel($"Moteur indisponible : {ex.Message}", null, null, songOnly, new HistoryViewModel(history),
+            return new MainWindowViewModel(Lang.F(Ui.AppCs_MoteurIndisponible, ex.Message), null, null, songOnly, new HistoryViewModel(history),
                                            CreateImport(), new LibraryViewModel(history), aiSettings: CreateAiSettings());
         }
     }
@@ -292,11 +301,11 @@ public partial class App : Application
         {
             var practice = new PracticeTools(viewModel.Song, new AvaloniaUiInvoker(), viewModel.ShowSong);
             mcp = await McpServerHost.StartAsync(settings.Port, tools, practice);
-            viewModel.Import.RemoteControl = $"Pilotable par Claude : {mcp.Address}";
+            viewModel.Import.RemoteControl = Lang.F(Ui.AppCs_PilotableClaude, mcp.Address);
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.Net.Sockets.SocketException)
         {
-            viewModel.Import.RemoteControl = $"Pilotage par Claude indisponible : {ex.Message} (port réglable dans settings.json, « Mcp »).";
+            viewModel.Import.RemoteControl = Lang.F(Ui.AppCs_PilotageClaudeIndisponiblePortReglable, ex.Message);
         }
     }
 

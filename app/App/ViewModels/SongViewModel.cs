@@ -12,6 +12,8 @@ using GuitarTeacher.Core.Music;
 using GuitarTeacher.Core.Settings;
 using GuitarTeacher.Core.Songs;
 using GuitarTeacher.Interop;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -22,7 +24,7 @@ namespace GuitarTeacher.App.ViewModels;
 /// </summary>
 public partial class SongViewModel : ViewModelBase
 {
-    private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
+    private static CultureInfo French => CultureInfo.CurrentCulture;
     private static readonly Stopwatch Host = Stopwatch.StartNew();
 
     private readonly ITransport? transport;
@@ -134,7 +136,7 @@ public partial class SongViewModel : ViewModelBase
     /// <summary>Raised with the song's tuning (from string 1) once the guitar is checked in tune with it.</summary>
     public event Action<IReadOnlyList<int>>? TuningVerified;
 
-    private string SongTuningName => SongTuning is { } t ? Tunings.NameOf(t) ?? string.Join(' ', t.Select(NoteNames.Name)) : "";
+    private string SongTuningName => SongTuning is { } t ? (Tunings.NameOf(t) is { } known ? Tunings.Display(known) : null) ?? string.Join(' ', t.Select(NoteNames.Name)) : "";
 
     /// <summary>The tuning of the open song was checked or skipped: not asked again until another song opens.</summary>
     private bool tuningSettled;
@@ -178,12 +180,12 @@ public partial class SongViewModel : ViewModelBase
         if (check.Faulty is { } faulty)
         {
             int cents = (int)Math.Round(Math.Abs(check.FaultyCents));
-            TuningCheckText = $"Corde {count - faulty} ({NoteNames.Name(check.LowToHigh[faulty])}) trop {(check.FaultyCents > 0 ? "haute" : "basse")} "
-                            + $"de {cents} cents : accorde-la, puis « Revérifier ».";
+            TuningCheckText = Lang.F(check.FaultyCents > 0 ? Ui.SongVm_CordeTropHaute : Ui.SongVm_CordeTropBasse,
+                                     count - faulty, NoteNames.Name(check.LowToHigh[faulty]), cents);
         }
         else if (!check.Done)
-            TuningCheckText = $"Avant de jouer, l'accordage du morceau ({SongTuningName}) : joue la corde {count - check.Current} à vide "
-                            + $"({NoteNames.Name(check.LowToHigh[check.Current])}) et laisse-la sonner.";
+            TuningCheckText = Lang.F(Ui.SongVm_AvantJouerAccordage, SongTuningName, count - check.Current,
+                                     NoteNames.Name(check.LowToHigh[check.Current]));
     }
 
     private void OnTuningPitch(in GtEvent e)
@@ -239,8 +241,8 @@ public partial class SongViewModel : ViewModelBase
         LibraryRequested?.Invoke();
     }
 
-    [ObservableProperty] private string title = "Aucun morceau";
-    [ObservableProperty] private string details = "Ouvrir un fichier Guitar Pro (.gp, .gp3 à .gp5, .gpx) ou alphaTex (.tex).";
+    [ObservableProperty] private string title = Ui.SongVm_AucunMorceau;
+    [ObservableProperty] private string details = Ui.SongVm_OuvrirFichierGuitarProGp;
     [ObservableProperty] private string? error;
     [ObservableProperty] private bool isRendering;
     [ObservableProperty]
@@ -337,14 +339,14 @@ public partial class SongViewModel : ViewModelBase
 
     /// <summary>Next to « Sans capo »: where the capo goes, or what playing without it changes.</summary>
     public string CapoText => fileSong is not { Capo: > 0 } s ? ""
-        : WithoutCapo ? $"le morceau sonne {Semitones(s.Capo)} plus bas"
-        : $"capo en case {s.Capo}";
+        : WithoutCapo ? Lang.F(Ui.SongVm_MorceauSonnePlusBas, Semitones(s.Capo))
+        : Lang.F(Ui.SongVm_CapoCase2, s.Capo);
 
-    private static string Semitones(int n) => n == 1 ? "un demi-ton" : $"{n} demi-tons";
+    private static string Semitones(int n) => n == 1 ? Ui.SongVm_DemiTon : $"{n} demi-tons";
 
     /// <summary>What the folded settings are set to.</summary>
     public string SettingsSummary => string.Create(French, $"Tempo {TempoPercent} % · {ToleranceProfiles.Label(Tolerance)}")
-                                     + (HasCapo && WithoutCapo ? " · sans capo" : "");
+                                     + (HasCapo && WithoutCapo ? Ui.SongVm_SansCapo : "");
 
     [RelayCommand]
     private void ToggleEvents() => ShowEvents = !ShowEvents;
@@ -371,29 +373,29 @@ public partial class SongViewModel : ViewModelBase
 
     public string ReportTitle => Report is { } r
         ? string.Create(French, $"{r.SongTitle} · tempo {r.Session.TempoPercent} % · {r.Session.DurationSeconds / 60:0.0} min")
-          + (r.Session.LoopFromBar is { } from ? $" · boucle mesures {from} à {r.Session.LoopToBar}" : "")
+          + (r.Session.LoopFromBar is { } from ? Lang.F(Ui.SongVm_BoucleMesures, from, r.Session.LoopToBar) : "")
         : "";
 
     public string ReportScore => Report is { } r ? string.Create(French, $"{r.Session.Score:0} %") : "";
 
     public string ReportCounts => Report is { } r
-        ? $"Justes {r.Session.Correct} · fausses {r.Session.Wrong} · décalées {r.Session.Timing} · oubliées {r.Session.Missed} · en trop {r.Session.Extra}"
-          + (r.Session.Incomplete > 0 ? $" · accords incomplets {r.Session.Incomplete}" : "")
+        ? Lang.F(Ui.SongVm_JustesFaussesDecaleesOublieesTrop, r.Session.Correct, r.Session.Wrong, r.Session.Timing, r.Session.Missed, r.Session.Extra)
+          + (r.Session.Incomplete > 0 ? Lang.F(Ui.SongVm_AccordsIncomplets, r.Session.Incomplete) : "")
         : "";
 
     public string ReportComparison => Report switch
     {
         null => "",
-        { PreviousBest: null } => "Première séance enregistrée sur ce morceau.",
-        { PreviousBest: { } best } r => string.Create(French,
-            $"Meilleur score avant cette séance : {best:0} % ({Difference(r.Session.Score - best)}) sur {r.PreviousSessions} séance{(r.PreviousSessions > 1 ? "s" : "")}."),
+        { PreviousBest: null } => Ui.SongVm_PremiereSeanceEnregistreeMorceau,
+        { PreviousBest: { } best } r => Lang.F(r.PreviousSessions > 1 ? Ui.SongVm_MeilleurScoreAvantSeances : Ui.SongVm_MeilleurScoreAvantSeance,
+            best, Difference(r.Session.Score - best), r.PreviousSessions),
     };
 
     private static string Difference(double points) => Math.Round(points) switch
     {
-        0 => "score égalé",
-        > 0 => string.Create(French, $"+{points:0} points"),
-        _ => string.Create(French, $"{points:0} points"),
+        0 => Ui.SongVm_ScoreEgale,
+        > 0 => Lang.F(Ui.SongVm_PlusPoints, points),
+        _ => Lang.F(Ui.SongVm_Points, points),
     };
 
     public IReadOnlyList<WorstBarLine> ReportWorstBars =>
@@ -457,7 +459,7 @@ public partial class SongViewModel : ViewModelBase
         {
             // The song still plays from its file; only the library copy failed.
             bool opened = Open(path);
-            Error = $"Morceau ouvert, mais pas ajouté à la bibliothèque : {ex.Message}";
+            Error = Lang.F(Ui.SongVm_MorceauOuvertMaisPasAjoute, ex.Message);
             return opened;
         }
         LibraryChanged?.Invoke();
@@ -505,8 +507,7 @@ public partial class SongViewModel : ViewModelBase
         StartTuningCheck();
         Title = string.IsNullOrEmpty(loaded.Artist) ? loaded.Title : $"{loaded.Title} — {loaded.Artist}";
         SetSongHeader(loaded);
-        Details = string.Create(French,
-            $"{Path.GetFileName(path)} · tempo {loaded.InitialTempo:0} · {loaded.Events.Count} événements · {loaded.DurationSeconds:0.0} s");
+        Details = Lang.F(Ui.SongVm_TempoEvenements, Path.GetFileName(path), loaded.InitialTempo, loaded.Events.Count, loaded.DurationSeconds);
         BarCount = Math.Max(1, loaded.Bars.Count == 0 ? 1 : loaded.Bars.Max(b => b.BarIndex) + 1);
         LoopFromBar = 1;
         LoopToBar = BarCount;
@@ -565,7 +566,7 @@ public partial class SongViewModel : ViewModelBase
         public override string ToString() => Label;
     }
 
-    private static readonly SoundChoice SavedSound = new("Son mémorisé", null);
+    private static readonly SoundChoice SavedSound = new(Ui.SongVm_SonMemorise, null);
 
     /// <summary>Lot 14: the ready-made sounds, plus "Son mémorisé" when the song has its own.</summary>
     public ObservableCollection<SoundChoice> SoundChoices { get; } =
@@ -670,11 +671,11 @@ public partial class SongViewModel : ViewModelBase
         soundPending = null; // applied here, not again when Guitar Rig is loaded below
         if (!Effect.IsLoaded)
         {
-            SoundText = "Chargement de Guitar Rig…";
+            SoundText = Ui.SongVm_ChargementGuitarRig;
             await Effect.LoadCommand.ExecuteAsync(null);
             if (!Effect.IsLoaded)
             {
-                SoundText = $"{Effect.Status} (réglage dans l'écran « Audio »)";
+                SoundText = Lang.F(Ui.SongVm_ReglageDansEcranAudio, Effect.Status);
                 return;
             }
         }
@@ -683,24 +684,24 @@ public partial class SongViewModel : ViewModelBase
             if (fromSong || choice.Sound is null)
             {
                 if (Song is not null)
-                    SoundText = await Effect.ApplyPresetAsync(Song.SourcePath) ? "Son mémorisé pour ce morceau." : "";
+                    SoundText = await Effect.ApplyPresetAsync(Song.SourcePath) ? Ui.SongVm_SonMemoriseMorceau : "";
             }
             else
             {
                 await Effect.ApplySoundAsync(choice.Sound.Value);
-                SoundText = $"« {GuitarSounds.PresetName(choice.Sound.Value)} »";
+                SoundText = Lang.F(Ui.SongVm_Text, GuitarSounds.PresetName(choice.Sound.Value));
                 // Kept with the song, unless the song keeps a sound tuned by hand ("Son mémorisé"):
                 // only "Mémoriser" replaces that one.
                 bool tunedKept = Song is not null && Effect.KeptSound(Song.SourcePath) is { } kept && ReadyChoiceFor(kept) is null;
                 if (keep && !tunedKept && Song is not null && await Effect.SavePresetAsync(Song.SourcePath, Song.Title))
-                    SoundText += " gardé pour ce morceau";
+                    SoundText += Ui.SongVm_GardeMorceau;
                 else if (keep && tunedKept)
-                    SoundText += " (« Son mémorisé » gardé)";
+                    SoundText += Ui.SongVm_SonMemoriseGarde;
             }
         }
         catch (Exception ex) when (ex is EngineException or IOException or FormatException)
         {
-            SoundText = $"Son non appliqué : {ex.Message}";
+            SoundText = Lang.F(Ui.SongVm_SonNonApplique, ex.Message);
         }
     }
 
@@ -717,11 +718,11 @@ public partial class SongViewModel : ViewModelBase
         if (!wasLoaded)
         {
             soundPending = null; // the song's sound is applied below, once loaded
-            SoundText = "Chargement de l'effet…";
+            SoundText = Ui.SongVm_ChargementEffet;
             await Effect.LoadCommand.ExecuteAsync(null);
             if (!Effect.IsLoaded)
             {
-                SoundText = $"{Effect.Status} (réglage dans l'écran « Audio »)";
+                SoundText = Lang.F(Ui.SongVm_ReglageDansEcranAudio, Effect.Status);
                 return;
             }
             SoundText = "";
@@ -732,7 +733,7 @@ public partial class SongViewModel : ViewModelBase
         if (Effect.HasError)
             SoundText = Effect.Status;
         else if (string.IsNullOrEmpty(SoundText) || wasLoaded)
-            SoundText = HasSong ? "« Mémoriser » le garde pour ce morceau." : $"{Effect.PluginName} ouvert.";
+            SoundText = HasSong ? Ui.SongVm_MemoriserGardeMorceau : $"{Effect.PluginName} ouvert.";
     }
 
     [RelayCommand]
@@ -746,16 +747,16 @@ public partial class SongViewModel : ViewModelBase
             {
                 if (Effect.KeptSound(Song.SourcePath) is { } kept)
                     ShowSound(ChoiceForKeptSound(kept));
-                SoundText = "Son mémorisé pour ce morceau : il reviendra à chaque ouverture.";
+                SoundText = Ui.SongVm_SonMemoriseMorceauIlReviendra;
             }
             else
             {
-                SoundText = "Ouvrir d'abord Guitar Rig (bouton « Guitar Rig »).";
+                SoundText = Ui.SongVm_OuvrirAbordGuitarRigBouton;
             }
         }
         catch (EngineException ex)
         {
-            SoundText = $"Son non mémorisé : {ex.Message}";
+            SoundText = Lang.F(Ui.SongVm_SonNonMemorise, ex.Message);
         }
     }
 
@@ -773,7 +774,7 @@ public partial class SongViewModel : ViewModelBase
         }
         if (!isAudioOpen())
         {
-            Error = "Ouvrir d'abord un périphérique audio (onglet « Audio ») : c'est lui qui cadence la lecture.";
+            Error = Ui.SongVm_OuvrirAbordPeripheriqueAudioOnglet;
             return;
         }
         Error = null;
@@ -1094,8 +1095,9 @@ public partial class SongViewModel : ViewModelBase
         }
         int timing = Results.Count(FaultKind.Early) + Results.Count(FaultKind.Late);
         ScorePercentText = string.Create(French, $"{Results.ScorePercent:0} %");
-        ScoreCountsText = string.Create(French,
-            $"justes {Results.Count(FaultKind.Correct)} · fausses {Results.WrongAttempts} · décalées {timing} · oubliées {Results.Count(FaultKind.Missed)} · en trop {Results.Extras.Count}{(Results.Count(FaultKind.IncompleteChord) > 0 ? $" · accords incomplets {Results.Count(FaultKind.IncompleteChord)}" : "")}");
+        ScoreCountsText = Lang.F(Ui.SongVm_ScoreCounts, Results.Count(FaultKind.Correct), Results.WrongAttempts, timing,
+                                 Results.Count(FaultKind.Missed), Results.Extras.Count)
+            + (Results.Count(FaultKind.IncompleteChord) > 0 ? Lang.F(Ui.SongVm_AccordsIncomplets, Results.Count(FaultKind.IncompleteChord)) : "");
         ScoreText = $"{ScorePercentText} · {ScoreCountsText}";
     }
 
@@ -1171,7 +1173,7 @@ public partial class SongViewModel : ViewModelBase
         if (pendingLoopIndex is not { } first)
         {
             pendingLoopIndex = eventIndex;
-            LoopHint = $"Début de la boucle : {BarAndBeat(song, song.Events[eventIndex].TimeSeconds)}. Maj + clic sur sa dernière note.";
+            LoopHint = Lang.F(Ui.SongVm_DebutBoucleMajClicSa, BarAndBeat(song, song.Events[eventIndex].TimeSeconds));
             LoopPointsChanged?.Invoke();
             return;
         }
@@ -1205,10 +1207,10 @@ public partial class SongViewModel : ViewModelBase
     public string SetPracticeLoop(int fromBar, double? fromBeat, int toBar, double? toBeat, int? tempoPercent)
     {
         if (Song is not { } song)
-            throw new TabEditException("Aucun morceau ouvert dans l'écran Morceau : l'ouvrir d'abord (bibliothèque, ou « Jouer ce morceau » dans l'éditeur).");
+            throw new TabEditException(Ui.SongVm_AucunMorceauOuvertDansEcran);
         RequireTransport();
         if (fromBar < 1 || toBar > BarCount || toBar < fromBar)
-            throw new TabEditException($"Mesures {fromBar} à {toBar} : « {song.Title} » a {BarCount} mesures, de 1 à {BarCount}, la première avant la dernière.");
+            throw new TabEditException(Lang.F(Ui.SongVm_MesuresMesures1PremiereAvant, fromBar, toBar, song.Title, BarCount, BarCount));
         if (tempoPercent is < 40 or > 150)
             throw new TabEditException($"Tempo {tempoPercent} % : entre 40 et 150 %.");
 
@@ -1223,13 +1225,13 @@ public partial class SongViewModel : ViewModelBase
             LoopToBar = toBar;
             LoopEnabled = true;
             ApplyLoop();
-            return $"Boucle sur les mesures {fromBar} à {toBar} de « {song.Title} », tempo {TempoPercent} %.";
+            return Lang.F(Ui.SongVm_BoucleMesuresTempo, fromBar, toBar, song.Title, TempoPercent);
         }
 
         int first = song.Bars.ToList().FindIndex(b => b.BarIndex == fromBar - 1);
         int last = first < 0 ? -1 : song.Bars.ToList().FindIndex(first, b => b.BarIndex == toBar - 1);
         if (first < 0 || last < 0)
-            throw new TabEditException($"Les mesures {fromBar} à {toBar} ne se suivent pas dans « {song.Title} ».");
+            throw new TabEditException(Lang.F(Ui.SongVm_MesuresNeSeSuiventPas, fromBar, toBar, song.Title));
         double start = TimeOfBeat(song, song.Bars[first], fromBar, fromBeat ?? 1);
         double end = toBeat is { } beat ? TimeOfBeat(song, song.Bars[last], toBar, beat) + 1e-3 : song.Bars[last].EndSeconds - 1e-3;
         int firstEvent = -1, lastEvent = -1;
@@ -1244,14 +1246,14 @@ public partial class SongViewModel : ViewModelBase
             }
         }
         if (firstEvent < 0)
-            throw new TabEditException("Aucune note à jouer dans ce passage : l'élargir.");
+            throw new TabEditException(Ui.SongVm_AucuneNoteJouerDansPassage);
 
         if (tempoPercent is { } percent)
             TempoPercent = percent;
         pendingLoopIndex = null;
         PickLoopPoint(firstEvent);
         PickLoopPoint(lastEvent);
-        return $"Boucle de {LoopPointsText} dans « {song.Title} », tempo {TempoPercent} %.";
+        return Lang.F(Ui.SongVm_BoucleDansTempo, LoopPointsText, song.Title, TempoPercent);
     }
 
     /// <summary>Stops looping (the loop settings stay, off).</summary>
@@ -1260,14 +1262,14 @@ public partial class SongViewModel : ViewModelBase
         RequireTransport();
         ClearPointLoop();
         LoopEnabled = false;
-        return Song is { } song ? $"Plus de boucle : « {song.Title} » se joue en entier." : "Plus de boucle.";
+        return Song is { } song ? Lang.F(Ui.SongVm_PlusBoucleSeJoueEntier, song.Title) : Ui.SongVm_PlusBoucle;
     }
 
     // While a take is recorded, the transport belongs to the recorder: the loop must not move it.
     private void RequireTransport()
     {
         if (EngineLent)
-            throw new TabEditException("Un enregistrement est en cours (écran Enregistrer) : la boucle se règle après l'avoir arrêté.");
+            throw new TabEditException(Ui.SongVm_EnregistrementEstCoursEcranEnregistrer);
     }
 
     // Time of beat `position` (from 1, may be fractional) in one play of a bar, on the metronome grid.
@@ -1276,7 +1278,7 @@ public partial class SongViewModel : ViewModelBase
         var grid = song.Beats.Where(b => b.Time >= bar.StartSeconds - 1e-6 && b.Time < bar.EndSeconds - 1e-6).Select(b => b.Time).ToList();
         int beat = (int)Math.Floor(position);
         if (beat < 1 || beat > grid.Count)
-            throw new TabEditException($"Temps {position.ToString(System.Globalization.CultureInfo.InvariantCulture)} : la mesure {number} a {grid.Count} temps.");
+            throw new TabEditException(Lang.F(Ui.SongVm_TempsMesureTemps, position.ToString(System.Globalization.CultureInfo.InvariantCulture), number, grid.Count));
         double next = beat < grid.Count ? grid[beat] : bar.EndSeconds;
         return grid[beat - 1] + (position - beat) * (next - grid[beat - 1]);
     }
@@ -1447,14 +1449,14 @@ public partial class SongViewModel : ViewModelBase
         if (IsWaiting && index + 1 < song.Events.Count)
         {
             string awaited = string.Join(" + ", song.Events[Math.Max(0, song.EventIndexAt(position + 1e-6))].Notes.Select(n => NoteNames.Name(n.Midi)));
-            PositionText = $"En attente : jouer {awaited}";
+            PositionText = Lang.F(Ui.SongVm_AttenteJouer, awaited);
             PositionMain = $"Jouer {awaited}";
-            PositionDetail = bar >= 0 ? $"En attente · {barText}" : "En attente";
+            PositionDetail = bar >= 0 ? Lang.F(Ui.SongVm_Attente, barText) : Ui.SongVm_Attente2;
         }
         else if (position < 0 && IsPlaying)
         {
-            PositionText = "Décompte…";
-            PositionMain = "Décompte…";
+            PositionText = Ui.SongVm_Decompte;
+            PositionMain = Ui.SongVm_Decompte;
             PositionDetail = "";
         }
         else
@@ -1476,9 +1478,9 @@ public partial class SongViewModel : ViewModelBase
     {
         var names = new List<string>();
         if (t.HasFlag(Technique.HammerPull)) names.Add("hammer/pull");
-        if (t.HasFlag(Technique.Slide)) names.Add("glissé");
-        if (t.HasFlag(Technique.Bend)) names.Add("tiré");
-        if (t.HasFlag(Technique.PalmMute)) names.Add("étouffé");
+        if (t.HasFlag(Technique.Slide)) names.Add(Ui.SongVm_Glisse2);
+        if (t.HasFlag(Technique.Bend)) names.Add(Ui.SongVm_Tire2);
+        if (t.HasFlag(Technique.PalmMute)) names.Add(Ui.SongVm_Etouffe);
         return string.Join(", ", names);
     }
 }

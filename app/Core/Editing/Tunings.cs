@@ -1,4 +1,6 @@
 using GuitarTeacher.Core.Music;
+using GuitarTeacher.Core.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.Core.Editing;
 
@@ -21,6 +23,15 @@ public static class Tunings
     ];
 
     public static IEnumerable<string> Names => Known.Select(k => k.Name);
+
+    /// <summary>A tuning's name in the language of the interface (the names above stay the French keys of the MCP tools).</summary>
+    public static string Display(string name) => name switch
+    {
+        "standard" => CoreText.Tunings_Standard,
+        "un demi-ton plus bas" => CoreText.Tunings_DemiTonPlusBas,
+        "un ton plus bas" => CoreText.Tunings_TonPlusBas,
+        _ => name,
+    };
 
     /// <summary>The known tunings, by name, with their notes from string 1 (high E) to the lowest.</summary>
     public static IReadOnlyList<(string Name, IReadOnlyList<int> Midi)> All { get; } =

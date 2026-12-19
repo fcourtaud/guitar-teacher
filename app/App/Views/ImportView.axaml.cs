@@ -3,6 +3,8 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using GuitarTeacher.App.ViewModels;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.Views;
 
@@ -49,11 +51,11 @@ public partial class ImportView : UserControl
             return;
         var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
-            Title = "Partition du professeur",
+            Title = Ui.ImportViewCs_PartitionProfesseur,
             AllowMultiple = false,
             FileTypeFilter =
             [
-                new FilePickerFileType("PDF ou photo") { Patterns = ["*.pdf", "*.png", "*.jpg", "*.jpeg"] },
+                new FilePickerFileType(Ui.ImportViewCs_PdfOuPhoto) { Patterns = ["*.pdf", "*.png", "*.jpg", "*.jpeg"] },
             ],
         });
         if (files.Count > 0 && files[0].TryGetLocalPath() is { } path)

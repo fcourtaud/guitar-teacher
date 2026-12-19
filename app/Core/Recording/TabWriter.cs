@@ -1,5 +1,7 @@
 using System.Globalization;
 using System.Text;
+using GuitarTeacher.Core.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.Core.Recording;
 
@@ -39,7 +41,7 @@ public static class TabWriter
         int sixteenthsPerStep = 4 / spq;
         int barSixteenths = options.BeatsPerBar * 16 / options.BeatUnit;
         if (barSixteenths < 1 || options.BeatsPerBar * 16 % options.BeatUnit != 0)
-            throw new ArgumentException("Mesure non prise en charge.", nameof(options));
+            throw new ArgumentException(CoreText.TabWriter_MesureNonPriseCharge, nameof(options));
 
         // 1. Snap to the grid; notes on the same step are struck together.
         int transposed = 0, dropped = 0;

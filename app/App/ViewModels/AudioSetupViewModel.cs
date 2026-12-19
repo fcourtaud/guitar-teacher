@@ -6,6 +6,8 @@ using CommunityToolkit.Mvvm.Input;
 using GuitarTeacher.Core.Audio;
 using GuitarTeacher.Core.Settings;
 using GuitarTeacher.Interop;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -48,7 +50,7 @@ public partial class AudioSetupViewModel : ViewModelBase
     [ObservableProperty] private bool monitoring;
 
     [ObservableProperty] private bool isOpen;
-    [ObservableProperty] private string status = "Aucun périphérique ouvert.";
+    [ObservableProperty] private string status = Ui.AudioSetupVm_AucunPeripheriqueOuvert;
     [ObservableProperty] private bool hasError;
     [ObservableProperty] private string latencyText = "";
     [ObservableProperty]
@@ -113,41 +115,41 @@ public partial class AudioSetupViewModel : ViewModelBase
     public static string AdviseGain(double? peakDb, bool open = true)
     {
         if (!open)
-            return "Ouvre l'interface audio pour voir le niveau de la guitare.";
+            return Ui.AudioSetupVm_OuvreInterfaceAudioVoirNiveau;
         if (peakDb is not { } db || db <= -50)
-            return "Pas de son de la guitare : joue quelques notes. Si rien ne bouge, vérifie le câble et le canal de la guitare.";
-        string level = string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"{db:0} dB").Replace("-", "−");
+            return Ui.AudioSetupVm_PasSonGuitareJoueQuelques;
+        string level = string.Create(CultureInfo.CurrentCulture, $"{db:0} dB").Replace("-", "−");
         if (db < -30)
-            return $"Niveau faible : tes attaques montent à {level}. Monte le gain de l'interface.";
+            return Lang.F(Ui.AudioSetupVm_NiveauFaibleTesAttaquesMontent, level);
         if (db <= -6)
-            return $"Bon niveau : tes attaques montent à {level}.";
+            return Lang.F(Ui.AudioSetupVm_BonNiveauTesAttaquesMontent, level);
         if (db < -1)
-            return $"Un peu fort : tes attaques montent à {level}. Baisse un peu le gain pour garder de la marge.";
-        return $"Trop fort : ça sature ({level}). Baisse le gain de l'interface.";
+            return Lang.F(Ui.AudioSetupVm_PeuFortTesAttaquesMontent, level);
+        return Lang.F(Ui.AudioSetupVm_TropFortCaSatureBaisse, level);
     }
 
     /// <summary>The input as the sound path shows it: the device, then the channel of the guitar.</summary>
-    public string ChainInput => SelectedInput is { Length: > 0 } input ? input : "Aucune entrée";
+    public string ChainInput => SelectedInput is { Length: > 0 } input ? input : Ui.AudioSetupVm_AucuneEntree;
 
-    public string ChainInputNote => !IsOpen ? "audio fermé" : SelectedInputChannel is { } c ? $"canal {c.Label}" : "entrée choisie";
+    public string ChainInputNote => !IsOpen ? Ui.AudioSetupVm_AudioFerme : SelectedInputChannel is { } c ? $"canal {c.Label}" : Ui.AudioSetupVm_EntreeChoisie;
 
-    public string ChainEffect => Effect is { IsLoaded: true } e ? e.PluginName : "Pas d'effet";
+    public string ChainEffect => Effect is { IsLoaded: true } e ? e.PluginName : Ui.AudioSetupVm_PasEffet;
 
-    public string ChainEffectNote => Effect is { IsLoaded: true, Bypass: true } ? "contourné : son clair"
-        : !Monitoring ? "écoute au casque coupée"
-        : Effect is { IsLoaded: true } ? "au casque" : "guitare entendue sans traitement";
+    public string ChainEffectNote => Effect is { IsLoaded: true, Bypass: true } ? Ui.AudioSetupVm_ContourneSonClair
+        : !Monitoring ? Ui.AudioSetupVm_EcouteCasqueCoupee
+        : Effect is { IsLoaded: true } ? Ui.AudioSetupVm_Casque : Ui.AudioSetupVm_GuitareEntendueSansTraitement;
 
-    public string ChainOutput => SelectedOutput is { Length: > 0 } output ? output : "Aucune sortie";
+    public string ChainOutput => SelectedOutput is { Length: > 0 } output ? output : Ui.AudioSetupVm_AucuneSortie;
 
     /// <summary>Set when the open interface has no latency calibration: say it plainly.</summary>
     public bool NeedsCalibration => IsOpen && CalibratedLatency is null;
 
     public string CalibrationWarning =>
-        $"Pas encore calé avec cette interface ({DeviceSummary}). Le calage mesure le délai entre ta corde et le son au casque ; "
-        + "sans lui, l'appli peut te dire « en retard » alors que tu joues à temps.";
+        Lang.F(Ui.AudioSetupVm_PasEncoreCaleAvecCette, DeviceSummary)
+        + Ui.AudioSetupVm_SansLuiAppliPeutTe;
 
     /// <summary>The pill of the header: « Prête · … » or closed.</summary>
-    public string HeaderStatus => IsOpen ? $"Prête · {DeviceSummary}" : "Audio fermée";
+    public string HeaderStatus => IsOpen ? Lang.F(Ui.AudioSetupVm_Prete, DeviceSummary) : Ui.AudioSetupVm_AudioFermee;
 
     private void OnChainChanged()
     {
@@ -191,18 +193,18 @@ public partial class AudioSetupViewModel : ViewModelBase
     private double? calibratedLatency;
 
     /// <summary>One line for the window header: driver, rate and buffer of the open device.</summary>
-    [ObservableProperty] private string deviceSummary = "Audio fermé";
+    [ObservableProperty] private string deviceSummary = Ui.AudioSetupVm_AudioFerme2;
 
     /// <summary>Short form of <see cref="LatencyStatus"/>, for the window header.</summary>
     public string LatencySummary => CalibratedLatency is { } l
-        ? string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"Latence calibrée {l * 1000:+0;−0;0} ms")
-        : "Latence non calibrée";
+        ? Lang.F(Ui.AudioSetupVm_LatenceCalibreeMs, l * 1000)
+        : Ui.AudioSetupVm_LatenceNonCalibree;
 
     private string? deviceKey;
 
     public string LatencyStatus => CalibratedLatency is { } l
-        ? string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"Latence calibrée : {l * 1000:0} ms, compensée sur les notes jouées.")
-        : "Latence non calibrée pour cette configuration : les notes risquent d'être jugées en retard.";
+        ? Lang.F(Ui.AudioSetupVm_LatenceCalibreeMsCompenseeNotes, l * 1000)
+        : Ui.AudioSetupVm_LatenceNonCalibreeCetteConfiguration;
 
     /// <summary>Stores and applies a calibrated latency for the open configuration.</summary>
     public void SaveLatency(double seconds)
@@ -237,8 +239,8 @@ public partial class AudioSetupViewModel : ViewModelBase
     /// </summary>
     public async Task StartAsync()
     {
-        DeviceSummary = "Recherche des périphériques audio…";
-        Status = "Recherche des périphériques audio…";
+        DeviceSummary = Ui.AudioSetupVm_RecherchePeripheriquesAudio;
+        Status = Ui.AudioSetupVm_RecherchePeripheriquesAudio;
         IReadOnlyList<DeviceTypeInfo> types;
         try
         {
@@ -246,12 +248,12 @@ public partial class AudioSetupViewModel : ViewModelBase
         }
         catch (EngineException ex)
         {
-            DeviceSummary = "Audio fermé";
-            ShowError($"Recherche des périphériques impossible : {ex.Message}");
+            DeviceSummary = Ui.AudioSetupVm_AudioFerme2;
+            ShowError(Lang.F(Ui.AudioSetupVm_RecherchePeripheriquesImpossible, ex.Message));
             return;
         }
-        DeviceSummary = "Audio fermé";
-        Status = "Aucun périphérique ouvert.";
+        DeviceSummary = Ui.AudioSetupVm_AudioFerme2;
+        Status = Ui.AudioSetupVm_AucunPeripheriqueOuvert;
         ShowDevices(types);
         ReopenSaved();
     }
@@ -283,7 +285,7 @@ public partial class AudioSetupViewModel : ViewModelBase
     {
         if (SelectedType is null || string.IsNullOrEmpty(SelectedInput) || string.IsNullOrEmpty(SelectedOutput))
         {
-            ShowError("Choisir un type de pilote, une entrée et une sortie.");
+            ShowError(Ui.AudioSetupVm_ChoisirTypePiloteEntreeSortie);
             return;
         }
 
@@ -312,16 +314,16 @@ public partial class AudioSetupViewModel : ViewModelBase
         {
             IsOpen = false;
             LatencyText = "";
-            DeviceSummary = "Audio fermé";
-            ShowError($"Ouverture impossible : {Explain(ex.Message)}");
+            DeviceSummary = Ui.AudioSetupVm_AudioFerme2;
+            ShowError(Lang.F(Ui.AudioSetupVm_OuvertureImpossible, Explain(ex.Message)));
         }
     }
 
     // JUCE's messages are in English; the ones a user can fix get a French explanation.
     private static string Explain(string message) =>
         message.Contains("common sample rate", StringComparison.OrdinalIgnoreCase)
-            ? "l'entrée et la sortie ne fonctionnent pas à la même fréquence. Régler la sortie sur 48 000 Hz dans "
-              + "Paramètres Windows > Système > Son > (la sortie) > Format, puis « Appliquer »."
+            ? Ui.AudioSetupVm_EntreeSortieNeFonctionnentPas
+              + Ui.AudioSetupVm_ParametresWindowsSystemeSonSortie
             : message;
 
     [RelayCommand]
@@ -332,9 +334,9 @@ public partial class AudioSetupViewModel : ViewModelBase
         CalibratedLatency = null;
         IsOpen = false;
         LatencyText = "";
-        DeviceSummary = "Audio fermé";
+        DeviceSummary = Ui.AudioSetupVm_AudioFerme2;
         HasError = false;
-        Status = "Aucun périphérique ouvert.";
+        Status = Ui.AudioSetupVm_AucunPeripheriqueOuvert;
         inputLevel.Reset();
         outputLevel.Reset();
         PublishLevels();
@@ -350,12 +352,12 @@ public partial class AudioSetupViewModel : ViewModelBase
         {
             engine.SimulateInput(wavPath);
             IsSimulating = true;
-            SimulationText = $"Entrée simulée : {Path.GetFileName(wavPath)}";
+            SimulationText = Lang.F(Ui.AudioSetupVm_EntreeSimulee, Path.GetFileName(wavPath));
             HasError = false;
         }
         catch (EngineException ex)
         {
-            ShowError($"Lecture du fichier impossible : {ex.Message}");
+            ShowError(Lang.F(Ui.AudioSetupVm_LectureFichierImpossible, ex.Message));
         }
     }
 
@@ -403,19 +405,19 @@ public partial class AudioSetupViewModel : ViewModelBase
                 : null;
         if (path is null)
         {
-            RecordingText = "Aucun enregistrement à réécouter.";
+            RecordingText = Ui.AudioSetupVm_AucunEnregistrementReecouter;
             return;
         }
         SimulateInput(path);
         if (IsSimulating)
             SimulationText = Monitoring
-                ? $"Réécoute : {Path.GetFileName(path)}"
-                : $"Réécoute : {Path.GetFileName(path)} (« Écoute au casque » est coupée : rien ne s'entend)";
+                ? Lang.F(Ui.AudioSetupVm_Reecoute, Path.GetFileName(path))
+                : Lang.F(Ui.AudioSetupVm_ReecouteEcouteCasqueEstCoupee, Path.GetFileName(path));
     }
 
     [ObservableProperty] private string recordingText = "";
 
-    public string RecordButtonText => IsRecording ? "Arrêter l'enregistrement" : "Enregistrer la guitare";
+    public string RecordButtonText => IsRecording ? Ui.AudioSetupVm_ArreterEnregistrement : Ui.AudioSetupVm_EnregistrerGuitare;
 
     private string? recordingPath;
 
@@ -426,12 +428,12 @@ public partial class AudioSetupViewModel : ViewModelBase
         {
             if (Contributor?.Recorder.IsActive == true)
             {
-                ShowError("Le mode contributeur enregistre déjà cette séance.");
+                ShowError(Ui.AudioSetupVm_ModeContributeurEnregistreDejaCette);
                 return;
             }
             if (engine.GetAudioState().Recording)
             {
-                ShowError("Un enregistrement est déjà en cours (écran « Enregistrer »).");
+                ShowError(Ui.AudioSetupVm_EnregistrementEstDejaCoursEcran);
                 return;
             }
             recordingPath = Path.Combine(RecordingDirectory, $"guitare-{DateTime.Now:yyyyMMdd-HHmmss}.wav");
@@ -439,12 +441,12 @@ public partial class AudioSetupViewModel : ViewModelBase
             {
                 engine.StartRecording(recordingPath, MaxRecordingSeconds);
                 IsRecording = true;
-                RecordingText = "Enregistrement : 0 s (guitare brute, sans effet)";
+                RecordingText = Ui.AudioSetupVm_Enregistrement0GuitareBruteSans;
                 HasError = false;
             }
             catch (EngineException ex)
             {
-                ShowError($"Enregistrement impossible : {ex.Message}");
+                ShowError(Lang.F(Ui.AudioSetupVm_EnregistrementImpossible, ex.Message));
             }
             return;
         }
@@ -453,12 +455,11 @@ public partial class AudioSetupViewModel : ViewModelBase
         {
             double seconds = engine.StopRecording();
             LastRecordingPath = recordingPath;
-            RecordingText = string.Create(CultureInfo.GetCultureInfo("fr-FR"),
-                $"Enregistré : {Path.GetFileName(recordingPath)} ({seconds:0.0} s)");
+            RecordingText = Lang.F(Ui.AudioSetupVm_Enregistre, Path.GetFileName(recordingPath), seconds);
         }
         catch (EngineException ex)
         {
-            ShowError($"Enregistrement non écrit : {ex.Message}");
+            ShowError(Lang.F(Ui.AudioSetupVm_EnregistrementNonEcrit, ex.Message));
             RecordingText = "";
         }
         IsRecording = false;
@@ -491,7 +492,7 @@ public partial class AudioSetupViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
         {
-            GuitarSoundsText = $"Banque FreePats non lue : {ex.Message}";
+            GuitarSoundsText = Lang.F(Ui.AudioSetupVm_BanqueFreepatsNonLue, ex.Message);
             return;
         }
         try
@@ -500,7 +501,7 @@ public partial class AudioSetupViewModel : ViewModelBase
         }
         catch (EngineException ex)
         {
-            ShowError($"Sons de la partition non chargés : {ex.Message}");
+            ShowError(Lang.F(Ui.AudioSetupVm_SonsPartitionNonCharges, ex.Message));
         }
         GuitarSoundsText = GuitarSamples.Describe(samples);
     }
@@ -535,7 +536,7 @@ public partial class AudioSetupViewModel : ViewModelBase
         if (!value && IsRecording)
         {
             IsRecording = false; // the engine drops a recording with its device
-            RecordingText = "Enregistrement perdu : le périphérique a été fermé.";
+            RecordingText = Ui.AudioSetupVm_EnregistrementPerduPeripheriqueEteFerme;
         }
         if (!value)
         {
@@ -559,14 +560,13 @@ public partial class AudioSetupViewModel : ViewModelBase
             if (state.Open)
                 ShowOpenState(state);
             if (IsRecording && state.Recording)
-                RecordingText = string.Create(CultureInfo.GetCultureInfo("fr-FR"),
-                    $"Enregistrement : {state.RecordedSeconds:0} s (guitare brute, sans effet)");
+                RecordingText = Lang.F(Ui.AudioSetupVm_EnregistrementGuitareBruteSansEffet, state.RecordedSeconds);
         }
         inputLevel.Update(e.InputPeak);
         outputLevel.Update(e.OutputPeak);
         HoldPeak(e.TimeSeconds, LevelDisplay.ToDb(e.InputPeak));
         PublishLevels();
-        ClockText = string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"Audio en cours : {e.TimeSeconds:0.0} s");
+        ClockText = Lang.F(Ui.AudioSetupVm_AudioCours, e.TimeSeconds);
     }
 
     partial void OnSelectedTypeChanged(DeviceTypeInfo? value)
@@ -607,11 +607,9 @@ public partial class AudioSetupViewModel : ViewModelBase
             SimulationText = "";
         }
         HasError = false;
-        Status = $"Ouvert : {state.Type} — {state.Input} → {state.Output}";
-        DeviceSummary = string.Create(CultureInfo.GetCultureInfo("fr-FR"),
-            $"{(state.Type == "ASIO" ? state.Input : state.Type)} · {state.SampleRate / 1000:0.#} kHz · {state.BufferSize} échantillons");
-        LatencyText = string.Create(CultureInfo.GetCultureInfo("fr-FR"),
-            $"Aller-retour annoncé par le pilote : {state.RoundTripMs:0.0} ms (entrée {state.InputLatencyMs:0.0} ms, sortie {state.OutputLatencyMs:0.0} ms, tampon {state.BufferMs:0.0} ms)");
+        Status = Lang.F(Ui.AudioSetupVm_Ouvert, state.Type, state.Input, state.Output);
+        DeviceSummary = Lang.F(Ui.AudioSetupVm_DeviceSummary, state.Type == "ASIO" ? state.Input : state.Type, state.SampleRate / 1000, state.BufferSize);
+        LatencyText = Lang.F(Ui.AudioSetupVm_AllerRetourAnnoncePiloteMs, state.RoundTripMs, state.InputLatencyMs, state.OutputLatencyMs, state.BufferMs);
 
         // The periodic re-read must not undo a choice the user is making: the lists and selections
         // are only reset when the device itself changed (after "Appliquer", or from its driver panel).
@@ -638,9 +636,9 @@ public partial class AudioSetupViewModel : ViewModelBase
     {
         Replace(InputChannels, [new Choice<int>(channel, $"{channel + 1}")]);
         SelectedInputChannel = InputChannels[0];
-        Replace(SampleRates, [new Choice<int>(sampleRate, sampleRate > 0 ? $"{sampleRate} Hz" : "Par défaut")]);
+        Replace(SampleRates, [new Choice<int>(sampleRate, sampleRate > 0 ? $"{sampleRate} Hz" : Ui.AudioSetupVm_Defaut)]);
         SelectedSampleRate = SampleRates[0];
-        Replace(BufferSizes, [new Choice<int>(bufferSize, bufferSize > 0 ? $"{bufferSize} échantillons" : "Par défaut")]);
+        Replace(BufferSizes, [new Choice<int>(bufferSize, bufferSize > 0 ? Lang.F(Ui.AudioSetupVm_Echantillons, bufferSize) : Ui.AudioSetupVm_Defaut)]);
         SelectedBufferSize = BufferSizes[0];
     }
 
@@ -666,10 +664,10 @@ public partial class AudioSetupViewModel : ViewModelBase
     }
 
     private static string FormatBuffer(int samples, double sampleRate) =>
-        string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"{samples} échantillons ({1000.0 * samples / sampleRate:0.0} ms)");
+        Lang.F(Ui.AudioSetupVm_EchantillonsMs, samples, 1000.0 * samples / sampleRate);
 
     private static string FormatDb(double db) =>
-        db <= LevelDisplay.FloorDb ? "–∞ dB" : string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"{db:0} dB");
+        db <= LevelDisplay.FloorDb ? "–∞ dB" : string.Create(CultureInfo.CurrentCulture, $"{db:0} dB");
 
     private static void SelectIfPresent(IEnumerable<string> items, string? wanted, Action<string> select)
     {

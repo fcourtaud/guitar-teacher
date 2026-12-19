@@ -2,6 +2,8 @@ using AlphaTab;
 using AlphaTab.Core.EcmaScript;
 using AlphaTab.Importer;
 using AlphaTab.Model;
+using GuitarTeacher.Core.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.Core.Songs;
 
@@ -28,7 +30,7 @@ public static class SongLoader
         }
         catch (Exception ex) when (ex is not IOException and not UnauthorizedAccessException)
         {
-            throw new SongLoadException($"Fichier illisible : {ex.Message}", ex);
+            throw new SongLoadException(Lang.F(CoreText.SongLoader_FichierIllisible, ex.Message), ex);
         }
         return FromScoreUnlocked(score, path);
     }
@@ -42,7 +44,7 @@ public static class SongLoader
     private static Song FromScoreUnlocked(Score score, string sourcePath)
     {
         int track = GuitarTrackIndex(score)
-            ?? throw new SongLoadException("Aucune piste de guitare (tablature) dans ce fichier.");
+            ?? throw new SongLoadException(CoreText.SongLoader_AucunePisteGuitareTablatureDans);
         var (events, bars, beats) = EventListBuilder.BuildAll(score, track);
         return new Song
         {

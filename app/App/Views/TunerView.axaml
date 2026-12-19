@@ -68,7 +68,7 @@
                           AutomationProperties.Name="{x:Static r:Ui.Tuner_Accordage}">
                     <ComboBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:TunerViewModel+TuningChoice">
-                            <TextBlock Text="{Binding Label, StringFormat='Accordage : {0}'}"/>
+                            <TextBlock Text="{Binding Label, StringFormat={x:Static r:Ui.Tuner_AccordageLabel}}"/>
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>

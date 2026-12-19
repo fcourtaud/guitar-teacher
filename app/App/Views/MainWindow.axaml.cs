@@ -49,6 +49,12 @@ public partial class MainWindow : Window
     // Space, M and Escape only act in full screen: elsewhere they belong to the focused control.
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.Key == Key.F1 && viewModel is not null)
+        {
+            viewModel.OpenHelpCommand.Execute(null);
+            e.Handled = true;
+            return;
+        }
         if (viewModel?.Song is not { } song)
             return;
         if (e.Key == Key.F11 && viewModel.IsSongScreen && song.HasSong)

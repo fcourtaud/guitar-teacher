@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using GuitarTeacher.Core.Settings;
+using GuitarTeacher.Core.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.Core.Import;
 
@@ -22,7 +24,7 @@ public static class AiConnectionTest
         {
             address = RouterTabTranscriber.BaseAddress(url) is { } root
                 ? new Uri(root, "models")
-                : throw new TranscriptionException("L'adresse du routeur n'est pas valable : elle doit commencer par https://.");
+                : throw new TranscriptionException(CoreText.AiConnectionTest_AdresseRouteurNEstPas);
         }
         else
         {
@@ -49,11 +51,11 @@ public static class AiConnectionTest
         }
         catch (HttpRequestException ex)
         {
-            throw new TranscriptionException($"Le service est injoignable : {ex.Message}", ex);
+            throw new TranscriptionException(Lang.F(CoreText.AiConnectionTest_ServiceEstInjoignable, ex.Message), ex);
         }
         catch (TaskCanceledException ex) when (!cancellation.IsCancellationRequested)
         {
-            throw new TranscriptionException("Le service n'a pas répondu dans les 20 secondes.", ex);
+            throw new TranscriptionException(CoreText.AiConnectionTest_ServiceNPasReponduDans, ex);
         }
 
         using (response)
@@ -63,9 +65,9 @@ public static class AiConnectionTest
             {
                 throw new TranscriptionException(response.StatusCode switch
                 {
-                    HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => "Clé refusée par le service : vérifier la clé.",
-                    HttpStatusCode.NotFound => "Adresse introuvable : vérifier l'adresse du routeur (elle finit souvent par /v1/).",
-                    _ => $"Le service a répondu HTTP {(int)response.StatusCode}.",
+                    HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden => CoreText.AiConnectionTest_CleRefuseeServiceVerifierCle,
+                    HttpStatusCode.NotFound => CoreText.AiConnectionTest_AdresseIntrouvableVerifierAdresseRouteur,
+                    _ => Lang.F(CoreText.AiConnectionTest_ServiceReponduHttp, (int)response.StatusCode),
                 });
             }
             try
@@ -77,7 +79,7 @@ public static class AiConnectionTest
             }
             catch (Exception ex) when (ex is JsonException or KeyNotFoundException or InvalidOperationException)
             {
-                throw new TranscriptionException("Le service a répondu, mais pas avec une liste de modèles : est-ce la bonne adresse ?", ex);
+                throw new TranscriptionException(CoreText.AiConnectionTest_ServiceReponduMaisPasAvec, ex);
             }
         }
     }

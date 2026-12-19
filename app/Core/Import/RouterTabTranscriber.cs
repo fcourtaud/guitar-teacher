@@ -2,6 +2,8 @@ using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using GuitarTeacher.Core.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.Core.Import;
 
@@ -70,7 +72,7 @@ public sealed class RouterTabTranscriber : ITabTranscriber
         var pictures = document.IsPdf ? document.PageImages : [document.Bytes];
         string pictureType = document.IsPdf ? "image/png" : document.MediaType;
         if (pictures.Count == 0)
-            throw new TranscriptionException("Les pages de la partition n'ont pas pu être converties en images.");
+            throw new TranscriptionException(CoreText.RouterTabTranscriber_PagesPartitionNOntPas);
 
         var content = new List<object>();
         foreach (var picture in pictures)
@@ -102,12 +104,12 @@ public sealed class RouterTabTranscriber : ITabTranscriber
         }
         catch (HttpRequestException ex)
         {
-            throw new TranscriptionException($"Le routeur est injoignable : {ex.Message}", ex);
+            throw new TranscriptionException(Lang.F(CoreText.RouterTabTranscriber_RouteurEstInjoignable, ex.Message), ex);
         }
         catch (OperationCanceledException ex) when (!cancellation.IsCancellationRequested)
         {
             // The HttpClient timeout raises the same exception as a cancellation by the user.
-            throw new TranscriptionException("Le routeur n'a pas répondu dans le délai (10 minutes).", ex);
+            throw new TranscriptionException(CoreText.RouterTabTranscriber_RouteurNPasReponduDans, ex);
         }
 
         using (response)
@@ -143,7 +145,7 @@ public sealed class RouterTabTranscriber : ITabTranscriber
                 continue; // an unreadable piece is not a failure: the rest still comes
             }
             if (chunk?.Error is { } error)
-                throw new TranscriptionException($"Le modèle s'est arrêté en cours de réponse : {error.Message ?? error.Code ?? "erreur"}.");
+                throw new TranscriptionException(Lang.F(CoreText.Router_ModeleArreteReponse, error.Message ?? error.Code ?? CoreText.Router_Erreur));
             var choice = chunk?.Choices?.FirstOrDefault();
             if (choice?.Delta?.Content is { Length: > 0 } piece)
                 text.Append(piece);
@@ -154,12 +156,12 @@ public sealed class RouterTabTranscriber : ITabTranscriber
         switch (finish)
         {
             case "length":
-                throw new TranscriptionException("Réponse du modèle trop longue (coupée) : essayer avec moins de pages.");
+                throw new TranscriptionException(CoreText.RouterTabTranscriber_ReponseModeleTropLongueCoupee);
             case "content_filter" or "refusal":
-                throw new TranscriptionException("Le modèle a refusé de traiter ce document.");
+                throw new TranscriptionException(CoreText.RouterTabTranscriber_ModeleRefuseTraiterDocument);
         }
         if (text.Length == 0)
-            throw new TranscriptionException("Le modèle n'a rien répondu.");
+            throw new TranscriptionException(CoreText.RouterTabTranscriber_ModeleNRienRepondu);
         return text.ToString();
     }
 
@@ -179,12 +181,12 @@ public sealed class RouterTabTranscriber : ITabTranscriber
         }
         string hint = code switch
         {
-            "invalid_api_key" => $" Vérifier la clé dans la variable {KeyVariable}.",
-            "model_not_found" => $" Choisir un modèle servi par le routeur dans la variable {ModelVariable}.",
-            "budget_exceeded" => " Le forfait de cette clé est épuisé.",
+            "invalid_api_key" => Lang.F(CoreText.RouterTabTranscriber_VerifierCleDansVariable, KeyVariable),
+            "model_not_found" => Lang.F(CoreText.RouterTabTranscriber_ChoisirModeleServiRouteurDans, ModelVariable),
+            "budget_exceeded" => CoreText.RouterTabTranscriber_ForfaitCetteCleEstEpuise,
             _ => "",
         };
-        return new TranscriptionException($"Le routeur a refusé la demande (HTTP {status}{(code is null ? "" : ", " + code)}) : {message ?? "sans détail"}.{hint}");
+        return new TranscriptionException(Lang.F(CoreText.Router_RouteurRefuseDemande, code is null ? $"{status}" : $"{status}, {code}", message ?? CoreText.Router_SansDetail, hint));
     }
 
     private sealed record Chunk

@@ -2,6 +2,8 @@ using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Text;
 using GuitarTeacher.Core.Import;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.Services;
 
@@ -78,7 +80,7 @@ public sealed class WindowsCredentialStore : ICredentialStore
             {
                 Type = GenericType,
                 TargetName = target,
-                Comment = "Guitar Teacher : clé d'API du modèle d'IA",
+                Comment = Ui.WindowsCredentialStore_GuitarTeacherCleApiModele,
                 CredentialBlobSize = (uint)bytes.Length,
                 CredentialBlob = blob,
                 Persist = PersistLocalMachine,

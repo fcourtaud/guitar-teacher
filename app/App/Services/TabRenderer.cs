@@ -3,6 +3,8 @@ using AlphaTab.Platform.Skia.AlphaSkiaBridge;
 using AlphaTab.Rendering;
 using AlphaTab.Rendering.Utils;
 using Avalonia.Media.Imaging;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.Services;
 
@@ -63,7 +65,7 @@ public static class TabRenderer
                 return;
             using (image)
             {
-                var png = image.Image.ToPng() ?? throw new InvalidOperationException("Image de tablature vide.");
+                var png = image.Image.ToPng() ?? throw new InvalidOperationException(Ui.TabRenderer_ImageTablatureVide);
                 using var stream = new MemoryStream(png);
                 parts.Add(new RenderedPart(new Bitmap(stream), r.X / scale, r.Y / scale, r.Width / scale, r.Height / scale));
             }
@@ -76,7 +78,7 @@ public static class TabRenderer
         renderer.Error.On(e => error = e);
         renderer.RenderScore(score, [trackIndex]);
         if (error is not null)
-            throw new InvalidOperationException($"Rendu de la tablature impossible : {error.Message}");
+            throw new InvalidOperationException(Lang.F(Ui.TabRenderer_RenduTablatureImpossible, error.Message));
         return new RenderedScore(parts, totalWidth, totalHeight, renderer.BoundsLookup, scale);
     }
 }

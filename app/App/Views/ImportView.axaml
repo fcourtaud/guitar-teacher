@@ -55,7 +55,7 @@
                         <Path Classes="icone" Data="{StaticResource IconRefaire}" Width="15" Height="15"/>
                     </Button>
                     <Button Classes="ghost" MinHeight="42" Command="{Binding SaveCommand}"
-                            ToolTip.Tip="{Binding TexPath, StringFormat='Enregistre le texte dans {0}'}">
+                            ToolTip.Tip="{Binding TexPath, StringFormat={x:Static r:Ui.Editor_EnregistreTexteDans}}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <Path Classes="icone" Data="{StaticResource IconEnregistrer}" Width="14" Height="14"/>
                             <TextBlock Text="{x:Static r:Ui.Editor_Enregistrer}"/>

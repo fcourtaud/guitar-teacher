@@ -4,6 +4,8 @@ using GuitarTeacher.Core.Audio;
 using GuitarTeacher.Core.History;
 using GuitarTeacher.Core.Settings;
 using GuitarTeacher.Interop;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -36,7 +38,7 @@ public partial class EffectViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(LoadCommand), nameof(UnloadCommand), nameof(ShowEditorCommand))]
     private bool isBusy;
     [ObservableProperty] private string pluginName = "";
-    [ObservableProperty] private string status = "Aucun effet : la guitare est entendue sans traitement.";
+    [ObservableProperty] private string status = Ui.EffectVm_AucunEffetGuitareEstEntendue;
     [ObservableProperty] private bool hasError;
     [ObservableProperty] private bool bypass;
 
@@ -52,20 +54,20 @@ public partial class EffectViewModel : ViewModelBase
     {
         IsBusy = true;
         HasError = false;
-        Status = "Chargement de l'effet…";
+        Status = Ui.EffectVm_ChargementEffet;
         try
         {
             await host.LoadAsync(PluginPath);
             IsLoaded = true;
             PluginName = Path.GetFileNameWithoutExtension(PluginPath);
-            Status = $"{PluginName} chargé : le son du casque passe par l'effet, la détection lit la guitare brute.";
+            Status = Lang.F(Ui.EffectVm_ChargeSonCasquePasseEffet, PluginName);
             Save(e => e with { PluginPath = PluginPath, LoadAtStartup = true });
         }
         catch (EngineException ex)
         {
             IsLoaded = false;
             HasError = true;
-            Status = $"Chargement impossible : {ex.Message}";
+            Status = Lang.F(Ui.EffectVm_ChargementImpossible, ex.Message);
         }
         finally
         {
@@ -84,7 +86,7 @@ public partial class EffectViewModel : ViewModelBase
             await host.UnloadAsync();
             IsLoaded = false;
             PluginName = "";
-            Status = "Aucun effet : la guitare est entendue sans traitement.";
+            Status = Ui.EffectVm_AucunEffetGuitareEstEntendue;
             Save(e => e with { LoadAtStartup = false });
         }
         finally

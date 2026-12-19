@@ -7,6 +7,8 @@ using GuitarTeacher.App.ViewModels;
 using GuitarTeacher.Core.Settings;
 using GuitarTeacher.Core.Evaluation;
 using GuitarTeacher.Core.Songs;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.Controls;
 
@@ -166,7 +168,7 @@ public sealed class FretboardControl : Control
             // An extra note has no place on the expected grid: a red dot beside the board.
             var dot = new Point(Math.Min(Bounds.Width - 10, boardRight + 4), middleY);
             context.DrawEllipse(WrongBrush, null, dot, 7, 7);
-            DrawText(context, "en trop", new Point(dot.X - 30, middleY - 18), 11, WrongBrush);
+            DrawText(context, Ui.FretboardControl_Trop, new Point(dot.X - 30, middleY - 18), 11, WrongBrush);
             return;
         }
 
@@ -193,7 +195,7 @@ public sealed class FretboardControl : Control
             if (feedback.Kind is FaultKind.Early or FaultKind.Late)
             {
                 string arrow = feedback.Kind == FaultKind.Early ? "←" : "→";
-                string text = string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"{arrow} {Math.Abs(feedback.OffsetMs):0} ms");
+                string text = string.Create(CultureInfo.CurrentCulture, $"{arrow} {Math.Abs(feedback.OffsetMs):0} ms");
                 DrawText(context, text, new Point(centre.X + radius + 34, centre.Y), 13, TimingBrush);
             }
         }

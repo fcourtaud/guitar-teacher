@@ -5,6 +5,8 @@ using CommunityToolkit.Mvvm.Input;
 using GuitarTeacher.Core.History;
 using GuitarTeacher.Core.Songs;
 using Microsoft.Data.Sqlite;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -18,7 +20,7 @@ public enum LibraryShelf { All, Working, NotPlayed }
 /// </summary>
 public partial class LibraryViewModel : ViewModelBase
 {
-    private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
+    private static CultureInfo French => CultureInfo.CurrentCulture;
 
     /// <summary>A song is « maîtrisé » from this best score on (its bar turns green).</summary>
     public const double MasteredScore = 85;
@@ -49,7 +51,7 @@ public partial class LibraryViewModel : ViewModelBase
         public bool IsPlayed { get; init; }
         public bool IsMastered { get; init; }
         public bool IsNew => !IsPlayed;
-        public string ProgressLabel => IsPlayed ? "Meilleure séance" : "Pas encore joué";
+        public string ProgressLabel => IsPlayed ? Ui.LibraryVm_MeilleureSeance : Ui.LibraryVm_PasEncoreJoue;
 
         /// <summary>The best score, 0 to 1, for the card's bar.</summary>
         public double BestFraction { get; init; }
@@ -58,7 +60,7 @@ public partial class LibraryViewModel : ViewModelBase
         public string Action => IsPlayed ? "Jouer" : "Commencer";
 
         /// <summary>The details the card does not show: file, format, date added.</summary>
-        public string Details => $"{FileName} · {Format}" + (Added.Length > 0 ? $" · ajouté le {Added}" : "");
+        public string Details => $"{FileName} · {Format}" + (Added.Length > 0 ? Lang.F(Ui.LibraryVm_Ajoute, Added) : "");
     }
 
     /// <summary>A filter pill: its name, how many songs it holds, whether it is the chosen one.</summary>
@@ -131,7 +133,7 @@ public partial class LibraryViewModel : ViewModelBase
         catch (SqliteException ex)
         {
             all = [];
-            SetStatus($"Bibliothèque illisible : {ex.Message}", error: true);
+            SetStatus(Lang.F(Ui.LibraryVm_BibliothequeIllisible, ex.Message), error: true);
         }
         Show(keepPage: true);
         ShowResume();
@@ -152,7 +154,7 @@ public partial class LibraryViewModel : ViewModelBase
                           .ToList();
 
         Shelves.Clear();
-        foreach (var (shelf, label) in new[] { (LibraryShelf.All, "Tous"), (LibraryShelf.Working, "En travail"), (LibraryShelf.NotPlayed, "Pas encore joués") })
+        foreach (var (shelf, label) in new[] { (LibraryShelf.All, "Tous"), (LibraryShelf.Working, Ui.LibraryVm_Travail), (LibraryShelf.NotPlayed, Ui.LibraryVm_PasEncoreJoues) })
             Shelves.Add(new ShelfChip(shelf, label, matching.Count(s => IsOnShelf(s, shelf)), shelf == Shelf));
 
         Songs.Clear();
@@ -164,7 +166,7 @@ public partial class LibraryViewModel : ViewModelBase
         NoMatch = !IsEmpty && Songs.Count == 0;
         CountText = all.Count switch
         {
-            0 => "aucun morceau",
+            0 => Ui.LibraryVm_AucunMorceau,
             1 => "1 morceau",
             _ => Songs.Count == all.Count ? $"{all.Count} morceaux" : $"{Songs.Count} sur {all.Count} morceaux",
         };
@@ -175,26 +177,26 @@ public partial class LibraryViewModel : ViewModelBase
     {
         bool played = s.Sessions > 0;
         bool mastered = played && s.BestScore >= MasteredScore;
-        string added = s.AddedAt == DateTime.MinValue ? "" : s.AddedAt.ToString("dd/MM/yyyy", French);
+        string added = s.AddedAt == DateTime.MinValue ? "" : s.AddedAt.ToString("d", French);
         return new LibraryLine(
             s.Id, s.Title, s.Artist, s.Format.ToUpperInvariant(), added,
             played ? s.Sessions.ToString(French) : "—",
             played ? string.Create(French, $"{s.BestScore:0} %") : "—",
-            s.LastPlayed is { } last ? last.ToString("dd/MM/yyyy HH:mm", French) : "jamais joué",
+            s.LastPlayed is { } last ? last.ToString("g", French) : Ui.LibraryVm_JamaisJoue,
             s.FileName)
         {
-            Tag = !played ? "Nouveau" : mastered ? "Maîtrisé" : "En travail",
+            Tag = !played ? "Nouveau" : mastered ? Ui.LibraryVm_Maitrise : Ui.LibraryVm_Travail,
             IsPlayed = played,
             IsMastered = mastered,
             BestFraction = played ? Math.Clamp(s.BestScore / 100.0, 0, 1) : 0,
             Meta = played
-                ? $"{s.Sessions} séance{(s.Sessions > 1 ? "s" : "")}" + (s.LastPlayed is { } l ? $" · {ShortDate(l)}" : "")
-                : added.Length > 0 ? $"Ajouté le {ShortDate(s.AddedAt)}" : "Jamais joué",
+                ? HistoryViewModel.SessionCount(s.Sessions) + (s.LastPlayed is { } l ? $" · {ShortDate(l)}" : "")
+                : added.Length > 0 ? Lang.F(Ui.LibraryVm_Ajoute2, ShortDate(s.AddedAt)) : Ui.LibraryVm_JamaisJoue2,
         };
     }
 
     /// <summary>« 13 déc. ».</summary>
-    public static string ShortDate(DateTime date) => date.ToString("d MMM", French);
+    public static string ShortDate(DateTime date) => date.ToString(Ui.Format_DateCourte, French);
 
     /// <summary>The resume card: the song played last, where it stopped, what resists, the last scores.</summary>
     private void ShowResume()
@@ -224,16 +226,16 @@ public partial class LibraryViewModel : ViewModelBase
         var session = sessions[^1];
         ResumeTitle = last.Title;
         string where = session.LoopFromBar is { } from && session.LoopToBar is { } to
-            ? from == to ? $", en boucle sur la mesure {from}" : $", en boucle sur les mesures {from} à {to}"
-            : session.LastBar is { } bar ? $", arrêtée mesure {bar}" : "";
+            ? from == to ? Lang.F(Ui.LibraryVm_BoucleMesure, from) : Lang.F(Ui.LibraryVm_BoucleMesures, from, to)
+            : session.LastBar is { } bar ? Lang.F(Ui.LibraryVm_ArreteeMesure, bar) : "";
         ResumeDetail = (last.Artist.Length > 0 ? last.Artist + " · " : "")
-                     + $"dernière séance le {ShortDate(session.StartedAt)}{where}";
+                     + Lang.F(Ui.LibraryVm_DerniereSeance, ShortDate(session.StartedAt), where);
         ContinueText = session.LoopFromBar is { } a && session.LoopToBar is { } b
-            ? a == b ? $"Continuer, mesure {a}" : $"Continuer, mesures {a} à {b}"
+            ? a == b ? $"Continuer, mesure {a}" : Lang.F(Ui.LibraryVm_ContinuerMesures, a, b)
             : "Continuer";
 
         var recent = sessions.TakeLast(TrendSessions).ToList();
-        TrendTitle = recent.Count == 1 ? "Ta dernière séance" : $"Tes {recent.Count} dernières séances";
+        TrendTitle = recent.Count == 1 ? Ui.LibraryVm_TaDerniereSeance : Lang.F(Ui.LibraryVm_TesDernieresSeances, recent.Count);
         for (int i = 0; i < recent.Count; i++)
             Trend.Add(new TrendBar(recent[i].Score.ToString("0", French), Math.Clamp(recent[i].Score / 100.0, 0, 1), i == recent.Count - 1));
         TrendCaption = Progress.TrendCaption(recent);
@@ -251,7 +253,7 @@ public partial class LibraryViewModel : ViewModelBase
             return;
         if (r.Path.Length == 0)
         {
-            SetStatus($"« {ResumeTitle} » n'a plus de fichier dans la bibliothèque : l'ajouter à nouveau.", error: true);
+            SetStatus(Lang.F(Ui.LibraryVm_NPlusFichierDansBibliotheque, ResumeTitle), error: true);
             return;
         }
         SetStatus("");
@@ -279,7 +281,7 @@ public partial class LibraryViewModel : ViewModelBase
         }
         else
         {
-            SetStatus($"« {song.Title} » n'a plus de fichier dans la bibliothèque : l'ajouter à nouveau.", error: true);
+            SetStatus(Lang.F(Ui.LibraryVm_NPlusFichierDansBibliotheque, song.Title), error: true);
         }
     }
 
@@ -290,7 +292,7 @@ public partial class LibraryViewModel : ViewModelBase
         if (line is null || library is null)
             return;
         library.Remove(line.Id);
-        SetStatus($"« {line.Title} » est retiré de la bibliothèque. Son historique est gardé ; l'ajouter à nouveau le remet.");
+        SetStatus(Lang.F(Ui.LibraryVm_EstRetireBibliothequeSonHistorique, line.Title));
         Refresh();
     }
 
@@ -303,13 +305,13 @@ public partial class LibraryViewModel : ViewModelBase
         {
             var song = SongLoader.Load(path);
             library.Add(path, song.Title, song.Artist);
-            SetStatus($"« {song.Title} » est ajouté à la bibliothèque.");
+            SetStatus(Lang.F(Ui.LibraryVm_EstAjouteBibliotheque, song.Title));
             Refresh();
             return true;
         }
         catch (Exception ex) when (ex is SongLoadException or IOException or UnauthorizedAccessException or SqliteException)
         {
-            SetStatus($"Ajout impossible : {ex.Message}", error: true);
+            SetStatus(Lang.F(Ui.LibraryVm_AjoutImpossible, ex.Message), error: true);
             return false;
         }
     }

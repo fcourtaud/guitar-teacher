@@ -1,3 +1,6 @@
+using System.Globalization;
+using GuitarTeacher.Core.Resources;
+using GuitarTeacher.Core.Localization;
 namespace GuitarTeacher.Core.Music;
 
 /// <summary>Note names: scientific pitch (E2, C#4) and French solfège (Mi, Do#).</summary>
@@ -9,8 +12,18 @@ public static class NoteNames
     /// <summary>"E2" for MIDI 40, "A4" for 69.</summary>
     public static string Name(int midi) => $"{English[Mod12(midi)]}{midi / 12 - 1}";
 
-    /// <summary>"Mi" for MIDI 40.</summary>
-    public static string Solfege(int midi) => French[Mod12(midi)];
+    private static readonly string[] Spanish = ["Do", "Do#", "Re", "Re#", "Mi", "Fa", "Fa#", "Sol", "Sol#", "La", "La#", "Si"];
+
+    /// <summary>"Mi" for MIDI 40 in French and Spanish; empty in English and German, which name notes by letter.</summary>
+    public static string Solfege(int midi) => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName switch
+    {
+        "fr" => French[Mod12(midi)],
+        "es" => Spanish[Mod12(midi)],
+        _ => "",
+    };
+
+    /// <summary>"E2 (Mi)" where solfège is used, else "E2".</summary>
+    public static string WithSolfege(int midi) => Solfege(midi) is { Length: > 0 } s ? $"{Name(midi)} ({s})" : Name(midi);
 
     public static double Frequency(int midi) => 440.0 * Math.Pow(2.0, (midi - 69) / 12.0);
 

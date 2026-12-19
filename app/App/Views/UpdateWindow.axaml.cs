@@ -1,6 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Threading;
 using GuitarTeacher.App.Services;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.Views;
 
@@ -23,7 +25,7 @@ public partial class UpdateWindow : Window
     {
         this.service = service;
         this.startInstead = startInstead;
-        Heading.Text = $"Mise à jour vers la version {version}";
+        Heading.Text = Lang.F(Ui.UpdateWindowCs_MiseJourVersVersion, version);
         Opened += async (_, _) => await RunAsync();
     }
 
@@ -35,7 +37,7 @@ public partial class UpdateWindow : Window
         try
         {
             await service.DownloadAsync(p => Dispatcher.UIThread.Post(() => Bar.Value = p), limit.Token);
-            Detail.Text = "Installation, puis redémarrage…";
+            Detail.Text = Ui.UpdateWindowCs_InstallationPuisRedemarrage;
             service.ApplyAndRestart(); // ends this process
         }
         catch (Exception)

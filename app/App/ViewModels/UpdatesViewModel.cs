@@ -2,6 +2,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GuitarTeacher.App.Services;
 using GuitarTeacher.Core.Settings;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -35,7 +37,7 @@ public sealed partial class UpdatesViewModel : ViewModelBase
 
     public bool IsAvailable => AvailableVersion is not null;
 
-    public string UpdateText => $"Mise à jour {AvailableVersion}";
+    public string UpdateText => Lang.F(Ui.UpdatesVm_MiseJour, AvailableVersion);
 
     [ObservableProperty] private bool isInstalling;
     [ObservableProperty] private int progress;
@@ -98,7 +100,7 @@ public sealed partial class UpdatesViewModel : ViewModelBase
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Error = $"La mise à jour n'a pas pu être téléchargée : {ex.Message}";
+            Error = Lang.F(Ui.UpdatesVm_MiseJourNPasPu, ex.Message);
         }
         finally
         {

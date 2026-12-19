@@ -2,6 +2,8 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GuitarTeacher.Core.Settings;
 using GuitarTeacher.Interop;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -36,13 +38,13 @@ public partial class InstrumentViewModel : ViewModelBase
     [NotifyCanExecuteChangedFor(nameof(LoadCommand), nameof(UnloadCommand), nameof(ChooseSoundCommand))]
     private bool isBusy;
 
-    [ObservableProperty] private string status = "Aucun instrument : la partition est jouée par les notes FreePats.";
+    [ObservableProperty] private string status = Ui.InstrumentVm_AucunInstrumentPartitionEstJouee;
     [ObservableProperty] private bool hasError;
 
     public string PluginName => Path.GetFileNameWithoutExtension(PluginPath);
 
     /// <summary>What plays the song, for the song screen.</summary>
-    public string SourceText => IsLoaded ? $"Partition : {PluginName}" : "Partition : notes FreePats";
+    public string SourceText => IsLoaded ? $"Partition : {PluginName}" : Ui.InstrumentVm_PartitionNotesFreepats;
 
     /// <summary>
     /// Loads the instrument and its sound at start-up, when it is in use, installed and has a kept
@@ -61,7 +63,7 @@ public partial class InstrumentViewModel : ViewModelBase
     {
         IsBusy = true;
         HasError = false;
-        Status = $"Chargement de {PluginName} et de son son…";
+        Status = Lang.F(Ui.InstrumentVm_ChargementSonSon, PluginName);
         try
         {
             await host.LoadAsync(PluginPath);
@@ -69,15 +71,15 @@ public partial class InstrumentViewModel : ViewModelBase
                 await host.SetStateAsync(await File.ReadAllBytesAsync(statePath));
             IsLoaded = true;
             Status = File.Exists(statePath)
-                ? $"{PluginName} joue la partition, avec le son mémorisé."
-                : $"{PluginName} chargé, sans son : « Choisir le son » pour y charger une guitare.";
+                ? Lang.F(Ui.InstrumentVm_JouePartitionAvecSonMemorise, PluginName)
+                : Lang.F(Ui.InstrumentVm_ChargeSansSonChoisirSon, PluginName);
             Save(i => i with { PluginPath = PluginPath, Enabled = true });
         }
         catch (Exception ex) when (ex is EngineException or IOException or UnauthorizedAccessException)
         {
             IsLoaded = false;
             HasError = true;
-            Status = $"Instrument non chargé : {ex.Message}";
+            Status = Lang.F(Ui.InstrumentVm_InstrumentNonCharge, ex.Message);
         }
         finally
         {
@@ -95,7 +97,7 @@ public partial class InstrumentViewModel : ViewModelBase
         {
             await host.UnloadAsync();
             IsLoaded = false;
-            Status = "Aucun instrument : la partition est jouée par les notes FreePats.";
+            Status = Ui.InstrumentVm_AucunInstrumentPartitionEstJouee;
             Save(i => i with { Enabled = false });
         }
         finally
@@ -111,7 +113,7 @@ public partial class InstrumentViewModel : ViewModelBase
         try
         {
             await host.ShowEditorAsync(true);
-            Status = $"Choisis le son dans la fenêtre de {PluginName} ; il sera mémorisé à sa fermeture.";
+            Status = Lang.F(Ui.InstrumentVm_ChoisisSonDansFenetreIl, PluginName);
             while (await host.IsEditorVisibleAsync())
                 await Task.Delay(500);
             await SaveSoundAsync();
@@ -132,7 +134,7 @@ public partial class InstrumentViewModel : ViewModelBase
         var state = await host.GetStateAsync();
         Directory.CreateDirectory(Path.GetDirectoryName(statePath)!);
         await File.WriteAllBytesAsync(statePath, state);
-        Status = $"Son de {PluginName} mémorisé ; il joue la partition.";
+        Status = Lang.F(Ui.InstrumentVm_SonMemoriseIlJouePartition, PluginName);
     }
 
     /// <summary>Releases the instrument when the app closes, keeping its use for the next start.</summary>

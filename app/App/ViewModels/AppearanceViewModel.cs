@@ -1,9 +1,12 @@
+using System.Globalization;
 using System.Collections.ObjectModel;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GuitarTeacher.App.Services;
 using GuitarTeacher.Core.Settings;
+using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
 
@@ -17,6 +20,12 @@ public sealed partial class Swatch(string name, string hex, Action<string> choos
 
     [RelayCommand]
     private void Pick() => choose(Hex);
+}
+
+/// <summary>A language offered by the picker: its code (« system » follows Windows) and its name.</summary>
+public sealed record LanguageChoice(string Code, string Label)
+{
+    public override string ToString() => Label;
 }
 
 /// <summary>A colour of the derived palette, shown under the picker.</summary>
@@ -34,14 +43,64 @@ public sealed partial class AppearanceViewModel : ViewModelBase
     {
         this.store = store;
         foreach (var (name, hex) in ThemePalette.Presets)
-            Swatches.Add(new Swatch(name, hex, Choose));
-        var saved = store?.Load().Appearance ?? new AppearanceSettings();
+            Swatches.Add(new Swatch(SwatchName(name), hex, Choose));
+        var settings = store?.Load();
+        var saved = settings?.Appearance ?? new AppearanceSettings();
+        Languages =
+        [
+            new(Lang.System, Lang.F(Ui.Appearance_LangueWindows, Lang.NativeName(Lang.Resolve(Lang.System, CultureInfo.InstalledUICulture)))),
+            .. Lang.Codes.Select(code => new LanguageChoice(code, Lang.NativeName(code))),
+        ];
+        startLanguage = settings?.Language ?? Lang.System;
+        selectedLanguage = Languages.FirstOrDefault(l => l.Code == startLanguage) ?? Languages[0];
         customHex = saved.BaseColor;
         mode = saved.Mode;
         Show(ThemePalette.From(saved.BaseColor, ThemeService.Current.IsLight));
     }
 
     public ObservableCollection<Swatch> Swatches { get; } = [];
+
+    // ---- Lot 22: the language of the interface ----
+
+    private readonly string startLanguage;
+
+    /// <summary>« As Windows », then Français, English, Deutsch, Español.</summary>
+    public IReadOnlyList<LanguageChoice> Languages { get; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LanguageChanged))]
+    private LanguageChoice selectedLanguage;
+
+    /// <summary>The texts are read once: a new language shows at the next start.</summary>
+    public bool LanguageChanged => SelectedLanguage.Code != startLanguage;
+
+    /// <summary>Asks the app to close and start again (the language then applies).</summary>
+    public event Action? RestartRequested;
+
+    partial void OnSelectedLanguageChanged(LanguageChoice value)
+    {
+        if (store is null)
+            return;
+        var settings = store.Load();
+        store.Save(settings with { Language = value.Code });
+    }
+
+    [RelayCommand]
+    private void Restart() => RestartRequested?.Invoke();
+
+    /// <summary>The preset colours' names in the language of the interface.</summary>
+    private static string SwatchName(string name) => name switch
+    {
+        "Ambre" => Ui.Swatch_Ambre,
+        "Cuivre" => Ui.Swatch_Cuivre,
+        "Framboise" => Ui.Swatch_Framboise,
+        "Violet" => Ui.Swatch_Violet,
+        "Bleu" => Ui.Swatch_Bleu,
+        "Sarcelle" => Ui.Swatch_Sarcelle,
+        "Sauge" => Ui.Swatch_Sauge,
+        "Ivoire" => Ui.Swatch_Ivoire,
+        _ => name,
+    };
 
     public ObservableCollection<PaletteChip> Derived { get; } = [];
 
@@ -78,7 +137,7 @@ public sealed partial class AppearanceViewModel : ViewModelBase
     {
         if (!Rgb.TryParse(hex, out var color))
         {
-            Error = "Couleur attendue en #RRVVBB, par exemple #F2A541.";
+            Error = Ui.AppearanceVm_CouleurAttendueRrvvbbExempleF2a541;
             return;
         }
         Error = null;
@@ -102,9 +161,9 @@ public sealed partial class AppearanceViewModel : ViewModelBase
         Derived.Clear();
         foreach (var (label, color) in new[]
                  {
-                     ("Fond", p.Page), ("Surface", p.Card), ("Relief", p.Raised), ("Bordure", p.StrongBorder),
-                     ("Texte", p.Text), ("Titres", p.Title), ("Secondaire", p.Muted), ("Accent", p.Accent),
-                     ("Accent doux", p.AccentSoft), ("Accent trait", p.AccentLine), ("Juste", p.RightNote), ("Faux", p.WrongNote),
+                     (Ui.AppearanceVm_Fond, p.Page), (Ui.AppearanceVm_Surface, p.Card), (Ui.AppearanceVm_Relief, p.Raised), (Ui.AppearanceVm_Bordure, p.StrongBorder),
+                     (Ui.AppearanceVm_Texte, p.Text), (Ui.AppearanceVm_Titres, p.Title), (Ui.AppearanceVm_Secondaire, p.Muted), (Ui.AppearanceVm_Accent, p.Accent),
+                     (Ui.AppearanceVm_AccentDoux, p.AccentSoft), (Ui.AppearanceVm_AccentTrait, p.AccentLine), (Ui.AppearanceVm_Juste, p.RightNote), (Ui.AppearanceVm_Faux, p.WrongNote),
                  })
             Derived.Add(new PaletteChip(label, new SolidColorBrush(ThemeService.ToColor(color))));
     }
