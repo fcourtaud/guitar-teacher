@@ -77,7 +77,7 @@ public partial class ImportViewModel : ViewModelBase
     public Bitmap? CurrentPage => PageIndex >= 0 && PageIndex < Pages.Count ? Pages[PageIndex] : null;
 
     /// <summary>« page 1 / 2 ».</summary>
-    public string PageText => Pages.Count == 0 ? "" : $"page {PageIndex + 1} / {Pages.Count}";
+    public string PageText => Pages.Count == 0 ? "" : Lang.F(Ui.ImportVm_PageSur, PageIndex + 1, Pages.Count);
 
     public bool HasPages => Pages.Count > 1;
 

@@ -79,3 +79,10 @@ th{color:var(--titre);font-weight:600}td{color:var(--label)}
 .suite{display:flex;justify-content:space-between;gap:12px;padding-top:18px;border-top:1px solid var(--trait);font-size:15px}
 .fil{font-size:14px;color:var(--muet)}
 @media (max-width:640px){.telecharger{padding:24px}.hero{padding-top:24px}}
+/* Lot 22: languages, and the Edge notice near the download button */
+nav.site .langues{display:inline-flex;gap:4px;align-items:center;font-size:13px}
+nav.site .langues a{padding:2px 7px;border-radius:7px;border:1px solid var(--trait-fort);color:var(--muet)}
+nav.site .langues a[aria-current]{border-color:var(--accent);color:var(--accent)}
+details.edge{padding:12px 14px;border-radius:12px;background:var(--carte-haute);font-size:14px;color:var(--label)}
+details.edge summary{cursor:pointer;font-weight:600;color:var(--titre)}
+details.edge p{margin:8px 0 0}

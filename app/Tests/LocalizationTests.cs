@@ -155,4 +155,55 @@ public sealed partial class LocalizationTests
             Directory.Delete(folder, true);
         }
     }
+
+    [Fact]
+    public void EveryScreen_HasAHelpPage_ThatTheSiteHasInEveryLanguage()
+    {
+        string site = Path.Combine(RepoRoot(), "site");
+        foreach (var tab in MainWindowViewModel.TabNames)
+            foreach (var prefix in new[] { "", "en", "de", "es" })
+                Assert.True(File.Exists(Path.Combine(site, prefix, "aide", HelpLinks.Page(tab))), $"{prefix}/aide/{HelpLinks.Page(tab)}");
+    }
+
+    [Fact]
+    public void EveryPageOfTheSite_ExistsInEveryLanguage_WithTheSamePublishingPlaceholders()
+    {
+        string site = Path.Combine(RepoRoot(), "site");
+        var french = Directory.GetFiles(site, "*.html", SearchOption.TopDirectoryOnly)
+            .Concat(Directory.GetFiles(Path.Combine(site, "aide"), "*.html"))
+            .Select(f => Path.GetRelativePath(site, f)).ToList();
+        Assert.NotEmpty(french);
+        foreach (var page in french)
+        {
+            string source = File.ReadAllText(Path.Combine(site, page));
+            foreach (var language in new[] { "en", "de", "es" })
+            {
+                string path = Path.Combine(site, language, page);
+                Assert.True(File.Exists(path), path);
+                string text = File.ReadAllText(path);
+                Assert.Equal(Placeholders(source), Placeholders(text));
+                Assert.Contains($"<html lang=\"{language}\">", text);
+                Assert.Contains("hreflang=\"x-default\"", text);
+            }
+        }
+    }
+
+    private static string Placeholders(string html) =>
+        string.Join(',', Regex.Matches(html, @"\{\{[A-Z_]+\}\}").Select(m => m.Value).Distinct().Order());
+
+    [Fact]
+    public void TheSetupLink_IsTheSameInEveryLanguage()
+    {
+        string site = Path.Combine(RepoRoot(), "site");
+        foreach (var language in new[] { "", "en", "de", "es" })
+            Assert.Contains("href=\"/maj/win/GuitarTeacher-win-Setup.exe\"", File.ReadAllText(Path.Combine(site, language, "index.html")));
+    }
+
+    private static string RepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "build.ps1")))
+            dir = dir.Parent;
+        return dir!.FullName;
+    }
 }

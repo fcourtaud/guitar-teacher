@@ -270,7 +270,7 @@ public partial class TunerViewModel : ViewModelBase
         /// <summary>The string's number, 1 (highest) to 6 (lowest) on a six-string guitar.</summary>
         public int Number { get; } = number;
 
-        public string NumberText => $"Corde {Number}";
+        public string NumberText => Lang.F(Ui.TunerVm_CordeN, Number);
 
         [ObservableProperty] private bool isActive;
 
@@ -285,7 +285,7 @@ public partial class TunerViewModel : ViewModelBase
 
         public string StateText => State switch
         {
-            TunerStringState.InTune => "Juste",
+            TunerStringState.InTune => Ui.TunerVm_Juste,
             TunerStringState.TooHigh => Ui.TunerVm_TropHautDesserre2,
             TunerStringState.TooLow => Ui.TunerVm_TropBasSerre2,
             _ => Ui.TunerVm_PasEncoreJouee,

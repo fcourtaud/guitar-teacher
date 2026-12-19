@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setting up the audio — Guitar Teacher help</title>
+<meta name="description" content="A must on the first start: the app has to hear your guitar and send it back to your headphones. The setting is kept afterwards, and the interface opens again by itself.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/icone-32.png">
+<link rel="apple-touch-icon" href="/images/icone-256.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" hreflang="fr" href="https://guitar-teacher.cheapbutsmart.com/aide/audio.html">
+<link rel="alternate" hreflang="en" href="https://guitar-teacher.cheapbutsmart.com/en/aide/audio.html">
+<link rel="alternate" hreflang="de" href="https://guitar-teacher.cheapbutsmart.com/de/aide/audio.html">
+<link rel="alternate" hreflang="es" href="https://guitar-teacher.cheapbutsmart.com/es/aide/audio.html">
+<link rel="alternate" hreflang="x-default" href="https://guitar-teacher.cheapbutsmart.com/aide/audio.html">
+</head>
+<body>
+<div class="aide-haut"><div class="wrap">
+<header class="top" style="padding:18px 0">
+  <a class="brand" href="/en/"><img class="logo" src="/images/icone-96.png" width="48" height="48" alt="">Guitar Teacher <small>· Help</small></a>
+  <nav class="site" aria-label="Site"><span class="langues" role="group" aria-label="Language / Langue"><a href="/aide/audio.html" hreflang="fr" lang="fr" title="Français">FR</a><a href="/en/aide/audio.html" hreflang="en" lang="en" title="English" aria-current="true">EN</a><a href="/de/aide/audio.html" hreflang="de" lang="de" title="Deutsch">DE</a><a href="/es/aide/audio.html" hreflang="es" lang="es" title="Español">ES</a></span><a href="/en/">Home</a><a href="/en/confidentialite.html">Privacy</a><a class="cta" href="/en/#telecharger">Download</a></nav>
+</header>
+</div></div>
+<div class="wrap">
+  <div class="aide">
+    <nav aria-label="Chapters">
+      <span class="groupe">Getting started</span>
+      <a href="/en/aide/materiel.html">What you need</a>
+      <a href="/en/aide/installer.html">Installing</a>
+      <a href="/en/aide/audio.html" aria-current="page">Setting up the audio</a>
+      <a href="/en/aide/calage.html">Timing calibration</a>
+      <a href="/en/aide/accorder.html">Tuning the guitar</a>
+      <span class="groupe">Playing</span>
+      <a href="/en/aide/jouer.html">Playing a song</a>
+      <a href="/en/aide/fautes.html">Reading the mistakes</a>
+      <a href="/en/aide/attente-boucle.html">Wait mode and the loop</a>
+      <a href="/en/aide/progression.html">Your progress</a>
+      <span class="groupe">Going further</span>
+      <a href="/en/aide/son.html">The guitar sound (Guitar Rig)</a>
+      <a href="/en/aide/enregistrer.html">Recording an idea</a>
+      <a href="/en/aide/pdf.html">Importing a PDF sheet</a>
+      <a href="/en/aide/contributeur.html">Sending feedback to the developer</a>
+      <span class="groupe">Troubleshooting</span>
+      <a href="/en/aide/depannage.html">If something goes wrong</a>
+      <a href="/en/aide/mises-a-jour.html">Updates</a>
+      <a href="/en/aide/desinstaller.html">Uninstalling</a>
+    </nav>
+    <article>
+      <span class="fil">Getting started › Setting up the audio</span>
+      <h1>Setting up the audio</h1>
+      <p class="chapo">A must on the first start: the app has to hear your guitar and send it back to your headphones. The setting is kept afterwards, and the interface opens again by itself.</p>
+
+<ol class="pas">
+<li><span><b>Open the Audio screen</b>, at the bottom of the left-hand column.</span></li>
+<li><span><b>Choose your interface</b>: ASIO driver type, then your interface's driver, for example « Focusrite USB ASIO », and « Apply ». Input and output go through the same interface.</span></li>
+<li><span><b>Choose the guitar input</b>, then « Apply » again. On a Scarlett Solo, it is « 2 · Input 2 »; elsewhere, often input 1. Play: the guitar level should move.</span></li>
+<li><span><b>Sample rate and buffer:</b> 48,000 Hz and 128 samples. If you hear crackles, go to 256; if everything is clean, 64 cuts the delay further.</span></li>
+<li><span><b>Set the interface's gain</b> while playing hard: its light should stay green, never red. Turn off the interface's « Direct Monitor », or you will hear yourself twice.</span></li>
+<li><span><b>Turn on headphone monitoring</b>: your guitar goes through the app, and through Guitar Rig if it is loaded, before reaching the headphones.</span></li>
+</ol>
+<div class="encadre"><span><b>The channel list trap.</b> It shows the channels of the interface that is open. Choose the interface, open it with « Apply », and only then choose the channel.</span></div>
+<div class="encadre danger"><span><b>Avoid « Windows Audio (Exclusive Mode) ».</b> It caused blue screens on the development PC. Stay on ASIO; without an ASIO driver from the manufacturer, ASIO4ALL can help out.</span></div>
+
+      <div class="suite"><a href="/en/aide/installer.html">← Installing</a><a href="/en/aide/calage.html">Timing calibration →</a></div>
+    </article>
+  </div>
+</div>
+<footer>
+  <div class="wrap">
+    <span>Guitar Teacher {{VERSION}} · personal project, free software (AGPLv3)</span>
+    <nav aria-label="Links"><a href="/en/aide/">Help</a><a href="/en/confidentialite.html">Privacy</a><a href="/en/#code-signing-policy">Code signing policy</a><a href="https://github.com/fcourtaud/guitar-teacher">Source code</a></nav>
+  </div>
+</footer>
+</body>
+</html>

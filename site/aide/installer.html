@@ -9,12 +9,17 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/images/icone-32.png">
 <link rel="apple-touch-icon" href="/images/icone-256.png">
 <link rel="stylesheet" href="/style.css">
+<link rel="alternate" hreflang="fr" href="https://guitar-teacher.cheapbutsmart.com/aide/installer.html">
+<link rel="alternate" hreflang="en" href="https://guitar-teacher.cheapbutsmart.com/en/aide/installer.html">
+<link rel="alternate" hreflang="de" href="https://guitar-teacher.cheapbutsmart.com/de/aide/installer.html">
+<link rel="alternate" hreflang="es" href="https://guitar-teacher.cheapbutsmart.com/es/aide/installer.html">
+<link rel="alternate" hreflang="x-default" href="https://guitar-teacher.cheapbutsmart.com/aide/installer.html">
 </head>
 <body>
 <div class="aide-haut"><div class="wrap">
 <header class="top" style="padding:18px 0">
   <a class="brand" href="/"><img class="logo" src="/images/icone-96.png" width="48" height="48" alt="">Guitar Teacher <small>· Aide</small></a>
-  <nav class="site" aria-label="Site"><a href="/">Accueil</a><a href="/confidentialite.html">Confidentialité</a><a class="cta" href="/#telecharger">Télécharger</a></nav>
+  <nav class="site" aria-label="Site"><span class="langues" role="group" aria-label="Language / Langue"><a href="/aide/installer.html" hreflang="fr" lang="fr" title="Français" aria-current="true">FR</a><a href="/en/aide/installer.html" hreflang="en" lang="en" title="English">EN</a><a href="/de/aide/installer.html" hreflang="de" lang="de" title="Deutsch">DE</a><a href="/es/aide/installer.html" hreflang="es" lang="es" title="Español">ES</a></span><a href="/">Accueil</a><a href="/confidentialite.html">Confidentialité</a><a class="cta" href="/#telecharger">Télécharger</a></nav>
 </header>
 </div></div>
 <div class="wrap">
@@ -48,13 +53,25 @@
 
 <ol class="pas">
 <li><span><b>Télécharge</b> <code>GuitarTeacher-win-Setup.exe</code> depuis la <a href="/#telecharger">page d'accueil</a>.</span></li>
-<li><span><b>Lance-le.</b> Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis « Exécuter quand même ». Ce message disparaîtra quand l'installateur sera signé.</span></li>
+<li><span><b>Lance-le.</b> Si Windows affiche « Windows a protégé votre ordinateur », clique sur « Informations complémentaires », puis « Exécuter quand même ». Ce message disparaîtra quand l'installateur sera signé. Avec Microsoft Edge, voir <a href="#edge">plus bas</a>.</span></li>
 <li><span><b>C'est tout :</b> l'appli s'installe dans <code>%LOCALAPPDATA%\GuitarTeacher</code>, crée un raccourci sur le Bureau et dans le menu Démarrer, puis se lance.</span></li>
 </ol>
+<!-- EDGE:BEGIN (libellés de Microsoft Edge, relevés à l'écran en français ; à retirer quand l'installateur sera signé) -->
+<h2 id="edge">Télécharger avec Microsoft Edge</h2>
+<p>Edge peut présenter l'installateur comme un fichier rare, voire dangereux, et proposer de le supprimer. C'est parce qu'il n'est pas encore signé (« Éditeur : Inconnu ») et qu'il est récent, donc peu téléchargé. Il vient bien de ce site, et son code est public sur <a href="https://github.com/fcourtaud/guitar-teacher">GitHub</a>.</p>
+<ol class="pas">
+<li><span><b>Le panneau Téléchargements affiche</b> « GuitarTeacher-win-Setup.exe n'est pas fréquemment téléchargé. Assurez-vous que vous faites confiance à GuitarTeacher-win-Setup.exe avant de l'ouvrir. »</span></li>
+<li><span><b>Garde le fichier :</b> survole le téléchargement, clique sur « … » (à côté de la corbeille), puis sur « Conserver ». Ne clique pas sur « Supprimer ».</span></li>
+<li><span><b>Une fenêtre s'ouvre :</b> « Vérifiez que vous faites confiance à GuitarTeacher-win-Setup.exe avant de l'ouvrir ». Elle indique « Éditeur : Inconnu » et propose « Annuler » et « Supprimer ».</span></li>
+<li><span><b>Clique sur la petite flèche ⌄ du bouton « Supprimer »</b>, puis sur « Conserver quand même ». Attention : le gros bouton bleu « Supprimer » efface le fichier ; seule la flèche donne accès à « Conserver quand même ».</span></li>
+<li><span><b>Lance le fichier.</b> Si Windows affiche « Windows a protégé votre ordinateur » : « Informations complémentaires », puis « Exécuter quand même ».</span></li>
+</ol>
+<p>Ces avertissements disparaîtront quand l'installateur sera signé (SignPath). Ils ne concernent que la première installation : les mises à jour automatiques ne passent pas par le navigateur.</p>
+<!-- EDGE:END -->
 <h2>Premier lancement</h2>
 <p>L'appli recense les périphériques audio, ce qui peut prendre quelques secondes. Elle range dans sa bibliothèque les exercices livrés avec elle, et les sons de guitare qui jouent la partition.</p>
 <p>Un bandeau explique ce que l'appli envoie sur internet : seulement la question « existe-t-il une version plus récente ? ». Tu peux couper cette vérification tout de suite ou plus tard. Voir <a href="mises-a-jour.html">Mises à jour</a> et la <a href="/confidentialite.html">politique de confidentialité</a>.</p>
-<p>On passe d'un écran à l'autre par la colonne de gauche : Bibliothèque, Morceau, Accordeur, Historique, Enregistrer, Éditeur, et Audio en bas.</p>
+<p>On passe d'un écran à l'autre par la colonne de gauche : Bibliothèque, Morceau, Accordeur, Historique, Enregistrer, Éditeur, et Audio en bas. « Aide » (ou <kbd>F1</kbd>) ouvre la page d'aide de l'écran affiché.</p>
 
       <div class="suite"><a href="/aide/materiel.html">← Ce qu&#x27;il te faut</a><a href="/aide/audio.html">Régler l&#x27;audio →</a></div>
     </article>

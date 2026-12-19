@@ -55,13 +55,13 @@ public partial class SongViewModel
         if (loaded.Capo > 0)
             HeaderChips.Add(Lang.F(Ui.SongVm_CapoCase, loaded.Capo));
         int bars = Math.Max(1, loaded.Bars.Count == 0 ? 1 : loaded.Bars.Max(b => b.BarIndex) + 1);
-        HeaderChips.Add(string.Create(French, $"{loaded.InitialTempo:0} bpm · {bars} mesures"));
+        HeaderChips.Add(Lang.F(Ui.SongVm_BpmMesures, loaded.InitialTempo, bars));
         if (SongTuning is { } tuning)
             HeaderChips.Add(Tunings.NameOf(tuning) is { } name ? Lang.F(Ui.SongVm_AccordageChip, Tunings.Display(name)) : string.Join(' ', tuning.Select(NoteNames.Name)));
     }
 
     /// <summary>The main button: plays full screen, the loop if one is set.</summary>
-    public string PlayButtonText => !LoopEnabled ? "Jouer"
+    public string PlayButtonText => !LoopEnabled ? Ui.SongVm_Jouer
         : PointLoop is not null ? Ui.SongVm_JouerBoucle
         : LoopFromBar == LoopToBar ? Lang.F(Ui.SongVm_JouerMesure, LoopFromBar)
         : Lang.F(Ui.SongVm_JouerMesures, LoopFromBar, LoopToBar);
@@ -160,15 +160,15 @@ public partial class SongViewModel
         {
             var expected = fault.ExpectedId >= 0 ? song.Events.FirstOrDefault(e => e.Id == fault.ExpectedId) : null;
             int bar = expected?.BarIndex ?? song.Bars.FirstOrDefault(b => fault.Position >= b.StartSeconds && fault.Position < b.EndSeconds)?.BarIndex ?? -1;
-            string where = bar >= 0 ? $"Mesure {bar + 1}" : Ui.SongVm_HorsMesure;
-            Remarks.Add(new Remark($"{where} : {Phrase(fault.Kind, expected, fault.PlayedMidi, fault.OffsetMs)}", ToneOf(fault.Kind, fault.OffsetMs)));
+            string where = bar >= 0 ? Lang.F(Ui.Common_MesureN, bar + 1) : Ui.SongVm_HorsMesure;
+            Remarks.Add(new Remark(Lang.F(Ui.Common_DeuxPoints, where, Phrase(fault.Kind, expected, fault.PlayedMidi, fault.OffsetMs)), ToneOf(fault.Kind, fault.OffsetMs)));
         }
     }
 
     private void AddRecentVerdict(FaultKind kind, ExpectedEvent? expected, int playedOrMask, IReadOnlyList<ExpectedNote> missing, double offsetMs)
     {
-        string what = expected is null ? "Note" : NotesName(expected.Notes);
-        RecentVerdicts.Insert(0, new Remark($"{what} : {Phrase(kind, expected, playedOrMask, offsetMs)}", ToneOf(kind, offsetMs)));
+        string what = expected is null ? Ui.SongVm_Note : NotesName(expected.Notes);
+        RecentVerdicts.Insert(0, new Remark(Lang.F(Ui.Common_DeuxPoints, what, Phrase(kind, expected, playedOrMask, offsetMs)), ToneOf(kind, offsetMs)));
         while (RecentVerdicts.Count > 3)
             RecentVerdicts.RemoveAt(RecentVerdicts.Count - 1);
     }
@@ -188,7 +188,7 @@ public partial class SongViewModel
         switch (kind)
         {
             case FaultKind.Correct:
-                return Math.Abs(offsetMs) > OnTimeMs ? $"juste, {Timing(offsetMs)}" : Ui.SongVm_JusteTemps;
+                return Math.Abs(offsetMs) > OnTimeMs ? Lang.F(Ui.SongVm_JusteTiming, Timing(offsetMs)) : Ui.SongVm_JusteTemps;
             case FaultKind.Early or FaultKind.Late:
                 return Lang.F(Ui.SongVm_JusteMais, Timing(offsetMs));
             case FaultKind.Missed:
@@ -216,7 +216,7 @@ public partial class SongViewModel
     {
         if (notes.Count <= 3)
             return string.Join(" + ", notes.Select(n => NoteNames.Name(n.Midi)));
-        return $"Accord {Shape(notes)}";
+        return Lang.F(Ui.SongVm_AccordShape, Shape(notes));
     }
 
     private static string Shape(IReadOnlyList<ExpectedNote> notes)

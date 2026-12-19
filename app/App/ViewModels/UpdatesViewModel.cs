@@ -29,7 +29,7 @@ public sealed partial class UpdatesViewModel : ViewModelBase
         noticeVisible = service.IsInstalled && !saved.NoticeSeen;
     }
 
-    public string VersionText => $"Version {service.CurrentVersion}";
+    public string VersionText => Lang.F(Ui.UpdatesVm_Version, service.CurrentVersion);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsAvailable), nameof(UpdateText))]

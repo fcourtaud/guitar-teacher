@@ -1,0 +1,349 @@
+# German pages of the site (lot 22).
+CHROME = [
+    ('Guitar Teacher <small>· Aide</small>', 'Guitar Teacher <small>· Hilfe</small>'),
+    ('<a href="/">Accueil</a><a href="/confidentialite.html">Confidentialité</a><a class="cta" href="/#telecharger">Télécharger</a>',
+     '<a href="/">Startseite</a><a href="/confidentialite.html">Datenschutz</a><a class="cta" href="/#telecharger">Herunterladen</a>'),
+    ('aria-label="Chapitres"', 'aria-label="Kapitel"'),
+    ('<span class="groupe">Bien démarrer</span>', '<span class="groupe">Erste Schritte</span>'),
+    ('<span class="groupe">Jouer</span>', '<span class="groupe">Spielen</span>'),
+    ('<span class="groupe">Aller plus loin</span>', '<span class="groupe">Weitere Funktionen</span>'),
+    ('<span class="groupe">Dépannage</span>', '<span class="groupe">Fehlerbehebung</span>'),
+    ('projet personnel, libre (AGPLv3)', 'privates Projekt, freie Software (AGPLv3)'),
+    ('<nav aria-label="Liens"><a href="/aide/">Aide</a><a href="/confidentialite.html">Confidentialité</a>',
+     '<nav aria-label="Links"><a href="/aide/">Hilfe</a><a href="/confidentialite.html">Datenschutz</a>'),
+    ('>Code source</a>', '>Quellcode</a>'),
+]
+COMMON = []
+CHAPTERS = [
+    ('Ce qu&#x27;il te faut', 'Was du brauchst'),
+    ('Installer', 'Installieren'),
+    ('Régler l&#x27;audio', 'Audio einrichten'),
+    ('Caler le temps', 'Zeitabgleich'),
+    ('Accorder la guitare', 'Gitarre stimmen'),
+    ('Jouer un morceau', 'Ein Stück spielen'),
+    ('Lire les fautes', 'Die Fehler lesen'),
+    ('Le mode attente et la boucle', 'Wartemodus und Schleife'),
+    ('Ta progression', 'Dein Fortschritt'),
+    ('Le son de la guitare (Guitar Rig)', 'Der Gitarrenklang (Guitar Rig)'),
+    ('Enregistrer une idée', 'Eine Idee aufnehmen'),
+    ('Importer une partition PDF', 'PDF-Noten importieren'),
+    ('Envoyer un retour au développeur', 'Feedback an den Entwickler'),
+    ('En cas de problème', 'Bei Problemen'),
+    ('Mises à jour', 'Updates'),
+    ('Désinstaller', 'Deinstallieren'),
+]
+T = ' — Hilfe zu Guitar Teacher'
+
+MATERIEL = dict(
+    title='Was du brauchst' + T, fil='Erste Schritte › Was du brauchst', h1='Was du brauchst',
+    chapo='Eine E-Gitarre oder elektroakustische Gitarre, ein Audio-Interface und einen Windows-PC: sonst nichts.',
+    body='''<ul>
+<li>Einen PC mit <b>Windows 10</b> (Version 2004 oder neuer) oder <b>Windows 11</b>, 64 Bit. Sonst musst du nichts installieren: .NET und die Audio-Engine sind dabei.</li>
+<li>Ein <b>Audio-Interface mit ASIO-Treiber</b> (Focusrite Scarlett, Behringer UMC, Steinberg…) mit installiertem Herstellertreiber. Entwickelt wird auf einem Focusrite Scarlett Solo.</li>
+<li>Einen <b>Kopfhörer</b> am Interface: Darin hörst du die Gitarre, über die App.</li>
+<li>Die <b>Gitarre</b>, am Instrumenteneingang (Klinke) des Interface.</li>
+<li>Optional: <b>Guitar Rig 7 Player</b> (kostenlos, Native Instruments) für Verstärkerklänge. Siehe <a href="son.html">Der Gitarrenklang</a>.</li>
+</ul>
+<div class="encadre"><span><b>Kein Audio-Interface?</b> Ein Gitarre-USB-Kabel mit dem Treiber ASIO4ALL kann aushelfen, aber Verzögerung und Signalqualität sind schlechter. Die Erkennung arbeitet mit dem rohen Gitarrenklang: Je sauberer er ist, desto besser hört sie.</span></div>''')
+
+PAGES = {
+    'index.html': MATERIEL,
+    'materiel.html': MATERIEL,
+    'accorder.html': dict(
+        title='Gitarre stimmen' + T, fil='Erste Schritte › Gitarre stimmen', h1='Gitarre stimmen',
+        chapo='Ein Nadel-Stimmgerät und eine Stimmungsprüfung beim Öffnen jedes Stücks.',
+        body='''<p>Bildschirm <b>Stimmgerät</b>: Wähl die Stimmung (Standard, Drop D, einen Halbton tiefer, Drop C#…) und spiel dann jede leere Saite. Note, Abweichung in Cent und nächstliegende Saite werden angezeigt; die Nadel steht in der Mitte, wenn die Saite stimmt.</p>
+<p>Beim Öffnen eines Stücks prüft die App die Stimmung, die es verlangt: Sie lässt dich die Saiten einzeln spielen, von der 6. bis zur 1. „Überspringen“ lässt diesen Schritt aus.</p>'''),
+    'attente-boucle.html': dict(
+        title='Wartemodus und Schleife' + T, fil='Spielen › Wartemodus und Schleife', h1='Wartemodus und Schleife',
+        chapo='Zwei Werkzeuge, um eine schwierige Stelle zu lernen: Noten, die auf dich warten, und die Schleife.',
+        body='''<h2>Der Wartemodus</h2>
+<p>Die Noten laufen bis zur nächsten Note und halten dort an. Sie laufen weiter, sobald du sie richtig spielst. Eine falsche Note vor der richtigen zählt in der Auswertung: Das Ergebnis spiegelt deine Versuche wider, nicht nur die schließlich gefundene Note.</p>
+<h2>Die Schleife</h2>
+<p>Schalte „Schleife“ ein und wähl die Takte. Für eine feinere Schleife: <kbd>Umschalt</kbd> + Klick auf eine Note in den Noten, dann <kbd>Umschalt</kbd> + Klick auf eine andere. Die Schleife funktioniert auch im Wartemodus.</p>'''),
+    'audio.html': dict(
+        title='Audio einrichten' + T, fil='Erste Schritte › Audio einrichten', h1='Audio einrichten',
+        chapo='Beim ersten Start unverzichtbar: Die App muss deine Gitarre hören und sie dir in den Kopfhörer zurückschicken. Die Einstellung bleibt danach erhalten, das Interface öffnet sich von selbst wieder.',
+        body='''<ol class="pas">
+<li><span><b>Öffne den Bildschirm Audio</b>, unten in der linken Spalte.</span></li>
+<li><span><b>Wähl dein Interface</b>: Treibertyp ASIO, dann den Treiber deines Interface, zum Beispiel „Focusrite USB ASIO“, und „Übernehmen“. Eingang und Ausgang laufen über dasselbe Interface.</span></li>
+<li><span><b>Wähl den Gitarreneingang</b> und dann erneut „Übernehmen“. Bei einem Scarlett Solo ist das „2 · Input 2“, anderswo oft Eingang 1. Spiel: Der Gitarrenpegel sollte sich bewegen.</span></li>
+<li><span><b>Abtastrate und Puffer:</b> 48.000 Hz und 128 Samples. Bei Knacksern auf 256 gehen; ist alles sauber, verringert 64 die Verzögerung weiter.</span></li>
+<li><span><b>Stell den Gain des Interface ein</b>, während du kräftig spielst: Seine Anzeige soll grün bleiben, nie rot. Schalte das „Direct Monitor“ des Interface aus, sonst hörst du dich doppelt.</span></li>
+<li><span><b>Schalte das Mithören im Kopfhörer ein</b>: Deine Gitarre läuft durch die App, und durch Guitar Rig, falls es geladen ist, bevor sie im Kopfhörer ankommt.</span></li>
+</ol>
+<div class="encadre"><span><b>Die Falle der Kanalliste.</b> Sie zeigt die Kanäle des geöffneten Interface. Wähl das Interface, öffne es mit „Übernehmen“ und wähl erst dann den Kanal.</span></div>
+<div class="encadre danger"><span><b>Vermeiden: „Windows Audio (Exclusive Mode)“.</b> Er hat auf dem Entwicklungs-PC Bluescreens verursacht. Bleib bei ASIO; ohne ASIO-Treiber des Herstellers kann ASIO4ALL aushelfen.</span></div>'''),
+    'calage.html': dict(
+        title='Zeitabgleich' + T, fil='Erste Schritte › Zeitabgleich', h1='Zeitabgleich',
+        chapo='Zwischen dem Anschlag der Saite und dem Moment, in dem die App den Klang erhält, vergehen einige Millisekunden. Der Abgleich misst diese Verzögerung, damit deine Noten nicht zu Unrecht als „zu spät“ gelten.',
+        body='''<ol class="pas">
+<li><span><b>Bildschirm Audio, Zeitabgleich:</b> Klick auf „Abgleichen“.</span></li>
+<li><span><b>Spiel auf jeden Klick</b> des Metronoms, die Saiten mit der Greifhand gedämpft: Ein einfaches „tschk“ genügt. Es gibt 4 Einzähl-Klicks, dann 16 gemessene Klicks.</span></li>
+<li><span><b>Klick auf „Prüfen“</b> und spiel noch einmal auf die Klicks: Das Ergebnis sollte grün sein (mittlere Abweichung unter 20 ms).</span></li>
+</ol>
+<p>Der Abgleich gilt für eine Konfiguration: Interface, Abtastrate und Puffer. Wiederhol ihn, wenn sich eins davon ändert. Die App meldet, wenn er für das geöffnete Interface fehlt.</p>'''),
+    'contributeur.html': dict(
+        title='Feedback an den Entwickler' + T, fil='Weitere Funktionen › Feedback an den Entwickler', h1='Feedback an den Entwickler',
+        chapo='Der Mitwirkendenmodus nimmt deine Sessions auf, damit der Entwickler sie genau nachspielen und die App verbessern kann.',
+        body='''<p>Er ist <b>standardmäßig aus</b>. Schalte ihn im Bildschirm Audio ein, wenn du helfen willst, die Erkennung zu verbessern.</p>
+<h2>Was aufgenommen wird</h2>
+<ul>
+<li>Nur die Gitarre, so wie die App sie hört, vor jedem Effekt. Kein Mikrofon.</li>
+<li>Was die App Note für Note gehört und bewertet hat, und die Einstellungen der Session.</li>
+<li>Die Datei des gespielten Stücks.</li>
+</ul>
+<h2>Deine Sessions übermitteln</h2>
+<p><b>Von Hand:</b> Bildschirm Audio › Werkzeuge › „Für den Entwickler exportieren…“ legt eine ZIP-Datei auf deinem Desktop an, die du selbst weitergibst, wenn du möchtest, zum Beispiel als Anhang an einem Issue auf <a href="https://github.com/fcourtaud/guitar-teacher/issues">GitHub</a>.</p>
+<p><b>Automatisch:</b> Wenn dir der Entwickler einen <b>Mitwirkenden-Code</b> gegeben hat, füg ihn unter Bildschirm Audio › Werkzeuge › „Mitwirkenden-Code“ ein, klick auf „Speichern“ und dann „Testen“, und kreuz „Meine Sessions automatisch an den Entwickler senden“ an.</p>
+<ul>
+<li>Jede Session geht ein paar Sekunden nach ihrem Ende von selbst los, nie während du spielst. Ohne Verbindung geht sie später.</li>
+<li>Der Code liegt in der Windows-Anmeldeinformationsverwaltung, nicht in einer Datei.</li>
+<li>Das Fenster zeigt, wie viele Sessions gesendet wurden und wie viele warten.</li>
+<li>Zum Beenden: Option abwählen oder den Code „Vergessen“. Was gesendet wird und wie du es löschen lassen kannst: siehe <a href="/confidentialite.html">Datenschutzerklärung</a>.</li>
+</ul>'''),
+    'depannage.html': dict(
+        title='Bei Problemen' + T, fil='Fehlerbehebung › Bei Problemen', h1='Bei Problemen',
+        chapo='Die häufigsten Probleme und was zu tun ist.',
+        body='''<table>
+<tr><th>Problem</th><th>Was tun</th></tr>
+<tr><td>Kein Ton im Kopfhörer</td><td>Bildschirm Audio: Ist das Interface geöffnet („Übernehmen“)? Ist das Mithören im Kopfhörer an? Ist die Kopfhörerlautstärke am Interface aufgedreht?</td></tr>
+<tr><td>Der Gitarrenpegel bewegt sich nicht</td><td>Falscher Kanal: Wähl den anderen Eingang und dann „Übernehmen“.</td></tr>
+<tr><td>Knackser</td><td>Erhöh den Puffer auf 256 Samples und mach dann den Zeitabgleich neu.</td></tr>
+<tr><td>Richtige Noten als zu spät gewertet</td><td>Der Zeitabgleich fehlt oder passt nicht mehr zur Konfiguration: Mach ihn neu.</td></tr>
+<tr><td>Die App schließt sich nicht</td><td>Ein Plugin oder Treiber reagiert nicht mehr; sie schließt sich nach 10 Sekunden von selbst.</td></tr>
+</table>
+<p>Ein Problem bleibt? Eröffne ein Issue auf <a href="https://github.com/fcourtaud/guitar-teacher/issues">GitHub</a>.</p>'''),
+    'desinstaller.html': dict(
+        title='Deinstallieren' + T, fil='Fehlerbehebung › Deinstallieren', h1='Deinstallieren',
+        chapo='Wie jede Windows-App.',
+        body='''<p><b>Einstellungen → Apps → Installierte Apps</b>, „Guitar Teacher“, dann „Deinstallieren“. Die App, ihre Verknüpfungen und ihre Updates werden entfernt.</p>
+<p>Deine Sessions, deine Bibliothek und deine Einstellungen bleiben in <code>%APPDATA%\\GuitarTeacher</code>, für eine spätere Neuinstallation. Lösch diesen Ordner, um alles zu entfernen. Eventuelle API-Schlüssel liegen in der Windows-Anmeldeinformationsverwaltung („GuitarTeacher/…“): Entferne sie vor dem Deinstallieren im Bildschirm „KI-Modell“ oder in der Anmeldeinformationsverwaltung.</p>'''),
+    'enregistrer.html': dict(
+        title='Eine Idee aufnehmen' + T, fil='Weitere Funktionen › Eine Idee aufnehmen', h1='Eine Idee aufnehmen',
+        chapo='Spiel eine Idee zum Metronom: Die App schreibt sie als Tabulatur, die du danach im Editor korrigierst.',
+        body='''<ol class="pas">
+<li><span><b>Bildschirm Aufnehmen:</b> Wähl Tempo und Taktart und starte dann die Aufnahme.</span></li>
+<li><span><b>Spiel</b> zum Metronom und stopp dann.</span></li>
+<li><span><b>Der Entwurf öffnet sich im Editor:</b> links der Text der Tabulatur, rechts ihre Darstellung. Korrigier die Noten, dann „Dieses Stück spielen“.</span></li>
+</ol>'''),
+    'fautes.html': dict(
+        title='Die Fehler lesen' + T, fil='Spielen › Die Fehler lesen', h1='Die Fehler lesen',
+        chapo='Jede gespielte Note wird in Noten und Tabulatur eingekreist: grün, wenn sie richtig ist, korallrot, wenn sie falsch ist, grau, wenn sie ausgelassen wurde.',
+        body='''<table>
+<tr><th>Bewertung</th><th>Bedeutung</th></tr>
+<tr><td>Richtig</td><td>Die richtige Note, im Takt.</td></tr>
+<tr><td>Falsch</td><td>Eine andere Note als die notierte.</td></tr>
+<tr><td>Nicht im Takt</td><td>Die richtige Note, aber zu früh oder zu spät. Ein Punkt unter der Note zeigt die Abweichung, ab 40 ms in Millisekunden.</td></tr>
+<tr><td>Ausgelassen</td><td>Eine notierte Note, die nicht gehört wurde.</td></tr>
+<tr><td>Zu viel</td><td>Eine gehörte Note, die nicht notiert war.</td></tr>
+<tr><td>Unvollständiger Akkord</td><td>Eine Saite des Akkords hat nicht geklungen: Sie erscheint gestrichelt.</td></tr>
+</table>
+<p>Die App prüft nicht, auf welcher Saite die Note gespielt wird: Dieselbe Note an einer anderen Stelle des Griffbretts ist richtig.</p>'''),
+    'installer.html': dict(
+        title='Installieren' + T, fil='Erste Schritte › Installieren', h1='Installieren',
+        chapo='Die Installation erfolgt in deinem Windows-Profil, ohne Administratorrechte, in wenigen Sekunden.',
+        body='''<ol class="pas">
+<li><span><b>Lade</b> <code>GuitarTeacher-win-Setup.exe</code> von der <a href="/#telecharger">Startseite</a> herunter.</span></li>
+<li><span><b>Starte die Datei.</b> Zeigt Windows „Der Computer wurde durch Windows geschützt“, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“. Diese Meldung verschwindet, sobald das Installationsprogramm signiert ist. Mit Microsoft Edge: siehe <a href="#edge">weiter unten</a>.</span></li>
+<li><span><b>Das war's:</b> Die App installiert sich in <code>%LOCALAPPDATA%\\GuitarTeacher</code>, legt eine Verknüpfung auf dem Desktop und im Startmenü an und startet.</span></li>
+</ol>
+<!-- EDGE:BEGIN (Microsoft-Edge-Beschriftungen auf Deutsch: nicht am Bildschirm geprüft; entfernen, sobald das Installationsprogramm signiert ist) -->
+<h2 id="edge">Mit Microsoft Edge herunterladen</h2>
+<p>Edge kann das Installationsprogramm als seltene oder sogar gefährliche Datei darstellen und anbieten, sie zu löschen. Das liegt daran, dass es noch nicht signiert ist („Herausgeber: Unbekannt“) und neu ist, also selten heruntergeladen wird. Es stammt wirklich von dieser Website, und sein Code ist öffentlich auf <a href="https://github.com/fcourtaud/guitar-teacher">GitHub</a>.</p>
+<ol class="pas">
+<li><span><b>Der Downloadbereich zeigt</b> „GuitarTeacher-win-Setup.exe wird nicht häufig heruntergeladen. Stellen Sie sicher, dass Sie GuitarTeacher-win-Setup.exe vertrauen, bevor Sie die Datei öffnen.“</span></li>
+<li><span><b>Behalte die Datei:</b> Fahr mit der Maus über den Download, klick auf „…“ (neben dem Papierkorb) und dann auf „Beibehalten“. Klick nicht auf „Löschen“.</span></li>
+<li><span><b>Ein Fenster öffnet sich:</b> Es fragt, ob du GuitarTeacher-win-Setup.exe vertraust, zeigt „Herausgeber: Unbekannt“ und bietet „Abbrechen“ und „Löschen“ an.</span></li>
+<li><span><b>Klick auf den kleinen Pfeil ⌄ der Schaltfläche „Löschen“</b> und dann auf „Trotzdem beibehalten“. Achtung: Die große blaue Schaltfläche „Löschen“ entfernt die Datei; nur der Pfeil führt zu „Trotzdem beibehalten“.</span></li>
+<li><span><b>Starte die Datei.</b> Zeigt Windows „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“, dann „Trotzdem ausführen“.</span></li>
+</ol>
+<p>Diese Warnungen verschwinden, sobald das Installationsprogramm signiert ist (SignPath). Sie betreffen nur die erste Installation: Automatische Updates laufen nicht über den Browser.</p>
+<!-- EDGE:END -->
+<h2>Erster Start</h2>
+<p>Die App ermittelt die Audiogeräte, was einige Sekunden dauern kann. Sie legt die mitgelieferten Übungen in ihre Bibliothek, dazu die Gitarrenklänge, mit denen sie die Noten spielt.</p>
+<p>Ein Hinweis erklärt, was die App ins Internet sendet: nur die Frage „Gibt es eine neuere Version?“. Du kannst diese Prüfung sofort oder später abschalten. Siehe <a href="mises-a-jour.html">Updates</a> und die <a href="/confidentialite.html">Datenschutzerklärung</a>.</p>
+<p>Zwischen den Bildschirmen wechselst du über die linke Spalte: Bibliothek, Stück, Stimmgerät, Verlauf, Aufnehmen, Editor und unten Audio. „Hilfe“ (oder <kbd>F1</kbd>) öffnet die Hilfeseite des angezeigten Bildschirms.</p>'''),
+    'jouer.html': dict(
+        title='Ein Stück spielen' + T, fil='Spielen › Ein Stück spielen', h1='Ein Stück spielen',
+        chapo='Der Bildschirm Stück bereitet die Session vor; „Spielen“ wechselt ins Vollbild, nur mit dem, was zu spielen ist.',
+        body='''<h2>Ein Stück öffnen</h2>
+<p>Bildschirm <b>Bibliothek</b>, dann „Spielen“ beim Stück. „Stück hinzufügen…“ nimmt Guitar-Pro-Dateien (<code>.gp</code>, <code>.gp3</code> bis <code>.gp5</code>, <code>.gpx</code>), alphaTex (<code>.tex</code>) und MusicXML an. Die mitgelieferten Übungen sind ab dem ersten Start da.</p>
+<h2>Die Session vorbereiten</h2>
+<table>
+<tr><th>Einstellung</th><th>Wirkung</th></tr>
+<tr><td>Tempo</td><td>Von 40 bis 150 % des notierten Tempos.</td></tr>
+<tr><td>Genauigkeit</td><td>Anfänger (±120 ms, ±45 Cent), Normal oder Streng: die erlaubte Abweichung bei Rhythmus und Tonhöhe.</td></tr>
+<tr><td>Wartemodus</td><td>Die Noten halten bei jeder Note an, bis die richtige gespielt wird.</td></tr>
+<tr><td>Schleife</td><td>Spielt eine Stelle erneut. Siehe <a href="attente-boucle.html">Wartemodus und Schleife</a>.</td></tr>
+<tr><td>Metronom, Einzähler</td><td>Klicks im Kopfhörer und ein Takt Einzähler vor dem Start.</td></tr>
+<tr><td>Noten</td><td>Die App spielt die Noten mit dir.</td></tr>
+<tr><td>Ohne Kapodaster</td><td>Für ein Stück mit Kapodaster, ohne gespielt: Die erwarteten Noten werden entsprechend tiefer.</td></tr>
+</table>
+<h2>Beim Spielen</h2>
+<p>„Spielen“ wechselt ins Vollbild: Noten und Tabulatur laufen mit, das Griffbrett zeigt die zu spielende Note oder den Akkord („Jetzt“) und den nächsten („Danach“), und unten erscheinen die letzten Bewertungen.</p>
+<p><kbd>Leertaste</kbd> pausiert, <kbd>M</kbd> blendet das Griffbrett ein oder aus, <kbd>Esc</kbd> führt zurück zum Bildschirm Stück, wo „Was die App gehört hat“ die Session zusammenfasst.</p>'''),
+    'mises-a-jour.html': dict(
+        title='Updates' + T, fil='Fehlerbehebung › Updates', h1='Updates',
+        chapo='Die App aktualisiert sich selbst, ohne Administratorrechte, und zwingt dich nie zu einem Neustart, während du spielst.',
+        body='''<ul>
+<li><b>Beim Start</b> fragt die App beim Server <code>guitar-teacher.cheapbutsmart.com</code>, ob es eine neuere Version gibt. Wenn ja, installiert sie sie vor dem Öffnen; die Frage verzögert sie nie um mehr als 5 Sekunden, und ohne Netz öffnet sie sich normal.</li>
+<li><b>Während einer Session</b> fragt sie stündlich erneut. Eine neue Version lässt unten in der linken Spalte eine Schaltfläche „Update X.Y.Z“ erscheinen: Sie wird installiert, wenn du darauf klickst, nie von selbst.</li>
+<li>Updates laden nur die Unterschiede herunter: meist ein paar hundert KB.</li>
+</ul>
+<h2>Die Prüfung abschalten</h2>
+<p>Klick oben links auf das Logo und schalte „Nach Updates suchen“ aus. Die App sendet dann gar nichts mehr. Eine neue Version kannst du jederzeit auf der Website herunterladen.</p>
+<p>Die installierte Version steht unten in der linken Spalte.</p>'''),
+    'pdf.html': dict(
+        title='PDF-Noten importieren' + T, fil='Weitere Funktionen › PDF-Noten importieren', h1='PDF-Noten importieren',
+        chapo='PDF-Noten oder ein Foto können von einem KI-Modell in eine spielbare Tabulatur übertragen werden, mit deinem eigenen Schlüssel.',
+        body='''<h2>Mit der Schaltfläche „Umwandeln“ im Editor</h2>
+<ol class="pas">
+<li><span><b>Editor → „KI-Modell“:</b> Wähl den Dienst (die Anthropic-API oder einen OpenAI-kompatiblen Router mit seiner Adresse), füg deinen API-Schlüssel ein und „Speichern“. „Verbindung testen“ prüft den Schlüssel kostenlos.</span></li>
+<li><span><b>Editor → „PDF wählen…“</b> und dann „Umwandeln“. Eine dichte Seite dauert ein bis zwei Minuten.</span></li>
+<li><span><b>Vergleich</b> die Darstellung Takt für Takt mit dem Original, korrigier den Text und dann „Dieses Stück spielen“.</span></li>
+</ol>
+<div class="encadre"><span><b>Dein Schlüssel bleibt bei dir.</b> Er liegt in der Windows-Anmeldeinformationsverwaltung, nie in einer Datei der App. Die Noten werden nur an den gewählten Dienst gesendet, wenn du auf „Umwandeln“ klickst, und jede Umwandlung wird dir von diesem Dienst berechnet.</span></div>
+<h2>Mit Claude Desktop</h2>
+<p>Die App ist auch ein lokaler MCP-Server: Claude Desktop kann mit deinem Claude-Konto Noten lesen, sie in den Editor schreiben, die Darstellung mit dem Original vergleichen und das Stück in die Bibliothek legen. Füg in Claude Desktop der Konfiguration der MCP-Server den Befehl <code>GuitarTeacher.App.exe --mcp-stdio</code> hinzu (vollständiger Pfad der installierten App).</p>'''),
+    'progression.html': dict(
+        title='Dein Fortschritt' + T, fil='Spielen › Dein Fortschritt', h1='Dein Fortschritt',
+        chapo='Jede Session bleibt auf deinem PC: Ergebnis, Tempo, Dauer und hartnäckige Stellen.',
+        body='''<p>Der Bildschirm <b>Verlauf</b> zeigt deinen Fortschritt pro Stück: Ergebnis und Tempo Session für Session, die Stellen, die immer wieder in den Fehlern auftauchen, und die Details jeder Session. Pausen zählen nicht zur Spielzeit.</p>
+<p>Diese Daten bleiben in <code>%APPDATA%\\GuitarTeacher</code>: Sie werden nirgendwohin gesendet.</p>'''),
+    'son.html': dict(
+        title='Der Gitarrenklang (Guitar Rig)' + T, fil='Weitere Funktionen › Der Gitarrenklang (Guitar Rig)', h1='Der Gitarrenklang (Guitar Rig)',
+        chapo='Ohne weiteres hörst du die Gitarre direkt. Guitar Rig 7 Player, kostenlos, fügt Verstärkerklänge hinzu.',
+        body='''<ol class="pas">
+<li><span><b>Installier Native Access</b> (Native Instruments, kostenloses Konto) und dann <b>Guitar Rig 7 Player</b>.</span></li>
+<li><span><b>Bildschirm Audio, Effekt:</b> „Laden“. Er wird bei jedem Start neu geladen.</span></li>
+<li><span><b>Bildschirm Stück:</b> Der Klang wird aus Clean, Crunch, Verzerrt und Solo gewählt und bleibt mit dem Stück verbunden. Einen in Guitar Rig angepassten Klang kannst du für das Stück speichern.</span></li>
+</ol>
+<div class="encadre"><span><b>Lautstärke.</b> Der Solo-Klang ist deutlich lauter als Clean: Dreh den Kopfhörer leiser, bevor du ihn ausprobierst.</span></div>
+<p>Die Erkennung liest die Gitarre immer <b>vor</b> dem Effekt: Der gewählte Klang ändert nichts an den gemeldeten Fehlern.</p>'''),
+}
+
+HEADER = '''<header class="top">
+  <a class="brand" href="/"><img class="logo" src="/images/icone-96.png" width="48" height="48" alt="">Guitar Teacher{small}</a>
+  <nav class="site" aria-label="Site">{nav}</nav>
+</header>'''
+FOOTER = '''<footer>
+  <div class="wrap">
+    <span>Guitar Teacher {{VERSION}} · privates Projekt, freie Software (AGPLv3)</span>
+    <nav aria-label="Links"><a href="/aide/">Hilfe</a><a href="/confidentialite.html">Datenschutz</a><a href="/#code-signing-policy">Code signing policy</a><a href="https://github.com/fcourtaud/guitar-teacher">Quellcode</a></nav>
+  </div>
+</footer>'''
+
+HOME = '''<div class="wrap">
+''' + HEADER.format(small='', nav='''
+    <a href="#fonctions">Was sie kann</a><a href="#materiel">Ausrüstung</a><a href="/aide/">Hilfe</a><a class="cta" href="#telecharger">Herunterladen</a>
+  ''') + '''
+
+<section class="hero">
+  <div>
+    <span class="pastille">Für Windows 10 und 11</span>
+    <h1>Spiel auf deiner echten Gitarre. Die App hört zu.</h1>
+    <p>Guitar Teacher zeigt Noten und Tabulatur, hört jede Note, die du spielst, und sagt dir Note für Note, was richtig klang, was falsch, zu früh oder zu spät war und welche Saite eines Akkords nicht geklungen hat.</p>
+    <div class="boutons">
+      <a class="bouton" href="#telecharger"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"></path></svg>Für Windows herunterladen</a>
+      <a class="bouton second" href="/aide/">Hilfe lesen</a>
+    </div>
+    <span class="meta">Version {{VERSION}} · Windows 10 oder 11, 64 Bit · aktualisiert sich selbst · frei und kostenlos</span>
+  </div>
+  <div class="visuel"><img class="capture" src="/images/en-jeu.png" alt="Der Spielbildschirm: die Noten Note für Note markiert und das Griffbrett mit dem zu spielenden Akkord" width="1920" height="1200"></div>
+</section>
+</div>
+
+<div class="bande" id="fonctions"><div class="wrap"><section class="bloc">
+  <h2>Ein Lehrer, der alles hört, ohne dich zu bewerten</h2>
+  <div class="grille">
+<div class="carte"><span class="icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l3-8 4 16 3-8h5"></path></svg></span><b>Er hört jede Note</b><span>Deine Gitarre läuft über dein Audio-Interface. Die App erkennt die gespielte Note, auch im Akkord, und vergleicht sie mit den Noten.</span></div>
+<div class="carte"><span class="icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v5l3 3M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"></path></svg></span><b>Er wartet auf dich</b><span>Im Wartemodus halten die Noten bei der zu spielenden Note an, bis du sie findest. Ideal, um eine Stelle zu lernen.</span></div>
+<div class="carte"><span class="icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg></span><b>Er zeigt, wo es hakt</b><span>Eine stumme Saite im Akkord, eine Note 70 ms zu spät: Alles erscheint in Noten, Tabulatur und auf dem Griffbrett.</span></div>
+<div class="carte"><span class="icone"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"></path></svg></span><b>Er verfolgt deinen Fortschritt</b><span>Jede Session bleibt erhalten: Ergebnis, Tempo, hartnäckige Stellen. Er sagt dir, wann du schneller werden kannst.</span></div>
+  </div>
+</section></div></div>
+
+<div class="wrap">
+<section class="bloc">
+  <h2>Drei Schritte</h2>
+  <ol class="etapes">
+<li><span class="n">1</span><span><b>Schließ deine Gitarre an</b><span>An dein Audio-Interface, Kopfhörer inklusive. Den Rest richtet die App ein, und sie stimmt deine Gitarre.</span></span></li>
+<li><span class="n">2</span><span><b>Öffne ein Stück</b><span>Eine Guitar-Pro-Datei, eine Tabulatur als Text oder PDF-Noten, die ein KI-Modell überträgt.</span></span></li>
+<li><span class="n">3</span><span><b>Spiel</b><span>Erst langsam, mit der schwierigen Stelle als Schleife, dann im Tempo.</span></span></li>
+  </ol>
+</section>
+
+<section id="telecharger" class="telecharger">
+  <div id="materiel">
+    <h2>Was du brauchst</h2>
+    <ul>
+      <li>Einen PC mit Windows 10 (Version 2004 oder neuer) oder Windows 11, 64 Bit. Sonst nichts zu installieren.</li>
+      <li>Ein Audio-Interface mit ASIO-Treiber (Focusrite Scarlett, Behringer UMC, Steinberg…) mit dem Treiber des Herstellers.</li>
+      <li>Deine Gitarre am Instrumenteneingang des Interface und einen Kopfhörer daran.</li>
+      <li>Optional: Guitar Rig 7 Player (kostenlos) für Verstärkerklänge.</li>
+    </ul>
+  </div>
+  <div>
+    <a class="bouton" href="/maj/win/GuitarTeacher-win-Setup.exe"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"></path></svg>Guitar Teacher {{VERSION}} herunterladen</a>
+    <span class="meta" style="text-align:center">GuitarTeacher-win-Setup.exe · {{SETUP_MB}} MB · veröffentlicht am {{DATE}} · installiert sich ohne Administratorrechte</span>
+    <p class="note">Zeigt Windows „Der Computer wurde durch Windows geschützt“: Klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“. Danach aktualisiert sich die App selbst.</p>
+<!-- EDGE:BEGIN (Microsoft-Edge-Beschriftungen auf Deutsch: nicht am Bildschirm geprüft; entfernen, sobald das Installationsprogramm signiert ist) -->
+    <details class="edge">
+      <summary>Mit Microsoft Edge herunterladen</summary>
+      <p>Edge kann melden, dass die Datei „nicht häufig heruntergeladen“ wird, und anbieten, sie zu löschen: Das Installationsprogramm ist neu und noch nicht signiert. Zum Behalten: „…“ beim Download, „Beibehalten“, dann der kleine Pfeil ⌄ der Schaltfläche „Löschen“ und „Trotzdem beibehalten“ (die große blaue Schaltfläche löscht die Datei). Die Warnung verschwindet mit der SignPath-Signatur. <a href="/aide/installer.html#edge">Schritt für Schritt</a>.</p>
+    </details>
+<!-- EDGE:END -->
+    <a href="/aide/installer.html" style="text-align:center">Installation Schritt für Schritt</a>
+  </div>
+</section>
+
+<section class="politique" id="code-signing-policy">
+  <h2>Code signing policy</h2>
+  <p>Free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
+  <p>Die veröffentlichten Binärdateien (die Anwendung, ihre Audio-Engine und das Installationsprogramm) werden automatisch von GitHub Actions aus dem <a href="https://github.com/fcourtaud/guitar-teacher">öffentlichen Quellcode</a> gebaut und dann signiert. Jede Signatur wird von Hand freigegeben.</p>
+  <h3>Rollen</h3>
+  <ul>
+    <li><b>Autor (Committer)</b>: <a href="https://github.com/fcourtaud">Fabrice Courtaud</a>.</li>
+    <li><b>Prüfer (Reviewer)</b>: <a href="https://github.com/fcourtaud">Fabrice Courtaud</a>. Jeder externe Beitrag (Pull Request) wird vor der Übernahme geprüft.</li>
+    <li><b>Freigabe (Approver)</b>: <a href="https://github.com/fcourtaud">Fabrice Courtaud</a>, Eigentümer des Repositorys.</li>
+  </ul>
+  <h3>Datenschutz</h3>
+  <p>Dieses Programm überträgt keine Informationen an andere vernetzte Systeme, ohne dass der Benutzer oder die Person, die es installiert, dies verlangt hat, mit einer Ausnahme, die beim ersten Start angekündigt wird und abschaltbar ist: die Suche nach Updates. Details in der <a href="/confidentialite.html">Datenschutzerklärung</a>.</p>
+</section>
+</div>
+''' + FOOTER
+
+PRIVACY = '''<div class="wrap">
+''' + HEADER.format(small=' <small>· Datenschutz</small>', nav='<a href="/">Startseite</a><a href="/aide/">Hilfe</a><a class="cta" href="/#telecharger">Herunterladen</a>') + '''
+<section class="politique">
+  <h2>Datenschutzerklärung</h2>
+  <p>Guitar Teacher ist eine Desktop-Anwendung. Deine Sessions, dein Verlauf, deine Bibliothek, deine Einstellungen und deine Aufnahmen bleiben auf deinem PC, in <code>%APPDATA%\\GuitarTeacher</code>. Die App hat kein Konto, keine Werbung, keine Reichweitenmessung.</p>
+  <h3>Was deinen PC verlässt</h3>
+  <ul>
+    <li><b>Die Suche nach Updates.</b> Beim Start und dann stündlich fragt die App beim Server <code>guitar-teacher.cheapbutsmart.com</code> die Liste der veröffentlichten Versionen ab und lädt die neue Version herunter, wenn es eine gibt. Wie bei jeder Anfrage im Internet sieht der Server deine IP-Adresse; er erhält sonst nichts und behält nur die üblichen technischen Protokolle. Diese Prüfung wird beim ersten Start angekündigt, und du kannst sie jederzeit abschalten: Logo oben links in der App, „Nach Updates suchen“.</li>
+    <li><b>Die Umwandlung von Noten, nur wenn du sie verlangst.</b> Wenn du im Editor auf „Umwandeln“ klickst, werden die Seiten der gewählten Noten an den KI-Dienst gesendet, den du selbst eingerichtet hast (die Anthropic-API oder einen OpenAI-kompatiblen Router deiner Wahl), mit deinem eigenen Schlüssel. Dieser Dienst wendet seine eigene Datenschutzerklärung an. Ohne eingerichteten Schlüssel wird nichts gesendet.</li>
+    <li><b>Deine Sessions, nur wenn du Mitwirkender bist und es gewählt hast.</b> Mit eingeschaltetem Mitwirkendenmodus, angekreuzter Option „Meine Sessions automatisch an den Entwickler senden“ und einem Mitwirkenden-Code vom Entwickler geht jede aufgenommene Session, wenn kein Stück läuft, an den Server <code>guitar-teacher.cheapbutsmart.com</code>. Eine Session enthält: den rohen Klang deiner Gitarre während der Session (kein Mikrofon; eine fehlerfreie Session geht ohne Klang), die erwarteten Noten und was die App gehört und bewertet hat, die Einstellungen der Session (Tempo, Toleranzen, Latenz, Name des Audio-Interface und seiner Eingänge), Datum und Uhrzeit der Session, die Versionen der App und der Engine sowie die Datei des gespielten Stücks mit Titel und Künstler. Weder dein Name noch irgendein Pfad deines PCs. Dein Mitwirkenden-Code begleitet die Übertragung: Daran erkennt der Server, von welchem Mitwirkenden die Session kommt. Nur der Entwickler hat Zugriff darauf, um die Session nachzuspielen und die Erkennung zu verbessern. Zum Beenden: Option abwählen oder den Code „Vergessen“, im Bildschirm Audio › Werkzeuge. Um Gesendetes löschen zu lassen: den Entwickler fragen (GitHub-Issue oder direkt), der es vom Server und von seinem PC löscht.</li>
+  </ul>
+  <h3>Was nie hinausgeht</h3>
+  <ul>
+    <li>Der Klang deiner Gitarre, deine Sessions und dein Verlauf, außer dem oben beschriebenen Senden der Sessions, das du selbst wählst. Ohne es erzeugt der standardmäßig ausgeschaltete Mitwirkendenmodus eine ZIP-Datei auf deinem Desktop: Du entscheidest, ob du sie weitergibst.</li>
+    <li>Dein Mitwirkenden-Code: Er liegt in der Windows-Anmeldeinformationsverwaltung und wird nur an den Server des Entwicklers gesendet.</li>
+    <li>Deine API-Schlüssel: Sie liegen in der Windows-Anmeldeinformationsverwaltung und werden nur an den Dienst gesendet, zu dem sie gehören.</li>
+  </ul>
+  <p>Die Schaltfläche „Hilfe“ der App (oder die Taste F1) öffnet eine Seite dieser Website in deinem Browser: ein Besuch der Website wie jeder andere, nur wenn du klickst.</p>
+  <p>Der MCP-Server der App (für Claude Desktop oder Claude Code) hört nur auf deinem PC (<code>127.0.0.1</code>): Er ist aus dem Netz nicht erreichbar.</p>
+  <p>Diese Website selbst verwendet weder Cookies noch Tracker noch Schriften oder Skripte von anderen Websites.</p>
+  <p class="meta">Fragen: <a href="https://github.com/fcourtaud/guitar-teacher/issues">Issues des GitHub-Repositorys</a>.</p>
+</section>
+</div>
+''' + FOOTER
+
+TOP = {
+    'index.html': dict(title='Guitar Teacher — Gitarre lernen auf deiner echten Gitarre',
+                       desc='Guitar Teacher zeigt die Tabulatur, hört jede Note, die du auf deiner Gitarre spielst, und sagt dir, was richtig, falsch, zu früh oder zu spät war.',
+                       body=HOME),
+    'confidentialite.html': dict(title='Datenschutz — Guitar Teacher',
+                                 desc='Was Guitar Teacher ins Internet sendet und was deinen PC nie verlässt.',
+                                 body=PRIVACY),
+}

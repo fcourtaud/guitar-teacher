@@ -24,6 +24,7 @@
   <data name="AiSettingsVm_EnregistreManqueAdresse" xml:space="preserve"><value>Gespeichert, aber die Adresse des Routers fehlt.</value></data>
   <data name="AiSettingsVm_EnregistreManqueCle" xml:space="preserve"><value>Gespeichert, aber der Schlüssel fehlt.</value></data>
   <data name="AiSettingsVm_NouvelleCleRemplacerCelleEnregistree" xml:space="preserve"><value>Neuer Schlüssel (ersetzt den gespeicherten)</value></data>
+  <data name="AiSettingsVm_Routeur" xml:space="preserve"><value>Router</value></data>
   <data name="AiSettingsVm_RouteurCompatibleOpenaiPostChat" xml:space="preserve"><value>Ein OpenAI-kompatibler Router (POST chat/completions). Seine Adresse endet meist auf /v1/.</value></data>
   <data name="AiSettingsVm_SaisirCleAvantTester" xml:space="preserve"><value>Gib vor dem Testen einen Schlüssel ein.</value></data>
   <data name="AiSettingsVm_TestCours" xml:space="preserve"><value>Test läuft…</value></data>
@@ -49,6 +50,7 @@
   <data name="Ai_TesterConnexion" xml:space="preserve"><value>Verbindung testen</value></data>
   <data name="AppCs_BrouillonEnregistrementCorrigerNotesDans" xml:space="preserve"><value>Entwurf der Aufnahme: Korrigier die Noten im Text (die Darstellung folgt), dann „Dieses Stück spielen“.</value></data>
   <data name="AppCs_MoteurIndisponible" xml:space="preserve"><value>Engine nicht verfügbar: {0}</value></data>
+  <data name="AppCs_MoteurVersion" xml:space="preserve"><value>Engine {0}</value></data>
   <data name="AppCs_PilotableClaude" xml:space="preserve"><value>Von Claude steuerbar: {0}</value></data>
   <data name="AppCs_PilotageClaudeIndisponiblePortReglable" xml:space="preserve"><value>Steuerung durch Claude nicht verfügbar: {0} (Port in settings.json, „Mcp“).</value></data>
   <data name="AppearanceVm_Accent" xml:space="preserve"><value>Akzent</value></data>
@@ -79,6 +81,7 @@
   <data name="AudioSetupVm_AudioFermee" xml:space="preserve"><value>Audio geschlossen</value></data>
   <data name="AudioSetupVm_BanqueFreepatsNonLue" xml:space="preserve"><value>FreePats-Bank nicht gelesen: {0}</value></data>
   <data name="AudioSetupVm_BonNiveauTesAttaquesMontent" xml:space="preserve"><value>Guter Pegel: Deine Anschläge erreichen {0}.</value></data>
+  <data name="AudioSetupVm_CanalN" xml:space="preserve"><value>Kanal {0}</value></data>
   <data name="AudioSetupVm_Casque" xml:space="preserve"><value>im Kopfhörer</value></data>
   <data name="AudioSetupVm_ChoisirTypePiloteEntreeSortie" xml:space="preserve"><value>Wähl einen Treibertyp, einen Eingang und einen Ausgang.</value></data>
   <data name="AudioSetupVm_ContourneSonClair" xml:space="preserve"><value>umgangen: cleaner Klang</value></data>
@@ -197,6 +200,7 @@
   <data name="Audio_VerifierCalage" xml:space="preserve"><value>Abgleich prüfen</value></data>
   <data name="CalibrationVm_CalibrationJouerChaqueClic" xml:space="preserve"><value>Abgleich: Spiel auf jeden Klick…</value></data>
   <data name="CalibrationVm_CalibrationTermineeLancerVerifierControl" xml:space="preserve"><value>Abgleich fertig. Starte „Prüfen“, um ihn zu kontrollieren.</value></data>
+  <data name="CalibrationVm_Clic" xml:space="preserve"><value>Klick {0}/{1}</value></data>
   <data name="CalibrationVm_ClicsJoues" xml:space="preserve"><value>{0}/{1} Klicks gespielt</value></data>
   <data name="CalibrationVm_Decompte" xml:space="preserve"><value>Einzähler {0}/{1}</value></data>
   <data name="CalibrationVm_EcartMoyenApresCompensationMs" xml:space="preserve"><value>Mittlere Abweichung nach Ausgleich: {0:+0.0;-0.0;0.0} ms (Ziel &lt; {1:0} ms) · Gleichmäßigkeit ±{2:0} ms · {3}</value></data>
@@ -207,6 +211,8 @@
   <data name="CalibrationVm_TropPeuAttaquesEntenduesVerifier" xml:space="preserve"><value>Zu wenige Anschläge gehört ({0}/{1}): Prüf den Gitarrenpegel und fang neu an.</value></data>
   <data name="CalibrationVm_VerificationJouerChaqueClic" xml:space="preserve"><value>Prüfung: Spiel auf jeden Klick…</value></data>
   <data name="CalibrationVm_VerificationReussie" xml:space="preserve"><value>Prüfung bestanden.</value></data>
+  <data name="Common_DeuxPoints" xml:space="preserve"><value>{0}: {1}</value></data>
+  <data name="Common_MesureN" xml:space="preserve"><value>Takt {0}</value></data>
   <data name="Common_NSeance" xml:space="preserve"><value>{0} Session</value></data>
   <data name="Common_NSeances" xml:space="preserve"><value>{0} Sessions</value></data>
   <data name="ContributorUploader_BeaucoupEnvoisCetteHeureCi" xml:space="preserve"><value>Viele Uploads in dieser Stunde: Der Rest geht später.</value></data>
@@ -282,6 +288,8 @@
   <data name="Format_SeanceDate" xml:space="preserve"><value>ddd, d. MMM, HH:mm</value></data>
   <data name="FretboardControl_Trop" xml:space="preserve"><value>zu viel</value></data>
   <data name="HistoryVm_AccordsIncomplets" xml:space="preserve"><value> · unvollständige Akkorde {0}</value></data>
+  <data name="HistoryVm_Attente" xml:space="preserve"><value>Warten</value></data>
+  <data name="HistoryVm_BoucleDe" xml:space="preserve"><value> · Schleife {0}-{1}</value></data>
   <data name="HistoryVm_ContrePrevPercent" xml:space="preserve"><value>gegenüber {0:0} % {1}</value></data>
   <data name="HistoryVm_ContrePrevious" xml:space="preserve"><value>gegenüber {0} {1}</value></data>
   <data name="HistoryVm_EnSeances" xml:space="preserve"><value>in {0}</value></data>
@@ -290,6 +298,7 @@
   <data name="HistoryVm_JoursJoues" xml:space="preserve"><value>Gespielte Tage</value></data>
   <data name="HistoryVm_JoursSuiteMieux" xml:space="preserve"><value>bestenfalls {0} Tage am Stück</value></data>
   <data name="HistoryVm_JustesFaussesDecaleesOublieesTrop" xml:space="preserve"><value>richtig {0} · falsch {1} · nicht im Takt {2} · ausgelassen {3} · zu viel {4}</value></data>
+  <data name="HistoryVm_MesureFaute" xml:space="preserve"><value>Takt {0}: {1} ({2})</value></data>
   <data name="HistoryVm_ModeAttente" xml:space="preserve"><value> · Wartemodus</value></data>
   <data name="HistoryVm_MorceauxTravailles" xml:space="preserve"><value>Geübte Stücke</value></data>
   <data name="HistoryVm_NAccordIncomplet" xml:space="preserve"><value>{0} unvollständiger Akkord</value></data>
@@ -377,6 +386,7 @@
   <data name="ImportVm_ModifieCommandeNonEnregistreEnregistrer" xml:space="preserve"><value>Per Befehl geändert: {0} Nicht gespeichert: „Speichern“ zum Behalten, „Rückgängig“ zum Zurücknehmen.</value></data>
   <data name="ImportVm_NoteCorde2ContinueLiee" xml:space="preserve"><value>die Note auf Saite 2 klingt weiter (gebunden), ohne neu angeschlagen zu werden</value></data>
   <data name="ImportVm_PageConvertirTranscrire" xml:space="preserve"><value>{0}: {1} Seite(n). „Umwandeln“ zum Übertragen.</value></data>
+  <data name="ImportVm_PageSur" xml:space="preserve"><value>Seite {0} / {1}</value></data>
   <data name="ImportVm_PreparationPagesImages" xml:space="preserve"><value>Seiten werden als Bilder vorbereitet…</value></data>
   <data name="ImportVm_RenduPages" xml:space="preserve"><value>{0}: Seiten werden dargestellt…</value></data>
   <data name="ImportVm_Silence" xml:space="preserve"><value>eine Pause</value></data>
@@ -392,8 +402,10 @@
   <data name="InstrumentVm_InstrumentNonCharge" xml:space="preserve"><value>Instrument nicht geladen: {0}</value></data>
   <data name="InstrumentVm_JouePartitionAvecSonMemorise" xml:space="preserve"><value>{0} spielt die Noten mit dem gespeicherten Klang.</value></data>
   <data name="InstrumentVm_PartitionNotesFreepats" xml:space="preserve"><value>Noten: FreePats-Töne</value></data>
+  <data name="InstrumentVm_PartitionPlugin" xml:space="preserve"><value>Noten: {0}</value></data>
   <data name="InstrumentVm_SonMemoriseIlJouePartition" xml:space="preserve"><value>Klang von {0} gespeichert; er spielt die Noten.</value></data>
   <data name="LibraryViewCs_AjouterMorceauxBibliotheque" xml:space="preserve"><value>Stücke zur Bibliothek hinzufügen</value></data>
+  <data name="LibraryViewCs_Tablatures" xml:space="preserve"><value>Tabulaturen</value></data>
   <data name="LibraryVm_AjoutImpossible" xml:space="preserve"><value>Hinzufügen nicht möglich: {0}</value></data>
   <data name="LibraryVm_Ajoute" xml:space="preserve"><value> · hinzugefügt am {0}</value></data>
   <data name="LibraryVm_Ajoute2" xml:space="preserve"><value>Hinzugefügt am {0}</value></data>
@@ -402,20 +414,30 @@
   <data name="LibraryVm_BibliothequeIllisible" xml:space="preserve"><value>Bibliothek nicht lesbar: {0}</value></data>
   <data name="LibraryVm_BoucleMesure" xml:space="preserve"><value>, Schleife über Takt {0}</value></data>
   <data name="LibraryVm_BoucleMesures" xml:space="preserve"><value>, Schleife über die Takte {0} bis {1}</value></data>
+  <data name="LibraryVm_Commencer" xml:space="preserve"><value>Beginnen</value></data>
+  <data name="LibraryVm_Continuer" xml:space="preserve"><value>Weiter</value></data>
+  <data name="LibraryVm_ContinuerMesure" xml:space="preserve"><value>Weiter, Takt {0}</value></data>
   <data name="LibraryVm_ContinuerMesures" xml:space="preserve"><value>Weiter, Takte {0} bis {1}</value></data>
   <data name="LibraryVm_DerniereSeance" xml:space="preserve"><value>letzte Session am {0}{1}</value></data>
   <data name="LibraryVm_EstAjouteBibliotheque" xml:space="preserve"><value>„{0}“ wurde zur Bibliothek hinzugefügt.</value></data>
   <data name="LibraryVm_EstRetireBibliothequeSonHistorique" xml:space="preserve"><value>„{0}“ wurde aus der Bibliothek entfernt. Sein Verlauf bleibt erhalten; erneutes Hinzufügen holt es zurück.</value></data>
   <data name="LibraryVm_JamaisJoue" xml:space="preserve"><value>nie gespielt</value></data>
   <data name="LibraryVm_JamaisJoue2" xml:space="preserve"><value>Nie gespielt</value></data>
+  <data name="LibraryVm_Jouer" xml:space="preserve"><value>Spielen</value></data>
   <data name="LibraryVm_Maitrise" xml:space="preserve"><value>Beherrscht</value></data>
   <data name="LibraryVm_MeilleureSeance" xml:space="preserve"><value>Beste Session</value></data>
+  <data name="LibraryVm_MesureDescr" xml:space="preserve"><value>Takt {0} · {1}</value></data>
+  <data name="LibraryVm_NMorceaux" xml:space="preserve"><value>{0} Stücke</value></data>
   <data name="LibraryVm_NPlusFichierDansBibliotheque" xml:space="preserve"><value>„{0}“ hat keine Datei mehr in der Bibliothek: Füg es neu hinzu.</value></data>
+  <data name="LibraryVm_NSurMorceaux" xml:space="preserve"><value>{0} von {1} Stücken</value></data>
+  <data name="LibraryVm_Nouveau" xml:space="preserve"><value>Neu</value></data>
   <data name="LibraryVm_PasEncoreJoue" xml:space="preserve"><value>Noch nicht gespielt</value></data>
   <data name="LibraryVm_PasEncoreJoues" xml:space="preserve"><value>Noch nicht gespielt</value></data>
   <data name="LibraryVm_TaDerniereSeance" xml:space="preserve"><value>Deine letzte Session</value></data>
   <data name="LibraryVm_TesDernieresSeances" xml:space="preserve"><value>Deine letzten {0} Sessions</value></data>
+  <data name="LibraryVm_Tous" xml:space="preserve"><value>Alle</value></data>
   <data name="LibraryVm_Travail" xml:space="preserve"><value>In Arbeit</value></data>
+  <data name="LibraryVm_UnMorceau" xml:space="preserve"><value>1 Stück</value></data>
   <data name="Library_AjouteFichierGuitarProOu" xml:space="preserve"><value>Fügt eine Guitar-Pro- oder alphaTex-Datei hinzu: Sie wird in der lokalen Datenbank behalten</value></data>
   <data name="Library_AjouterMorceau" xml:space="preserve"><value>Stück hinzufügen</value></data>
   <data name="Library_AucunMorceauNeCorrespondCette" xml:space="preserve"><value>Kein Stück passt zu dieser Suche oder diesem Filter.</value></data>
@@ -485,6 +507,7 @@
   <data name="RecordVm_AppliEcouteTaPrise" xml:space="preserve"><value>Die App hört deine Aufnahme ab…</value></data>
   <data name="RecordVm_Arreter" xml:space="preserve"><value>Stopp</value></data>
   <data name="RecordVm_AucuneNoteReconnueDansEnregistrement" xml:space="preserve"><value>Keine Note in der Aufnahme erkannt. War die Gitarre hörbar (Pegelanzeige im Bildschirm „Audio“)?</value></data>
+  <data name="RecordVm_Croches" xml:space="preserve"><value>Achtel</value></data>
   <data name="RecordVm_Decompte" xml:space="preserve"><value>Einzähler</value></data>
   <data name="RecordVm_DoublesCroches" xml:space="preserve"><value>Sechzehntel</value></data>
   <data name="RecordVm_EcouteEnregistrement" xml:space="preserve"><value>Aufnahme wird abgehört…</value></data>
@@ -494,10 +517,13 @@
   <data name="RecordVm_EnregistrementJouerApresDecompteArreter" xml:space="preserve"><value>Aufnahme: Spiel nach dem Einzähler. Am Ende „Stopp“.</value></data>
   <data name="RecordVm_EnregistrementPerdu" xml:space="preserve"><value>Aufnahme verloren: {0}</value></data>
   <data name="RecordVm_EnregistrementPerduPeripheriqueAudioEte" xml:space="preserve"><value>Aufnahme verloren: Das Audiogerät wurde geschlossen.</value></data>
+  <data name="RecordVm_Enregistrer" xml:space="preserve"><value>Aufnehmen</value></data>
   <data name="RecordVm_JouePuisArreteQuandTu" xml:space="preserve"><value>Spiel und hör auf, wann du willst.</value></data>
   <data name="RecordVm_MesureDecomptePuisJoue" xml:space="preserve"><value>Ein Takt Einzähler, dann spielst du.</value></data>
+  <data name="RecordVm_MesureTempsDuree" xml:space="preserve"><value>Takt {0}, Zählzeit {1} · {2:m\:ss}</value></data>
   <data name="RecordVm_MetronomeBatCasqueArreteQuand" xml:space="preserve"><value>Das Metronom tickt im Kopfhörer. Hör auf, wann du willst.</value></data>
   <data name="RecordVm_MetronomeNPasDemarrePendant" xml:space="preserve"><value>Das Metronom ist während der Aufnahme nicht gestartet: Nichts lässt sich auf die Zählzeiten setzen.</value></data>
+  <data name="RecordVm_Noires" xml:space="preserve"><value>Viertel</value></data>
   <data name="RecordVm_NoteDeplaceeOctaveRetiree" xml:space="preserve"><value> {0} Note(n) um eine Oktave verschoben, {1} entfernt.</value></data>
   <data name="RecordVm_NoteSansPlaceMancheRetiree" xml:space="preserve"><value> {0} Note(n) ohne Platz auf dem Griffbrett entfernt.</value></data>
   <data name="RecordVm_NoteTropGraveOuAigue" xml:space="preserve"><value> {0} zu tiefe oder zu hohe Note(n) um eine Oktave verschoben.</value></data>
@@ -536,6 +562,7 @@
   <data name="Record_Titre" xml:space="preserve"><value>Titel</value></data>
   <data name="SongVm_AccordCordeGraveAigue" xml:space="preserve"><value>Akkord {0} (von der tiefen zur hohen Saite)</value></data>
   <data name="SongVm_AccordIncomplet" xml:space="preserve"><value>unvollständiger Akkord</value></data>
+  <data name="SongVm_AccordShape" xml:space="preserve"><value>Akkord {0}</value></data>
   <data name="SongVm_AccordageChip" xml:space="preserve"><value>Stimmung: {0}</value></data>
   <data name="SongVm_AccordsIncomplets" xml:space="preserve"><value> · unvollständige Akkorde {0}</value></data>
   <data name="SongVm_Attente" xml:space="preserve"><value>Warten · {0}</value></data>
@@ -548,6 +575,7 @@
   <data name="SongVm_BoucleDansTempo" xml:space="preserve"><value>Schleife über {0} in „{1}“, Tempo {2} %.</value></data>
   <data name="SongVm_BoucleMesures" xml:space="preserve"><value> · Schleife Takte {0} bis {1}</value></data>
   <data name="SongVm_BoucleMesuresTempo" xml:space="preserve"><value>Schleife über die Takte {0} bis {1} von „{2}“, Tempo {3} %.</value></data>
+  <data name="SongVm_BpmMesures" xml:space="preserve"><value>{0:0} BPM · {1} Takte</value></data>
   <data name="SongVm_CapoCase" xml:space="preserve"><value>Kapodaster Bund {0}</value></data>
   <data name="SongVm_CapoCase2" xml:space="preserve"><value>Kapodaster im {0}. Bund</value></data>
   <data name="SongVm_ChargementEffet" xml:space="preserve"><value>Effekt wird geladen…</value></data>
@@ -564,6 +592,7 @@
   <data name="SongVm_DemiTon" xml:space="preserve"><value>einen Halbton</value></data>
   <data name="SongVm_EnregistrementEstCoursEcranEnregistrer" xml:space="preserve"><value>Eine Aufnahme läuft (Bildschirm „Aufnehmen“): Die Schleife lässt sich nach dem Stoppen einstellen.</value></data>
   <data name="SongVm_Etouffe" xml:space="preserve"><value>gedämpft</value></data>
+  <data name="SongVm_EvenementLigne" xml:space="preserve"><value>{0,3}. {1,7:0.000} s · Takt {2} · {3}{4}</value></data>
   <data name="SongVm_FausseNote" xml:space="preserve"><value>falsche Note</value></data>
   <data name="SongVm_FinMorceau" xml:space="preserve"><value>Ende des Stücks</value></data>
   <data name="SongVm_GardeMorceau" xml:space="preserve"><value> für dieses Stück behalten</value></data>
@@ -571,34 +600,50 @@
   <data name="SongVm_Glisse2" xml:space="preserve"><value>Slide</value></data>
   <data name="SongVm_HammerOnSansRepiquer" xml:space="preserve"><value> · Hammer-on (ohne neuen Anschlag)</value></data>
   <data name="SongVm_HorsMesure" xml:space="preserve"><value>Außerhalb der Takte</value></data>
+  <data name="SongVm_Jouer" xml:space="preserve"><value>Spielen</value></data>
   <data name="SongVm_JouerBoucle" xml:space="preserve"><value>Schleife spielen</value></data>
   <data name="SongVm_JouerMesure" xml:space="preserve"><value>Takt {0} spielen</value></data>
   <data name="SongVm_JouerMesures" xml:space="preserve"><value>Takte {0} bis {1} spielen</value></data>
+  <data name="SongVm_JouerNotes" xml:space="preserve"><value>{0} spielen</value></data>
   <data name="SongVm_JusteMais" xml:space="preserve"><value>richtig, aber {0}</value></data>
   <data name="SongVm_JusteTemps" xml:space="preserve"><value>richtig, im Takt</value></data>
+  <data name="SongVm_JusteTiming" xml:space="preserve"><value>richtig, {0}</value></data>
   <data name="SongVm_JustesFaussesDecaleesOublieesTrop" xml:space="preserve"><value>Richtig {0} · falsch {1} · nicht im Takt {2} · ausgelassen {3} · zu viel {4}</value></data>
+  <data name="SongVm_Lecture" xml:space="preserve"><value>Wiedergabe</value></data>
+  <data name="SongVm_LectureIcone" xml:space="preserve"><value>▶ Wiedergabe</value></data>
   <data name="SongVm_Lieu" xml:space="preserve"><value>{0} statt {1}</value></data>
   <data name="SongVm_MeilleurScoreAvantSeance" xml:space="preserve"><value>Bestes Ergebnis vor dieser Session: {0:0} % ({1}) in {2} Session.</value></data>
   <data name="SongVm_MeilleurScoreAvantSeances" xml:space="preserve"><value>Bestes Ergebnis vor dieser Session: {0:0} % ({1}) in {2} Sessions.</value></data>
   <data name="SongVm_MemoriserGardeMorceau" xml:space="preserve"><value>„Speichern“ behält ihn für dieses Stück.</value></data>
+  <data name="SongVm_MesureMin" xml:space="preserve"><value>Takt {0}</value></data>
+  <data name="SongVm_MesureSur" xml:space="preserve"><value>Takt {0} von {1}</value></data>
+  <data name="SongVm_MesureTemps" xml:space="preserve"><value>Takt {0}, Zählzeit {1}</value></data>
   <data name="SongVm_MesuresMesures1PremiereAvant" xml:space="preserve"><value>Takte {0} bis {1}: „{2}“ hat {3} Takte, von 1 bis {4}, der erste vor dem letzten.</value></data>
   <data name="SongVm_MesuresNeSeSuiventPas" xml:space="preserve"><value>Die Takte {0} bis {1} folgen in „{2}“ nicht aufeinander.</value></data>
   <data name="SongVm_MorceauOuvertMaisPasAjoute" xml:space="preserve"><value>Stück geöffnet, aber nicht zur Bibliothek hinzugefügt: {0}</value></data>
   <data name="SongVm_MorceauSonnePlusBas" xml:space="preserve"><value>das Stück klingt {0} tiefer</value></data>
   <data name="SongVm_MsAvance" xml:space="preserve"><value>{0:0} ms zu früh</value></data>
   <data name="SongVm_MsRetard" xml:space="preserve"><value>{0:0} ms zu spät</value></data>
+  <data name="SongVm_NDemiTons" xml:space="preserve"><value>{0} Halbtöne</value></data>
+  <data name="SongVm_Note" xml:space="preserve"><value>Note</value></data>
+  <data name="SongVm_NoteCordeCase" xml:space="preserve"><value>{0} (Saite {1}, Bund {2})</value></data>
   <data name="SongVm_NoteTrop" xml:space="preserve"><value>überzählige Note</value></data>
   <data name="SongVm_Oubliee" xml:space="preserve"><value>ausgelassen</value></data>
   <data name="SongVm_OuvrirAbordGuitarRigBouton" xml:space="preserve"><value>Öffne zuerst Guitar Rig (Schaltfläche „Guitar Rig“).</value></data>
   <data name="SongVm_OuvrirAbordPeripheriqueAudioOnglet" xml:space="preserve"><value>Öffne zuerst ein Audiogerät (Reiter „Audio“): Es gibt den Takt der Wiedergabe vor.</value></data>
   <data name="SongVm_OuvrirFichierGuitarProGp" xml:space="preserve"><value>Öffne eine Guitar-Pro-Datei (.gp, .gp3 bis .gp5, .gpx) oder alphaTex-Datei (.tex).</value></data>
+  <data name="SongVm_Pause" xml:space="preserve"><value>Pause</value></data>
+  <data name="SongVm_PauseIcone" xml:space="preserve"><value>⏸ Pause</value></data>
+  <data name="SongVm_PluginOuvert" xml:space="preserve"><value>{0} geöffnet.</value></data>
   <data name="SongVm_PlusBoucle" xml:space="preserve"><value>Keine Schleife mehr.</value></data>
   <data name="SongVm_PlusBoucleSeJoueEntier" xml:space="preserve"><value>Keine Schleife mehr: „{0}“ wird ganz gespielt.</value></data>
   <data name="SongVm_PlusPoints" xml:space="preserve"><value>+{0:0} Punkte</value></data>
+  <data name="SongVm_PointMesure" xml:space="preserve"><value> · Takt {0}</value></data>
   <data name="SongVm_Points" xml:space="preserve"><value>{0:0} Punkte</value></data>
   <data name="SongVm_PremiereSeanceEnregistreeMorceau" xml:space="preserve"><value>Erste gespeicherte Session für dieses Stück.</value></data>
   <data name="SongVm_PullOffSansRepiquer" xml:space="preserve"><value> · Pull-off (ohne neuen Anschlag)</value></data>
   <data name="SongVm_ReglageDansEcranAudio" xml:space="preserve"><value>{0} (Einstellung im Bildschirm „Audio“)</value></data>
+  <data name="SongVm_ReportTitre" xml:space="preserve"><value>{0} · Tempo {1} % · {2:0.0} Min.</value></data>
   <data name="SongVm_SansCapo" xml:space="preserve"><value> · ohne Kapodaster</value></data>
   <data name="SongVm_ScoreCounts" xml:space="preserve"><value>richtig {0} · falsch {1} · nicht im Takt {2} · ausgelassen {3} · zu viel {4}</value></data>
   <data name="SongVm_ScoreEgale" xml:space="preserve"><value>Ergebnis erreicht</value></data>
@@ -610,7 +655,9 @@
   <data name="SongVm_SonMemoriseMorceauIlReviendra" xml:space="preserve"><value>Klang für dieses Stück gespeichert: Er kommt bei jedem Öffnen wieder.</value></data>
   <data name="SongVm_SonNonApplique" xml:space="preserve"><value>Klang nicht angewendet: {0}</value></data>
   <data name="SongVm_SonNonMemorise" xml:space="preserve"><value>Klang nicht gespeichert: {0}</value></data>
+  <data name="SongVm_TempoEntre" xml:space="preserve"><value>Tempo {0} %: zwischen 40 und 150 %.</value></data>
   <data name="SongVm_TempoEvenements" xml:space="preserve"><value>{0} · Tempo {1:0} · {2} Ereignisse · {3:0.0} s</value></data>
+  <data name="SongVm_TempoResume" xml:space="preserve"><value>Tempo {0} % · {1}</value></data>
   <data name="SongVm_TempsMesureTemps" xml:space="preserve"><value>Zählzeit {0}: Takt {1} hat {2} Zählzeiten.</value></data>
   <data name="SongVm_TempsMsJusteCents" xml:space="preserve"><value>Im Takt auf ±{0:0} ms, sauber auf ±{1:0} Cent</value></data>
   <data name="SongVm_Text" xml:space="preserve"><value>„{0}“</value></data>
@@ -644,14 +691,14 @@
   <data name="Song_EntendrePartition" xml:space="preserve"><value>Noten anhören</value></data>
   <data name="Song_EspacePauseMMancheEchap" xml:space="preserve"><value>Leertaste: Pause · M: Griffbrett · Esc: beenden</value></data>
   <data name="Song_EvenementsAttendus" xml:space="preserve"><value>Erwartete Ereignisse</value></data>
-  <data name="Song_Exigeant" xml:space="preserve"><value>Anspruchsvoll</value></data>
+  <data name="Song_Exigeant" xml:space="preserve"><value>Streng</value></data>
   <data name="Song_Fausses" xml:space="preserve"><value>falsch</value></data>
   <data name="Song_Fermer" xml:space="preserve"><value>Schließen</value></data>
   <data name="Song_FermerEvenementsAttendus" xml:space="preserve"><value>Erwartete Ereignisse schließen</value></data>
   <data name="Song_GuitarRig" xml:space="preserve"><value>Guitar Rig…</value></data>
   <data name="Song_GuitarRigMemoriserSonCorriger" xml:space="preserve"><value>Guitar Rig, Klang speichern, korrigieren, erneut anhören, erwartete Ereignisse</value></data>
-  <data name="Song_HorsTemps" xml:space="preserve"><value>nicht im Takt</value></data>
-  <data name="Song_Incomplets" xml:space="preserve"><value>unvollständig</value></data>
+  <data name="Song_HorsTemps" xml:space="preserve"><value>Timing</value></data>
+  <data name="Song_Incomplets" xml:space="preserve"><value>lückenhaft</value></data>
   <data name="Song_Instant" xml:space="preserve"><value>GERADE EBEN</value></data>
   <data name="Song_JoueMorceauChaqueNoteAffichera" xml:space="preserve"><value>Spiel das Stück: Jede Note erscheint hier und farbig in den Noten, mit Tonhöhe und Timing.</value></data>
   <data name="Song_JouerPleinEcranSeulementPartition" xml:space="preserve"><value>Im Vollbild spielen: nur Noten, Griffbrett und was die App erwartet (F11; Esc zum Zurückkehren)</value></data>
@@ -718,9 +765,11 @@
   <data name="TunerVm_Cents" xml:space="preserve"><value>{0} bei {1:0.000} s, {2:+0;-0;0} Cent</value></data>
   <data name="TunerVm_CordeDescendre" xml:space="preserve"><value>Saite {0} ({1}): {2} tiefer stimmen</value></data>
   <data name="TunerVm_CordeMonter" xml:space="preserve"><value>Saite {0} ({1}): {2} höher stimmen</value></data>
+  <data name="TunerVm_CordeN" xml:space="preserve"><value>Saite {0}</value></data>
   <data name="TunerVm_DeNDemiTons" xml:space="preserve"><value>um {0} Halbtöne</value></data>
   <data name="TunerVm_DunDemiTon" xml:space="preserve"><value>um einen Halbton</value></data>
   <data name="TunerVm_DunTon" xml:space="preserve"><value>um einen Ganzton</value></data>
+  <data name="TunerVm_Juste" xml:space="preserve"><value>Stimmt</value></data>
   <data name="TunerVm_JustePasseCordeSuivante" xml:space="preserve"><value>Stimmt, weiter zur nächsten Saite</value></data>
   <data name="TunerVm_PasEncoreJouee" xml:space="preserve"><value>Noch nicht gespielt</value></data>
   <data name="TunerVm_PeuTropBasSerreDoucement" xml:space="preserve"><value>Etwas zu tief: vorsichtig anziehen</value></data>
@@ -754,5 +803,6 @@
   <data name="Update_Telechargement" xml:space="preserve"><value>Wird heruntergeladen…</value></data>
   <data name="UpdatesVm_MiseJour" xml:space="preserve"><value>Update {0}</value></data>
   <data name="UpdatesVm_MiseJourNPasPu" xml:space="preserve"><value>Das Update konnte nicht heruntergeladen werden: {0}</value></data>
+  <data name="UpdatesVm_Version" xml:space="preserve"><value>Version {0}</value></data>
   <data name="WindowsCredentialStore_GuitarTeacherCleApiModele" xml:space="preserve"><value>Guitar Teacher: API-Schlüssel des KI-Modells</value></data>
 </root>

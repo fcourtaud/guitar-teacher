@@ -44,7 +44,7 @@ public partial class InstrumentViewModel : ViewModelBase
     public string PluginName => Path.GetFileNameWithoutExtension(PluginPath);
 
     /// <summary>What plays the song, for the song screen.</summary>
-    public string SourceText => IsLoaded ? $"Partition : {PluginName}" : Ui.InstrumentVm_PartitionNotesFreepats;
+    public string SourceText => IsLoaded ? Lang.F(Ui.InstrumentVm_PartitionPlugin, PluginName) : Ui.InstrumentVm_PartitionNotesFreepats;
 
     /// <summary>
     /// Loads the instrument and its sound at start-up, when it is in use, installed and has a kept

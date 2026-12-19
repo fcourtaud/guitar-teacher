@@ -257,10 +257,10 @@ public partial class SongViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(PlayLabel), nameof(PlayWord))]
     private bool isPlaying;
 
-    public string PlayLabel => IsPlaying ? "⏸ Pause" : "▶ Lecture";
+    public string PlayLabel => IsPlaying ? Ui.SongVm_PauseIcone : Ui.SongVm_LectureIcone;
 
     /// <summary><see cref="PlayLabel"/> without its symbol (the button draws an icon: the font has no symbols).</summary>
-    public string PlayWord => IsPlaying ? "Pause" : "Lecture";
+    public string PlayWord => IsPlaying ? Ui.SongVm_Pause : Ui.SongVm_Lecture;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SettingsSummary))]
     private int tempoPercent = 100;
@@ -342,10 +342,10 @@ public partial class SongViewModel : ViewModelBase
         : WithoutCapo ? Lang.F(Ui.SongVm_MorceauSonnePlusBas, Semitones(s.Capo))
         : Lang.F(Ui.SongVm_CapoCase2, s.Capo);
 
-    private static string Semitones(int n) => n == 1 ? Ui.SongVm_DemiTon : $"{n} demi-tons";
+    private static string Semitones(int n) => n == 1 ? Ui.SongVm_DemiTon : Lang.F(Ui.SongVm_NDemiTons, n);
 
     /// <summary>What the folded settings are set to.</summary>
-    public string SettingsSummary => string.Create(French, $"Tempo {TempoPercent} % · {ToleranceProfiles.Label(Tolerance)}")
+    public string SettingsSummary => Lang.F(Ui.SongVm_TempoResume, TempoPercent, ToleranceProfiles.Label(Tolerance))
                                      + (HasCapo && WithoutCapo ? Ui.SongVm_SansCapo : "");
 
     [RelayCommand]
@@ -372,7 +372,7 @@ public partial class SongViewModel : ViewModelBase
     public sealed record WorstBarLine(int Bar, string Label);
 
     public string ReportTitle => Report is { } r
-        ? string.Create(French, $"{r.SongTitle} · tempo {r.Session.TempoPercent} % · {r.Session.DurationSeconds / 60:0.0} min")
+        ? Lang.F(Ui.SongVm_ReportTitre, r.SongTitle, r.Session.TempoPercent, r.Session.DurationSeconds / 60)
           + (r.Session.LoopFromBar is { } from ? Lang.F(Ui.SongVm_BoucleMesures, from, r.Session.LoopToBar) : "")
         : "";
 
@@ -733,7 +733,7 @@ public partial class SongViewModel : ViewModelBase
         if (Effect.HasError)
             SoundText = Effect.Status;
         else if (string.IsNullOrEmpty(SoundText) || wasLoaded)
-            SoundText = HasSong ? Ui.SongVm_MemoriserGardeMorceau : $"{Effect.PluginName} ouvert.";
+            SoundText = HasSong ? Ui.SongVm_MemoriserGardeMorceau : Lang.F(Ui.SongVm_PluginOuvert, Effect.PluginName);
     }
 
     [RelayCommand]
@@ -1212,7 +1212,7 @@ public partial class SongViewModel : ViewModelBase
         if (fromBar < 1 || toBar > BarCount || toBar < fromBar)
             throw new TabEditException(Lang.F(Ui.SongVm_MesuresMesures1PremiereAvant, fromBar, toBar, song.Title, BarCount, BarCount));
         if (tempoPercent is < 40 or > 150)
-            throw new TabEditException($"Tempo {tempoPercent} % : entre 40 et 150 %.");
+            throw new TabEditException(Lang.F(Ui.SongVm_TempoEntre, tempoPercent));
 
         // Everything is checked before anything changes: a refused loop leaves the screen as it was.
         if (fromBeat is null && toBeat is null)
@@ -1310,7 +1310,7 @@ public partial class SongViewModel : ViewModelBase
     {
         var (bar, beat) = Locate(song, time);
         return bar < 0 ? string.Create(French, $"{time:0.0} s")
-             : beat > 0 ? $"mesure {bar + 1}, temps {beat}" : $"mesure {bar + 1}";
+             : beat > 0 ? Lang.F(Ui.SongVm_MesureTemps, bar + 1, beat) : Lang.F(Ui.SongVm_MesureMin, bar + 1);
     }
 
     private static string BarDotBeat(Song song, double time)
@@ -1445,12 +1445,12 @@ public partial class SongViewModel : ViewModelBase
         NextProgress = to > from ? Math.Clamp((position - from) / (to - from), 0, 1) : 0;
 
         int bar = song.Bars.FirstOrDefault(b => position >= b.StartSeconds && position < b.EndSeconds)?.BarIndex ?? -1;
-        string barText = bar >= 0 ? string.Create(French, $"mesure {bar + 1} sur {BarCount}") : "";
+        string barText = bar >= 0 ? Lang.F(Ui.SongVm_MesureSur, bar + 1, BarCount) : "";
         if (IsWaiting && index + 1 < song.Events.Count)
         {
             string awaited = string.Join(" + ", song.Events[Math.Max(0, song.EventIndexAt(position + 1e-6))].Notes.Select(n => NoteNames.Name(n.Midi)));
             PositionText = Lang.F(Ui.SongVm_AttenteJouer, awaited);
-            PositionMain = $"Jouer {awaited}";
+            PositionMain = Lang.F(Ui.SongVm_JouerNotes, awaited);
             PositionDetail = bar >= 0 ? Lang.F(Ui.SongVm_Attente, barText) : Ui.SongVm_Attente2;
         }
         else if (position < 0 && IsPlaying)
@@ -1462,16 +1462,16 @@ public partial class SongViewModel : ViewModelBase
         else
         {
             PositionMain = string.Create(French, $"{Math.Max(0, position):0.0} s / {song.DurationSeconds:0.0} s");
-            PositionText = PositionMain + (bar >= 0 ? string.Create(French, $" · mesure {bar + 1}") : "");
+            PositionText = PositionMain + (bar >= 0 ? Lang.F(Ui.SongVm_PointMesure, bar + 1) : "");
             PositionDetail = barText;
         }
     }
 
     public static string Describe(ExpectedEvent e)
     {
-        var notes = string.Join(" + ", e.Notes.Select(n => $"{NoteNames.Name(n.Midi)} (corde {n.String}, case {n.Fret})"));
+        var notes = string.Join(" + ", e.Notes.Select(n => Lang.F(Ui.SongVm_NoteCordeCase, NoteNames.Name(n.Midi), n.String, n.Fret)));
         var techniques = e.Techniques == Technique.None ? "" : $" · {TechniqueNames(e.Techniques)}";
-        return string.Create(French, $"{e.Id + 1,3}. {e.TimeSeconds,7:0.000} s · mesure {e.BarIndex + 1} · {notes}{techniques}");
+        return Lang.F(Ui.SongVm_EvenementLigne, e.Id + 1, e.TimeSeconds, e.BarIndex + 1, notes, techniques);
     }
 
     private static string TechniqueNames(Technique t)

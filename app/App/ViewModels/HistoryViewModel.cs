@@ -5,6 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using GuitarTeacher.Core.History;
 using GuitarTeacher.App.Resources;
+using GuitarTeacher.Core.Resources;
 using GuitarTeacher.Core.Localization;
 
 namespace GuitarTeacher.App.ViewModels;
@@ -266,7 +267,7 @@ public partial class HistoryViewModel : ViewModelBase
                 WorstBars.Add(Describe(bar));
                 var (wrong, timing, notHeard) = Progress.Split(bar);
                 double total = Math.Max(1, wrong + timing + notHeard);
-                Worst.Add(new WorstLine(bar.Bar, $"Mesure {bar.Bar}", Progress.Describe(bar),
+                Worst.Add(new WorstLine(bar.Bar, Lang.F(Ui.Common_MesureN, bar.Bar), Progress.Describe(bar),
                                         100.0 * wrong / total, 100.0 * timing / total, 100.0 * notHeard / total) { Counts = Describe(bar) });
             }
 
@@ -299,12 +300,12 @@ public partial class HistoryViewModel : ViewModelBase
             string.Create(French, $"{s.Score:0} %"),
             Lang.F(Ui.HistoryVm_JustesFaussesDecaleesOublieesTrop, s.Correct, s.Wrong, s.Timing, s.Missed, s.Extra)
             + (s.Incomplete > 0 ? Lang.F(Ui.HistoryVm_AccordsIncomplets, s.Incomplete) : "")
-            + (s.LoopFromBar is { } from ? $" · boucle {from}-{s.LoopToBar}" : "")
+            + (s.LoopFromBar is { } from ? Lang.F(Ui.HistoryVm_BoucleDe, from, s.LoopToBar) : "")
             + (s.WaitMode ? Ui.HistoryVm_ModeAttente : ""))
         {
             Song = song,
             SongPath = path,
-            Mode = s.WaitMode ? "attente" : Ui.HistoryVm_Rythme,
+            Mode = s.WaitMode ? Ui.HistoryVm_Attente : Ui.HistoryVm_Rythme,
             IsReady = s.Score >= Progress.ReadyScore,
         };
 
@@ -334,6 +335,6 @@ public partial class HistoryViewModel : ViewModelBase
         if (bar.Missed > 0) parts.Add(Lang.F(bar.Missed > 1 ? Ui.HistoryVm_NOubliees : Ui.HistoryVm_NOubliee, bar.Missed));
         if (bar.Extra > 0) parts.Add(Lang.F(Ui.HistoryVm_Trop, bar.Extra));
         if (bar.Incomplete > 0) parts.Add(Lang.F(bar.Incomplete > 1 ? Ui.HistoryVm_NAccordsIncomplets : Ui.HistoryVm_NAccordIncomplet, bar.Incomplete));
-        return $"Mesure {bar.Bar} : {bar.Total} faute{(bar.Total > 1 ? "s" : "")} ({string.Join(", ", parts)})";
+        return Lang.F(Ui.HistoryVm_MesureFaute, bar.Bar, Lang.F(bar.Total > 1 ? CoreText.Progress_NFautes : CoreText.Progress_NFaute, bar.Total), string.Join(", ", parts));
     }
 }

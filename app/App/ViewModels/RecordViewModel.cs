@@ -134,7 +134,7 @@ public partial class RecordViewModel : ViewModelBase
 
     public IReadOnlyList<Choice<int>> Grids { get; } =
     [
-        new(4, Ui.RecordVm_DoublesCroches), new(2, "Croches"), new(1, "Noires"),
+        new(4, Ui.RecordVm_DoublesCroches), new(2, Ui.RecordVm_Croches), new(1, Ui.RecordVm_Noires),
     ];
 
     /// <summary>Raised with true when recording takes the transport, false when it gives it back.</summary>
@@ -164,7 +164,7 @@ public partial class RecordViewModel : ViewModelBase
     [ObservableProperty] private string status = Ui.RecordVm_ReglerTempoMesurePuisEnregistrer;
     [ObservableProperty] private bool hasError;
 
-    public string RecordWord => IsRecording ? Ui.RecordVm_Arreter : "Enregistrer";
+    public string RecordWord => IsRecording ? Ui.RecordVm_Arreter : Ui.RecordVm_Enregistrer;
     public bool IsIdle => !IsRecording && !IsTranscribing;
 
     private double BeatSeconds => 60.0 / Math.Clamp(Tempo, 30, 300) * 4.0 / SelectedTimeSignature.Value.Unit;
@@ -320,7 +320,7 @@ public partial class RecordViewModel : ViewModelBase
         }
         int bar = beatIndex / perBar + 1;
         Counter = string.Create(French, $"{bar}.{beatIndex % perBar + 1}");
-        CounterDetail = string.Create(French, $"mesure {bar}, temps {beatIndex % perBar + 1} · {DateTime.Now - startedAt:m\\:ss}");
+        CounterDetail = Lang.F(Ui.RecordVm_MesureTempsDuree, bar, beatIndex % perBar + 1, DateTime.Now - startedAt);
     }
 
     /// <summary>The device closed: a recording in progress is lost with it.</summary>

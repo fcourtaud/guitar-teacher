@@ -131,7 +131,7 @@ public partial class AudioSetupViewModel : ViewModelBase
     /// <summary>The input as the sound path shows it: the device, then the channel of the guitar.</summary>
     public string ChainInput => SelectedInput is { Length: > 0 } input ? input : Ui.AudioSetupVm_AucuneEntree;
 
-    public string ChainInputNote => !IsOpen ? Ui.AudioSetupVm_AudioFerme : SelectedInputChannel is { } c ? $"canal {c.Label}" : Ui.AudioSetupVm_EntreeChoisie;
+    public string ChainInputNote => !IsOpen ? Ui.AudioSetupVm_AudioFerme : SelectedInputChannel is { } c ? Lang.F(Ui.AudioSetupVm_CanalN, c.Label) : Ui.AudioSetupVm_EntreeChoisie;
 
     public string ChainEffect => Effect is { IsLoaded: true } e ? e.PluginName : Ui.AudioSetupVm_PasEffet;
 

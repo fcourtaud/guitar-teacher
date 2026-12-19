@@ -104,7 +104,7 @@ public sealed partial class AiSettingsViewModel : ViewModelBase
         get
         {
             var current = AiSetup.Current(store?.Load().Ai ?? new AiSettings(), credentials, environment);
-            string service = current.Provider == AiProvider.Router ? "routeur" : Ui.AiSettingsVm_ApiAnthropic;
+            string service = current.Provider == AiProvider.Router ? Ui.AiSettingsVm_Routeur : Ui.AiSettingsVm_ApiAnthropic;
             return current.IsReady ? Lang.F(Ui.AiSettingsVm_ConversionModele, service, current.Model) : Ui.AiSettingsVm_AucunModeleIaPretConversion;
         }
     }

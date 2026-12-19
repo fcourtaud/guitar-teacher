@@ -107,7 +107,7 @@ public partial class CalibrationViewModel : ViewModelBase
             case GtEventType.Click:
                 clicks.Add(e.TimeSeconds);
                 int measured = clicks.Count - CountInClicks;
-                ClickProgress = measured <= 0 ? Lang.F(Ui.CalibrationVm_Decompte, clicks.Count, CountInClicks) : $"clic {measured}/{MeasuredClicks}";
+                ClickProgress = measured <= 0 ? Lang.F(Ui.CalibrationVm_Decompte, clicks.Count, CountInClicks) : Lang.F(Ui.CalibrationVm_Clic, measured, MeasuredClicks);
                 break;
             case GtEventType.Onset:
                 onsets.Add(e.TimeSeconds);

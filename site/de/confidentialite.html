@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datenschutz — Guitar Teacher</title>
+<meta name="description" content="Was Guitar Teacher ins Internet sendet und was deinen PC nie verlässt.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/images/icone-32.png">
+<link rel="apple-touch-icon" href="/images/icone-256.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="alternate" hreflang="fr" href="https://guitar-teacher.cheapbutsmart.com/confidentialite.html">
+<link rel="alternate" hreflang="en" href="https://guitar-teacher.cheapbutsmart.com/en/confidentialite.html">
+<link rel="alternate" hreflang="de" href="https://guitar-teacher.cheapbutsmart.com/de/confidentialite.html">
+<link rel="alternate" hreflang="es" href="https://guitar-teacher.cheapbutsmart.com/es/confidentialite.html">
+<link rel="alternate" hreflang="x-default" href="https://guitar-teacher.cheapbutsmart.com/confidentialite.html">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="/de/"><img class="logo" src="/images/icone-96.png" width="48" height="48" alt="">Guitar Teacher <small>· Datenschutz</small></a>
+  <nav class="site" aria-label="Site"><span class="langues" role="group" aria-label="Language / Langue"><a href="/confidentialite.html" hreflang="fr" lang="fr" title="Français">FR</a><a href="/en/confidentialite.html" hreflang="en" lang="en" title="English">EN</a><a href="/de/confidentialite.html" hreflang="de" lang="de" title="Deutsch" aria-current="true">DE</a><a href="/es/confidentialite.html" hreflang="es" lang="es" title="Español">ES</a></span><a href="/de/">Startseite</a><a href="/de/aide/">Hilfe</a><a class="cta" href="/de/#telecharger">Herunterladen</a></nav>
+</header>
+<section class="politique">
+  <h2>Datenschutzerklärung</h2>
+  <p>Guitar Teacher ist eine Desktop-Anwendung. Deine Sessions, dein Verlauf, deine Bibliothek, deine Einstellungen und deine Aufnahmen bleiben auf deinem PC, in <code>%APPDATA%\GuitarTeacher</code>. Die App hat kein Konto, keine Werbung, keine Reichweitenmessung.</p>
+  <h3>Was deinen PC verlässt</h3>
+  <ul>
+    <li><b>Die Suche nach Updates.</b> Beim Start und dann stündlich fragt die App beim Server <code>guitar-teacher.cheapbutsmart.com</code> die Liste der veröffentlichten Versionen ab und lädt die neue Version herunter, wenn es eine gibt. Wie bei jeder Anfrage im Internet sieht der Server deine IP-Adresse; er erhält sonst nichts und behält nur die üblichen technischen Protokolle. Diese Prüfung wird beim ersten Start angekündigt, und du kannst sie jederzeit abschalten: Logo oben links in der App, „Nach Updates suchen“.</li>
+    <li><b>Die Umwandlung von Noten, nur wenn du sie verlangst.</b> Wenn du im Editor auf „Umwandeln“ klickst, werden die Seiten der gewählten Noten an den KI-Dienst gesendet, den du selbst eingerichtet hast (die Anthropic-API oder einen OpenAI-kompatiblen Router deiner Wahl), mit deinem eigenen Schlüssel. Dieser Dienst wendet seine eigene Datenschutzerklärung an. Ohne eingerichteten Schlüssel wird nichts gesendet.</li>
+    <li><b>Deine Sessions, nur wenn du Mitwirkender bist und es gewählt hast.</b> Mit eingeschaltetem Mitwirkendenmodus, angekreuzter Option „Meine Sessions automatisch an den Entwickler senden“ und einem Mitwirkenden-Code vom Entwickler geht jede aufgenommene Session, wenn kein Stück läuft, an den Server <code>guitar-teacher.cheapbutsmart.com</code>. Eine Session enthält: den rohen Klang deiner Gitarre während der Session (kein Mikrofon; eine fehlerfreie Session geht ohne Klang), die erwarteten Noten und was die App gehört und bewertet hat, die Einstellungen der Session (Tempo, Toleranzen, Latenz, Name des Audio-Interface und seiner Eingänge), Datum und Uhrzeit der Session, die Versionen der App und der Engine sowie die Datei des gespielten Stücks mit Titel und Künstler. Weder dein Name noch irgendein Pfad deines PCs. Dein Mitwirkenden-Code begleitet die Übertragung: Daran erkennt der Server, von welchem Mitwirkenden die Session kommt. Nur der Entwickler hat Zugriff darauf, um die Session nachzuspielen und die Erkennung zu verbessern. Zum Beenden: Option abwählen oder den Code „Vergessen“, im Bildschirm Audio › Werkzeuge. Um Gesendetes löschen zu lassen: den Entwickler fragen (GitHub-Issue oder direkt), der es vom Server und von seinem PC löscht.</li>
+  </ul>
+  <h3>Was nie hinausgeht</h3>
+  <ul>
+    <li>Der Klang deiner Gitarre, deine Sessions und dein Verlauf, außer dem oben beschriebenen Senden der Sessions, das du selbst wählst. Ohne es erzeugt der standardmäßig ausgeschaltete Mitwirkendenmodus eine ZIP-Datei auf deinem Desktop: Du entscheidest, ob du sie weitergibst.</li>
+    <li>Dein Mitwirkenden-Code: Er liegt in der Windows-Anmeldeinformationsverwaltung und wird nur an den Server des Entwicklers gesendet.</li>
+    <li>Deine API-Schlüssel: Sie liegen in der Windows-Anmeldeinformationsverwaltung und werden nur an den Dienst gesendet, zu dem sie gehören.</li>
+  </ul>
+  <p>Die Schaltfläche „Hilfe“ der App (oder die Taste F1) öffnet eine Seite dieser Website in deinem Browser: ein Besuch der Website wie jeder andere, nur wenn du klickst.</p>
+  <p>Der MCP-Server der App (für Claude Desktop oder Claude Code) hört nur auf deinem PC (<code>127.0.0.1</code>): Er ist aus dem Netz nicht erreichbar.</p>
+  <p>Diese Website selbst verwendet weder Cookies noch Tracker noch Schriften oder Skripte von anderen Websites.</p>
+  <p class="meta">Fragen: <a href="https://github.com/fcourtaud/guitar-teacher/issues">Issues des GitHub-Repositorys</a>.</p>
+</section>
+</div>
+<footer>
+  <div class="wrap">
+    <span>Guitar Teacher {{VERSION}} · privates Projekt, freie Software (AGPLv3)</span>
+    <nav aria-label="Links"><a href="/de/aide/">Hilfe</a><a href="/de/confidentialite.html">Datenschutz</a><a href="/de/#code-signing-policy">Code signing policy</a><a href="https://github.com/fcourtaud/guitar-teacher">Quellcode</a></nav>
+  </div>
+</footer>
+</body>
+</html>

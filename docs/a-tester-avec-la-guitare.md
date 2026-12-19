@@ -229,3 +229,13 @@ Vérifié par captures (sombre, clair, 1440 × 900 et 1100 × 700) et par les te
 
 - [ ] Au lancement de l'appli, le dernier morceau rouvert affiche le bandeau « Avant de jouer, l'accordage du morceau… » dès que l'interface est ouverte.
 - [ ] « Jouer » (ou « Continuer » dans la Bibliothèque) pendant la vérification : l'écran reste sur le bandeau ; après les six cordes, ou « Passer », « Jouer » passe en plein écran.
+
+## 19/12 — lot 22 : les langues (sans la guitare, sauf la dernière ligne)
+
+- [ ] Logo en haut à gauche › « Langue » : choisir English. « La nouvelle langue s'affiche au prochain lancement » et « Relancer maintenant » apparaissent ; le bouton relance l'appli en anglais (une seule fenêtre, pas de message d'instance déjà ouverte).
+- [ ] Faire le tour des écrans en English, Deutsch et Español : rien de coupé ni de français oublié (le noter avec l'écran s'il en reste).
+- [ ] « Comme Windows » : l'appli revient au français (Windows est en français).
+- [ ] « Aide » en bas du rail, puis F1 sur un autre écran : la bonne page du site s'ouvre, dans la langue de l'appli (après publication du site).
+- [ ] Site publié : le sélecteur FR · EN · DE · ES mène à la même page dans l'autre langue ; la date sous le bouton de téléchargement est dans la langue de la page.
+- [ ] Edge en anglais, allemand ou espagnol (si possible) : comparer les libellés de l'avertissement à ceux de la section « Downloading with Microsoft Edge » et me signaler les écarts.
+- [ ] En allemand, jouer un morceau avec quelques fautes : les verdicts (« richtig, im Takt », « Saite 2 (B3) nicht gehört », « 40 ms zu spät ») se lisent bien dans le pied de l'écran En jeu.

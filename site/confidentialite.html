@@ -9,12 +9,17 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/images/icone-32.png">
 <link rel="apple-touch-icon" href="/images/icone-256.png">
 <link rel="stylesheet" href="/style.css">
+<link rel="alternate" hreflang="fr" href="https://guitar-teacher.cheapbutsmart.com/confidentialite.html">
+<link rel="alternate" hreflang="en" href="https://guitar-teacher.cheapbutsmart.com/en/confidentialite.html">
+<link rel="alternate" hreflang="de" href="https://guitar-teacher.cheapbutsmart.com/de/confidentialite.html">
+<link rel="alternate" hreflang="es" href="https://guitar-teacher.cheapbutsmart.com/es/confidentialite.html">
+<link rel="alternate" hreflang="x-default" href="https://guitar-teacher.cheapbutsmart.com/confidentialite.html">
 </head>
 <body>
 <div class="wrap">
 <header class="top">
   <a class="brand" href="/"><img class="logo" src="/images/icone-96.png" width="48" height="48" alt="">Guitar Teacher <small>· Confidentialité</small></a>
-  <nav class="site" aria-label="Site"><a href="/">Accueil</a><a href="/aide/">Aide</a><a class="cta" href="/#telecharger">Télécharger</a></nav>
+  <nav class="site" aria-label="Site"><span class="langues" role="group" aria-label="Language / Langue"><a href="/confidentialite.html" hreflang="fr" lang="fr" title="Français" aria-current="true">FR</a><a href="/en/confidentialite.html" hreflang="en" lang="en" title="English">EN</a><a href="/de/confidentialite.html" hreflang="de" lang="de" title="Deutsch">DE</a><a href="/es/confidentialite.html" hreflang="es" lang="es" title="Español">ES</a></span><a href="/">Accueil</a><a href="/aide/">Aide</a><a class="cta" href="/#telecharger">Télécharger</a></nav>
 </header>
 <section class="politique">
   <h2>Politique de confidentialité</h2>
@@ -23,7 +28,7 @@
   <ul>
     <li><b>La vérification des mises à jour.</b> Au lancement puis toutes les heures, l'appli demande au serveur <code>guitar-teacher.cheapbutsmart.com</code> la liste des versions publiées, et télécharge la nouvelle version quand il y en a une. Comme pour toute requête sur internet, le serveur voit ton adresse IP ; il ne reçoit rien d'autre et n'en garde que les journaux techniques habituels. Cette vérification est annoncée au premier lancement, et tu peux la couper à tout moment : logo en haut à gauche de l'appli, « Vérifier les mises à jour ».</li>
     <li><b>La conversion d'une partition, seulement quand tu la demandes.</b> Quand tu cliques sur « Convertir » dans l'Éditeur, les pages de la partition choisie sont envoyées au service d'IA que tu as réglé toi-même (API Anthropic, ou un routeur compatible OpenAI de ton choix), avec ta propre clé. Ce service applique sa propre politique de confidentialité. Sans clé réglée, rien n'est envoyé.</li>
-    <li><b>Tes séances, seulement si tu es contributeur et que tu l'as choisi.</b> Avec le mode contributeur actif, l'option « Envoyer automatiquement mes séances au développeur » cochée et un code contributeur remis par le développeur, chaque séance enregistrée part, quand aucun morceau ne joue, vers le serveur <code>guitar-teacher.cheapbutsmart.com</code>. Une séance contient : le son brut de ta guitare pendant la séance (pas de micro), les notes attendues et ce que l'appli a entendu et jugé, les réglages de la séance (tempo, tolérances, latence, interface audio) et le fichier du morceau joué. Aucun nom, aucun chemin de ton PC. Seul le développeur y accède, pour rejouer la séance et corriger la détection. Pour arrêter : décocher l'option ou « Oublier » le code, dans l'écran Audio › Outils. Pour faire supprimer ce qui a été envoyé : le demander au développeur (ticket GitHub ou directement), qui l'efface du serveur et de son PC.</li>
+    <li><b>Tes séances, seulement si tu es contributeur et que tu l'as choisi.</b> Avec le mode contributeur actif, l'option « Envoyer automatiquement mes séances au développeur » cochée et un code contributeur remis par le développeur, chaque séance enregistrée part, quand aucun morceau ne joue, vers le serveur <code>guitar-teacher.cheapbutsmart.com</code>. Une séance contient : le son brut de ta guitare pendant la séance (pas de micro ; une séance sans faute part sans le son), les notes attendues et ce que l'appli a entendu et jugé, les réglages de la séance (tempo, tolérances, latence, nom de l'interface audio et de ses entrées), la date et l'heure de la séance, les versions de l'appli et du moteur, et le fichier du morceau joué avec son titre et son artiste. Ni ton nom, ni aucun chemin de ton PC. Ton code contributeur accompagne l'envoi : il permet au serveur de savoir de quel contributeur vient la séance. Seul le développeur y accède, pour rejouer la séance et corriger la détection. Pour arrêter : décocher l'option ou « Oublier » le code, dans l'écran Audio › Outils. Pour faire supprimer ce qui a été envoyé : le demander au développeur (ticket GitHub ou directement), qui l'efface du serveur et de son PC.</li>
   </ul>
   <h3>Ce qui ne sort jamais</h3>
   <ul>
@@ -31,6 +36,7 @@
     <li>Ton code contributeur : il est rangé dans le Gestionnaire d'identifiants de Windows et n'est envoyé qu'au serveur du développeur.</li>
     <li>Tes clés d'API : elles sont rangées dans le Gestionnaire d'identifiants de Windows et ne sont envoyées qu'au service auquel elles appartiennent.</li>
   </ul>
+  <p>Le bouton « Aide » de l'appli (ou la touche F1) ouvre une page de ce site dans ton navigateur : c'est une visite du site comme une autre, faite seulement quand tu cliques.</p>
   <p>Le serveur MCP de l'appli (pour Claude Desktop ou Claude Code) n'écoute que sur ton PC (<code>127.0.0.1</code>) : il n'est pas joignable depuis le réseau.</p>
   <p>Ce site lui-même n'utilise ni cookie, ni traceur, ni police ou script venant d'un autre site.</p>
   <p class="meta">Questions : <a href="https://github.com/fcourtaud/guitar-teacher/issues">tickets du dépôt GitHub</a>.</p>

@@ -279,7 +279,7 @@ public partial class App : Application
             var library = new LibraryViewModel(history);
             song.SessionSaved += historyView.Refresh;
             song.SessionSaved += library.Refresh;
-            return new MainWindowViewModel($"Moteur {Engine.Version}", audio, tuner, song, historyView, CreateImport(), library, record, CreateAiSettings());
+            return new MainWindowViewModel(Lang.F(Ui.AppCs_MoteurVersion, Engine.Version), audio, tuner, song, historyView, CreateImport(), library, record, CreateAiSettings());
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or EngineException)
         {

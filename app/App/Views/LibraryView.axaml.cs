@@ -66,7 +66,7 @@ public partial class LibraryView : UserControl
             AllowMultiple = true,
             FileTypeFilter =
             [
-                new FilePickerFileType("Tablatures") { Patterns = SongLoader.Extensions.Select(x => "*" + x).ToList() },
+                new FilePickerFileType(Ui.LibraryViewCs_Tablatures) { Patterns = SongLoader.Extensions.Select(x => "*" + x).ToList() },
             ],
         });
         foreach (var file in files)

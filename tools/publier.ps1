@@ -195,13 +195,22 @@ function Invoke-Pack {
     if (Test-Path $siteOut) { Remove-Item $siteOut -Recurse -Force }
     Copy-Item (Join-Path $root 'site') $siteOut -Recurse
     $sizeMb = [math]::Round((Get-Item $setup).Length / 1MB)
-    $date = (Get-Date).ToString('d MMMM yyyy', [Globalization.CultureInfo]::GetCultureInfo('fr-FR'))
+    # Lot 22: French at the root, the other languages in /en/, /de/ and /es/, each with its own date format.
+    $dateFormats = @{
+        'fr' = @('fr-FR', 'd MMMM yyyy'); 'en' = @('en-US', 'MMMM d, yyyy')
+        'de' = @('de-DE', 'd. MMMM yyyy'); 'es' = @('es-ES', "d 'de' MMMM 'de' yyyy")
+    }
+    $today = Get-Date
     foreach ($page in Get-ChildItem $siteOut -Recurse -Filter '*.html') {
+        $language = ([IO.Path]::GetRelativePath($siteOut, $page.FullName) -split '[\\/]')[0]
+        if (-not $dateFormats.ContainsKey($language)) { $language = 'fr' }
+        $culture, $pattern = $dateFormats[$language]
+        $date = $today.ToString($pattern, [Globalization.CultureInfo]::GetCultureInfo($culture))
         $text = [IO.File]::ReadAllText($page.FullName)
         $text = $text.Replace('{{VERSION}}', $Version).Replace('{{SETUP_MB}}', "$sizeMb").Replace('{{DATE}}', $date)
         [IO.File]::WriteAllText($page.FullName, $text, [Text.UTF8Encoding]::new($false))
     }
-    Write-Host "Site ready: version $Version, Setup $sizeMb Mo."
+    Write-Host "Site ready (fr, en, de, es): version $Version, Setup $sizeMb Mo."
 }
 
 function Invoke-Upload {

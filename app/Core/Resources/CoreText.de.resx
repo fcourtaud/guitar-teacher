@@ -64,7 +64,7 @@
   <data name="TabWriter_MesureNonPriseCharge" xml:space="preserve"><value>Taktart nicht unterstützt.</value></data>
   <data name="ThemePalette_CouleurAttenduRrvvbb" xml:space="preserve"><value>Farbe „{0}“: #RRGGBB erwartet.</value></data>
   <data name="Tolerance_Debutant" xml:space="preserve"><value>Anfänger (±120 ms, ±45 Cent)</value></data>
-  <data name="Tolerance_Exigeant" xml:space="preserve"><value>Anspruchsvoll (±50 ms, ±20 Cent)</value></data>
+  <data name="Tolerance_Exigeant" xml:space="preserve"><value>Streng (±50 ms, ±20 Cent)</value></data>
   <data name="Tolerance_Normal" xml:space="preserve"><value>Normal (±80 ms, ±30 Cent)</value></data>
   <data name="Tunings_DemiTonPlusBas" xml:space="preserve"><value>einen Halbton tiefer</value></data>
   <data name="Tunings_Standard" xml:space="preserve"><value>Standard</value></data>

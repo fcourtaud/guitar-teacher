@@ -57,7 +57,7 @@ public partial class LibraryViewModel : ViewModelBase
         public double BestFraction { get; init; }
 
         public string Meta { get; init; } = "";
-        public string Action => IsPlayed ? "Jouer" : "Commencer";
+        public string Action => IsPlayed ? Ui.LibraryVm_Jouer : Ui.LibraryVm_Commencer;
 
         /// <summary>The details the card does not show: file, format, date added.</summary>
         public string Details => $"{FileName} · {Format}" + (Added.Length > 0 ? Lang.F(Ui.LibraryVm_Ajoute, Added) : "");
@@ -107,7 +107,7 @@ public partial class LibraryViewModel : ViewModelBase
     [ObservableProperty] private bool hasResume;
     [ObservableProperty] private string resumeTitle = "";
     [ObservableProperty] private string resumeDetail = "";
-    [ObservableProperty] private string continueText = "Continuer";
+    [ObservableProperty] private string continueText = Ui.LibraryVm_Continuer;
     [ObservableProperty] private string trendTitle = "";
     [ObservableProperty] private string trendCaption = "";
 
@@ -154,7 +154,7 @@ public partial class LibraryViewModel : ViewModelBase
                           .ToList();
 
         Shelves.Clear();
-        foreach (var (shelf, label) in new[] { (LibraryShelf.All, "Tous"), (LibraryShelf.Working, Ui.LibraryVm_Travail), (LibraryShelf.NotPlayed, Ui.LibraryVm_PasEncoreJoues) })
+        foreach (var (shelf, label) in new[] { (LibraryShelf.All, Ui.LibraryVm_Tous), (LibraryShelf.Working, Ui.LibraryVm_Travail), (LibraryShelf.NotPlayed, Ui.LibraryVm_PasEncoreJoues) })
             Shelves.Add(new ShelfChip(shelf, label, matching.Count(s => IsOnShelf(s, shelf)), shelf == Shelf));
 
         Songs.Clear();
@@ -167,8 +167,8 @@ public partial class LibraryViewModel : ViewModelBase
         CountText = all.Count switch
         {
             0 => Ui.LibraryVm_AucunMorceau,
-            1 => "1 morceau",
-            _ => Songs.Count == all.Count ? $"{all.Count} morceaux" : $"{Songs.Count} sur {all.Count} morceaux",
+            1 => Ui.LibraryVm_UnMorceau,
+            _ => Songs.Count == all.Count ? Lang.F(Ui.LibraryVm_NMorceaux, all.Count) : Lang.F(Ui.LibraryVm_NSurMorceaux, Songs.Count, all.Count),
         };
         SelectedSong = Songs.FirstOrDefault(l => l.Id == selected);
     }
@@ -185,7 +185,7 @@ public partial class LibraryViewModel : ViewModelBase
             s.LastPlayed is { } last ? last.ToString("g", French) : Ui.LibraryVm_JamaisJoue,
             s.FileName)
         {
-            Tag = !played ? "Nouveau" : mastered ? Ui.LibraryVm_Maitrise : Ui.LibraryVm_Travail,
+            Tag = !played ? Ui.LibraryVm_Nouveau : mastered ? Ui.LibraryVm_Maitrise : Ui.LibraryVm_Travail,
             IsPlayed = played,
             IsMastered = mastered,
             BestFraction = played ? Math.Clamp(s.BestScore / 100.0, 0, 1) : 0,
@@ -212,7 +212,7 @@ public partial class LibraryViewModel : ViewModelBase
             {
                 sessions = history.Sessions(last.Id);
                 foreach (var missed in history.MostMissedBars(last.Id, 2))
-                    ResumeBars.Add($"Mesure {missed.Bar} · {Progress.Describe(missed)}");
+                    ResumeBars.Add(Lang.F(Ui.LibraryVm_MesureDescr, missed.Bar, Progress.Describe(missed)));
             }
             catch (SqliteException)
             {
@@ -231,8 +231,8 @@ public partial class LibraryViewModel : ViewModelBase
         ResumeDetail = (last.Artist.Length > 0 ? last.Artist + " · " : "")
                      + Lang.F(Ui.LibraryVm_DerniereSeance, ShortDate(session.StartedAt), where);
         ContinueText = session.LoopFromBar is { } a && session.LoopToBar is { } b
-            ? a == b ? $"Continuer, mesure {a}" : Lang.F(Ui.LibraryVm_ContinuerMesures, a, b)
-            : "Continuer";
+            ? a == b ? Lang.F(Ui.LibraryVm_ContinuerMesure, a) : Lang.F(Ui.LibraryVm_ContinuerMesures, a, b)
+            : Ui.LibraryVm_Continuer;
 
         var recent = sessions.TakeLast(TrendSessions).ToList();
         TrendTitle = recent.Count == 1 ? Ui.LibraryVm_TaDerniereSeance : Lang.F(Ui.LibraryVm_TesDernieresSeances, recent.Count);
