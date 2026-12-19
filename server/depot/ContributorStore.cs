@@ -31,7 +31,13 @@ public sealed class ContributorStore(string root)
         if (OperatingSystem.IsWindows())
             Directory.CreateDirectory(folder);
         else
+        {
+            // The process umask (022) strips the group's write bit at creation: set the mode
+            // afterwards, so that the collecting account can remove what it has fetched.
             Directory.CreateDirectory(folder, FolderMode);
+            if (File.GetUnixFileMode(folder) != FolderMode)
+                File.SetUnixFileMode(folder, FolderMode);
+        }
         partPath = Path.Combine(folder, $".{Guid.NewGuid():N}.part");
         var options = new FileStreamOptions { Mode = System.IO.FileMode.CreateNew, Access = FileAccess.Write, Options = FileOptions.Asynchronous };
         if (!OperatingSystem.IsWindows())
