@@ -1,0 +1,561 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using GuitarTeacher.Core.Audio;
+using GuitarTeacher.Core.Settings;
+using GuitarTeacher.Interop;
+
+namespace GuitarTeacher.App.ViewModels;
+
+/// <summary>Lot 1 screen: pick the driver, the guitar input and the headphone output, monitor, meter.</summary>
+public partial class AudioSetupViewModel : ViewModelBase
+{
+    private readonly IAudioEngine engine;
+    private readonly SettingsStore store;
+    private AppSettings settings;
+    private readonly LevelDisplay inputLevel = new();
+    private readonly LevelDisplay outputLevel = new();
+    private double lastStateRefresh;
+    private string? shownState;
+
+    public AudioSetupViewModel(IAudioEngine engine, SettingsStore store)
+    {
+        this.engine = engine;
+        this.store = store;
+        settings = store.Load();
+        monitoring = settings.Audio.Monitoring;
+    }
+
+    public ObservableCollection<DeviceTypeInfo> DeviceTypes { get; } = [];
+    public ObservableCollection<string> Inputs { get; } = [];
+    public ObservableCollection<string> Outputs { get; } = [];
+    public ObservableCollection<Choice<int>> InputChannels { get; } = [];
+    public ObservableCollection<Choice<int>> SampleRates { get; } = [];
+    public ObservableCollection<Choice<int>> BufferSizes { get; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(OutputSelectable))]
+    [NotifyCanExecuteChangedFor(nameof(ShowDriverPanelCommand))]
+    private DeviceTypeInfo? selectedType;
+
+    [ObservableProperty] private string? selectedInput;
+    [ObservableProperty] private string? selectedOutput;
+    [ObservableProperty] private Choice<int>? selectedInputChannel;
+    [ObservableProperty] private Choice<int>? selectedSampleRate;
+    [ObservableProperty] private Choice<int>? selectedBufferSize;
+    [ObservableProperty] private bool monitoring;
+
+    [ObservableProperty] private bool isOpen;
+    [ObservableProperty] private string status = "Aucun périphérique ouvert.";
+    [ObservableProperty] private bool hasError;
+    [ObservableProperty] private string latencyText = "";
+    [ObservableProperty] private double inputLevelFraction;
+    [ObservableProperty] private double outputLevelFraction;
+    [ObservableProperty] private string inputLevelText = "–∞ dB";
+    [ObservableProperty] private string outputLevelText = "–∞ dB";
+    [ObservableProperty] private string clockText = "";
+
+    /// <summary>Latency calibration panel shown under the device settings (set by the app).</summary>
+    public CalibrationViewModel? Calibration { get; set; }
+
+    /// <summary>Effect plugin panel (Guitar Rig), set by the app.</summary>
+    public EffectViewModel? Effect { get; set; }
+
+    /// <summary>Lot 17: the contributor mode (sessions recorded for the developer), set by the app.</summary>
+    public ContributorViewModel? Contributor { get; set; }
+
+    /// <summary>Lot 13: the instrument that plays the song (Kontakt).</summary>
+    public InstrumentViewModel? Instrument { get; set; }
+
+    /// <summary>Calibrated round-trip latency of the open configuration, if any (seconds).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LatencyStatus), nameof(LatencySummary))]
+    private double? calibratedLatency;
+
+    /// <summary>One line for the window header: driver, rate and buffer of the open device.</summary>
+    [ObservableProperty] private string deviceSummary = "Audio fermé";
+
+    /// <summary>Short form of <see cref="LatencyStatus"/>, for the window header.</summary>
+    public string LatencySummary => CalibratedLatency is { } l
+        ? string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"Latence calibrée {l * 1000:+0;−0;0} ms")
+        : "Latence non calibrée";
+
+    private string? deviceKey;
+
+    public string LatencyStatus => CalibratedLatency is { } l
+        ? string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"Latence calibrée : {l * 1000:0} ms, compensée sur les notes jouées.")
+        : "Latence non calibrée pour cette configuration : les notes risquent d'être jugées en retard.";
+
+    /// <summary>Stores and applies a calibrated latency for the open configuration.</summary>
+    public void SaveLatency(double seconds)
+    {
+        if (deviceKey is null)
+            return;
+        var table = new Dictionary<string, double>(settings.Audio.LatencyMs) { [deviceKey] = Math.Round(seconds * 1000, 1) };
+        Save(settings.Audio with { LatencyMs = table });
+        ApplyLatency();
+    }
+
+    private void ApplyLatency()
+    {
+        CalibratedLatency = deviceKey is not null && settings.Audio.LatencyMs.TryGetValue(deviceKey, out var ms) ? ms / 1000.0 : null;
+        engine.SetLatencyCompensation(CalibratedLatency ?? 0);
+    }
+
+    /// <summary>ASIO drives input and output with one device: the output then follows the input.</summary>
+    public bool OutputSelectable => SelectedType?.SeparateInputsAndOutputs ?? true;
+
+    /// <summary>Lists the devices, restores the saved choice and reopens it if there is one.</summary>
+    public void Start()
+    {
+        Refresh();
+        ReopenSaved();
+    }
+
+    /// <summary>
+    /// Same as <see cref="Start"/>, with the device scan on a background thread (the engine runs it on
+    /// its own message thread): the window shows at once, even when a driver is slow to answer or
+    /// never does (seen with the redirected sound card of Windows Sandbox, lot 15).
+    /// </summary>
+    public async Task StartAsync()
+    {
+        DeviceSummary = "Recherche des périphériques audio…";
+        Status = "Recherche des périphériques audio…";
+        IReadOnlyList<DeviceTypeInfo> types;
+        try
+        {
+            types = await Task.Run(engine.ListDevices);
+        }
+        catch (EngineException ex)
+        {
+            DeviceSummary = "Audio fermé";
+            ShowError($"Recherche des périphériques impossible : {ex.Message}");
+            return;
+        }
+        DeviceSummary = "Audio fermé";
+        Status = "Aucun périphérique ouvert.";
+        ShowDevices(types);
+        ReopenSaved();
+    }
+
+    private void ReopenSaved()
+    {
+        if (settings.Audio.HasDevice && SelectedType?.Type == settings.Audio.DeviceType)
+            Apply();
+    }
+
+    [RelayCommand]
+    private void Refresh() => ShowDevices(engine.ListDevices());
+
+    private void ShowDevices(IReadOnlyList<DeviceTypeInfo> types)
+    {
+        var saved = settings.Audio;
+        DeviceTypes.Clear();
+        foreach (var type in types)
+            DeviceTypes.Add(type);
+
+        SelectedType = DeviceTypes.FirstOrDefault(t => t.Type == saved.DeviceType) ?? DeviceTypes.FirstOrDefault();
+        SelectIfPresent(Inputs, saved.InputDevice, v => SelectedInput = v);
+        SelectIfPresent(Outputs, saved.OutputDevice, v => SelectedOutput = v);
+        ResetDeviceChoices(saved.InputChannel, saved.SampleRate, saved.BufferSize);
+    }
+
+    [RelayCommand]
+    private void Apply()
+    {
+        if (SelectedType is null || string.IsNullOrEmpty(SelectedInput) || string.IsNullOrEmpty(SelectedOutput))
+        {
+            ShowError("Choisir un type de pilote, une entrée et une sortie.");
+            return;
+        }
+
+        try
+        {
+            engine.OpenAudio(SelectedType.Type, SelectedInput, SelectedOutput,
+                             SelectedInputChannel?.Value ?? 0, SelectedSampleRate?.Value ?? 0, SelectedBufferSize?.Value ?? 0);
+            engine.SetMonitoring(Monitoring);
+            lastStateRefresh = 0;
+            shownState = null;
+            var state = engine.GetAudioState();
+            ShowOpenState(state);
+            deviceKey = AudioSettings.DeviceKey(state.Type, state.Input, state.Output, (int)Math.Round(state.SampleRate), state.BufferSize);
+            Save(settings.Audio with
+            {
+                DeviceType = state.Type,
+                InputDevice = state.Input,
+                OutputDevice = state.Output,
+                InputChannel = state.InputChannel,
+                SampleRate = (int)Math.Round(state.SampleRate),
+                BufferSize = state.BufferSize,
+            });
+            ApplyLatency();
+        }
+        catch (EngineException ex)
+        {
+            IsOpen = false;
+            LatencyText = "";
+            DeviceSummary = "Audio fermé";
+            ShowError($"Ouverture impossible : {Explain(ex.Message)}");
+        }
+    }
+
+    // JUCE's messages are in English; the ones a user can fix get a French explanation.
+    private static string Explain(string message) =>
+        message.Contains("common sample rate", StringComparison.OrdinalIgnoreCase)
+            ? "l'entrée et la sortie ne fonctionnent pas à la même fréquence. Régler la sortie sur 48 000 Hz dans "
+              + "Paramètres Windows > Système > Son > (la sortie) > Format, puis « Appliquer »."
+            : message;
+
+    [RelayCommand]
+    private void Close()
+    {
+        engine.CloseAudio();
+        deviceKey = null;
+        CalibratedLatency = null;
+        IsOpen = false;
+        LatencyText = "";
+        DeviceSummary = "Audio fermé";
+        HasError = false;
+        Status = "Aucun périphérique ouvert.";
+        inputLevel.Reset();
+        outputLevel.Reset();
+        PublishLevels();
+    }
+
+    [ObservableProperty] private bool isSimulating;
+    [ObservableProperty] private string simulationText = "";
+
+    /// <summary>Plays a WAV file as if it were the guitar (the device stays open for timing and output).</summary>
+    public void SimulateInput(string wavPath)
+    {
+        try
+        {
+            engine.SimulateInput(wavPath);
+            IsSimulating = true;
+            SimulationText = $"Entrée simulée : {Path.GetFileName(wavPath)}";
+            HasError = false;
+        }
+        catch (EngineException ex)
+        {
+            ShowError($"Lecture du fichier impossible : {ex.Message}");
+        }
+    }
+
+    [RelayCommand]
+    private void StopSimulation()
+    {
+        engine.SimulateInput(null);
+        IsSimulating = false;
+        SimulationText = "";
+    }
+
+    // Lot 2: recordings of the real guitar for the test set (assets/test-audio/real).
+    public const double MaxRecordingSeconds = 600;
+
+    /// <summary>Where recordings go (one WAV per take, named by date and time).</summary>
+    public string RecordingDirectory { get; init; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GuitarTeacher", "enregistrements");
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(RecordButtonText))]
+    [NotifyCanExecuteChangedFor(nameof(ReplayLastRecordingCommand))]
+    private bool isRecording;
+
+    /// <summary>The take just recorded (else the newest file of the folder is replayed).</summary>
+    public string? LastRecordingPath { get; private set; }
+
+    private bool CanReplay() => IsOpen && !IsRecording;
+
+    /// <summary>
+    /// Plays the last take back as if it were the guitar: heard in the headphones through the
+    /// effect, like the guitar itself. A second call stops it.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(CanReplay))]
+    private void ReplayLastRecording()
+    {
+        if (IsSimulating)
+        {
+            StopSimulation();
+            return;
+        }
+        var path = LastRecordingPath is { } last && File.Exists(last)
+            ? last
+            : Directory.Exists(RecordingDirectory)
+                ? new DirectoryInfo(RecordingDirectory).GetFiles("guitare-*.wav").OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault()?.FullName
+                : null;
+        if (path is null)
+        {
+            RecordingText = "Aucun enregistrement à réécouter.";
+            return;
+        }
+        SimulateInput(path);
+        if (IsSimulating)
+            SimulationText = Monitoring
+                ? $"Réécoute : {Path.GetFileName(path)}"
+                : $"Réécoute : {Path.GetFileName(path)} (« Écoute au casque » est coupée : rien ne s'entend)";
+    }
+
+    [ObservableProperty] private string recordingText = "";
+
+    public string RecordButtonText => IsRecording ? "Arrêter l'enregistrement" : "Enregistrer la guitare";
+
+    private string? recordingPath;
+
+    [RelayCommand(CanExecute = nameof(IsOpen))]
+    private void ToggleRecording()
+    {
+        if (!IsRecording)
+        {
+            if (Contributor?.Recorder.IsActive == true)
+            {
+                ShowError("Le mode contributeur enregistre déjà cette séance.");
+                return;
+            }
+            if (engine.GetAudioState().Recording)
+            {
+                ShowError("Un enregistrement est déjà en cours (écran « Enregistrer »).");
+                return;
+            }
+            recordingPath = Path.Combine(RecordingDirectory, $"guitare-{DateTime.Now:yyyyMMdd-HHmmss}.wav");
+            try
+            {
+                engine.StartRecording(recordingPath, MaxRecordingSeconds);
+                IsRecording = true;
+                RecordingText = "Enregistrement : 0 s (guitare brute, sans effet)";
+                HasError = false;
+            }
+            catch (EngineException ex)
+            {
+                ShowError($"Enregistrement impossible : {ex.Message}");
+            }
+            return;
+        }
+
+        try
+        {
+            double seconds = engine.StopRecording();
+            LastRecordingPath = recordingPath;
+            RecordingText = string.Create(CultureInfo.GetCultureInfo("fr-FR"),
+                $"Enregistré : {Path.GetFileName(recordingPath)} ({seconds:0.0} s)");
+        }
+        catch (EngineException ex)
+        {
+            ShowError($"Enregistrement non écrit : {ex.Message}");
+            RecordingText = "";
+        }
+        IsRecording = false;
+    }
+
+    // The score played with guitar notes ("Entendre la partition"): the FreePats bank.
+
+    /// <summary>Where the notes of the score are kept (one WAV per pitch).</summary>
+    public string GuitarSoundsDirectory { get; init; } = GuitarSamples.DefaultFolder;
+
+    /// <summary>Where the downloaded FreePats bank is unpacked.</summary>
+    public string GuitarBankDirectory { get; init; } = GuitarSamples.BankFolder;
+
+    [ObservableProperty] private string guitarSoundsText = "";
+
+    /// <summary>
+    /// Sends the notes to the engine (at start-up); imports them from the unpacked bank the first
+    /// time. Says what is used.
+    /// </summary>
+    public async Task ApplyGuitarSoundsAsync()
+    {
+        IReadOnlyList<GuitarSample> samples;
+        try
+        {
+            samples = await Task.Run(() =>
+            {
+                GuitarSamples.ImportIfMissing(GuitarBankDirectory, GuitarSoundsDirectory);
+                return GuitarSamples.Load(GuitarSoundsDirectory);
+            });
+        }
+        catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            GuitarSoundsText = $"Banque FreePats non lue : {ex.Message}";
+            return;
+        }
+        try
+        {
+            engine.SetGuideSamples(samples.Select(s => (s.Midi, s.SampleRate, s.Data)).ToList());
+        }
+        catch (EngineException ex)
+        {
+            ShowError($"Sons de la partition non chargés : {ex.Message}");
+        }
+        GuitarSoundsText = GuitarSamples.Describe(samples);
+    }
+
+    [RelayCommand]
+    private void OpenRecordingFolder()
+    {
+        Directory.CreateDirectory(RecordingDirectory);
+        Process.Start(new ProcessStartInfo { FileName = RecordingDirectory, UseShellExecute = true });
+    }
+
+    [RelayCommand(CanExecute = nameof(CanShowDriverPanel))]
+    private void ShowDriverPanel()
+    {
+        try
+        {
+            engine.ShowDriverPanel();
+        }
+        catch (EngineException ex)
+        {
+            ShowError(ex.Message);
+        }
+    }
+
+    private bool CanShowDriverPanel() => IsOpen && SelectedType?.Type == "ASIO";
+
+    partial void OnIsOpenChanged(bool value)
+    {
+        ShowDriverPanelCommand.NotifyCanExecuteChanged();
+        ToggleRecordingCommand.NotifyCanExecuteChanged();
+        ReplayLastRecordingCommand.NotifyCanExecuteChanged();
+        if (!value && IsRecording)
+        {
+            IsRecording = false; // the engine drops a recording with its device
+            RecordingText = "Enregistrement perdu : le périphérique a été fermé.";
+        }
+    }
+
+    /// <summary>Called by the event pump for every engine event.</summary>
+    public void OnEngineEvent(in GtEvent e)
+    {
+        if (e.Type != GtEventType.Level)
+            return;
+
+        // The driver panel or the driver itself can change the buffer: re-read the state now and then.
+        if (IsOpen && e.TimeSeconds - lastStateRefresh >= 2.0)
+        {
+            lastStateRefresh = e.TimeSeconds;
+            var state = engine.GetAudioState();
+            if (state.Open)
+                ShowOpenState(state);
+            if (IsRecording && state.Recording)
+                RecordingText = string.Create(CultureInfo.GetCultureInfo("fr-FR"),
+                    $"Enregistrement : {state.RecordedSeconds:0} s (guitare brute, sans effet)");
+        }
+        inputLevel.Update(e.InputPeak);
+        outputLevel.Update(e.OutputPeak);
+        PublishLevels();
+        ClockText = string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"Audio en cours : {e.TimeSeconds:0.0} s");
+    }
+
+    partial void OnSelectedTypeChanged(DeviceTypeInfo? value)
+    {
+        Inputs.Clear();
+        Outputs.Clear();
+        if (value is null)
+            return;
+        foreach (var name in value.Inputs)
+            Inputs.Add(name);
+        foreach (var name in value.Outputs)
+            Outputs.Add(name);
+        SelectedInput = Inputs.FirstOrDefault();
+        SelectedOutput = OutputSelectable ? Outputs.FirstOrDefault() : SelectedInput;
+        ResetDeviceChoices(0, 0, 0);
+    }
+
+    partial void OnSelectedInputChanged(string? value)
+    {
+        if (!OutputSelectable)
+            SelectedOutput = value;
+    }
+
+    partial void OnMonitoringChanged(bool value)
+    {
+        engine.SetMonitoring(value);
+        Save(settings.Audio with { Monitoring = value });
+    }
+
+    private void ShowOpenState(AudioState state)
+    {
+        IsOpen = state.Open;
+        if (IsSimulating && !state.Simulating)
+        {
+            IsSimulating = false;
+            SimulationText = "";
+        }
+        HasError = false;
+        Status = $"Ouvert : {state.Type} — {state.Input} → {state.Output}";
+        DeviceSummary = string.Create(CultureInfo.GetCultureInfo("fr-FR"),
+            $"{(state.Type == "ASIO" ? state.Input : state.Type)} · {state.SampleRate / 1000:0.#} kHz · {state.BufferSize} échantillons");
+        LatencyText = string.Create(CultureInfo.GetCultureInfo("fr-FR"),
+            $"Aller-retour annoncé par le pilote : {state.RoundTripMs:0.0} ms (entrée {state.InputLatencyMs:0.0} ms, sortie {state.OutputLatencyMs:0.0} ms, tampon {state.BufferMs:0.0} ms)");
+
+        // The periodic re-read must not undo a choice the user is making: the lists and selections
+        // are only reset when the device itself changed (after "Appliquer", or from its driver panel).
+        string shown = string.Join('|', state.Type, state.Input, state.Output, state.InputChannel, state.SampleRate,
+                                   state.BufferSize, string.Join(',', state.InputChannels), string.Join(',', state.SampleRates),
+                                   string.Join(',', state.BufferSizes));
+        if (shown == shownState)
+            return;
+        shownState = shown;
+
+        Replace(InputChannels, state.InputChannels.Select((name, i) => new Choice<int>(i, $"{i + 1} · {name}")));
+        SelectedInputChannel = InputChannels.FirstOrDefault(c => c.Value == state.InputChannel);
+
+        int rate = (int)Math.Round(state.SampleRate);
+        Replace(SampleRates, state.SampleRates.Select(r => (int)Math.Round(r)).Distinct()
+                                              .Select(r => new Choice<int>(r, $"{r} Hz")));
+        SelectedSampleRate = SampleRates.FirstOrDefault(c => c.Value == rate);
+
+        Replace(BufferSizes, state.BufferSizes.Select(b => new Choice<int>(b, FormatBuffer(b, state.SampleRate))));
+        SelectedBufferSize = BufferSizes.FirstOrDefault(c => c.Value == state.BufferSize);
+    }
+
+    private void ResetDeviceChoices(int channel, int sampleRate, int bufferSize)
+    {
+        Replace(InputChannels, [new Choice<int>(channel, $"{channel + 1}")]);
+        SelectedInputChannel = InputChannels[0];
+        Replace(SampleRates, [new Choice<int>(sampleRate, sampleRate > 0 ? $"{sampleRate} Hz" : "Par défaut")]);
+        SelectedSampleRate = SampleRates[0];
+        Replace(BufferSizes, [new Choice<int>(bufferSize, bufferSize > 0 ? $"{bufferSize} échantillons" : "Par défaut")]);
+        SelectedBufferSize = BufferSizes[0];
+    }
+
+    private void PublishLevels()
+    {
+        InputLevelFraction = inputLevel.Fraction;
+        OutputLevelFraction = outputLevel.Fraction;
+        InputLevelText = FormatDb(inputLevel.Db);
+        OutputLevelText = FormatDb(outputLevel.Db);
+    }
+
+    private void ShowError(string message)
+    {
+        HasError = true;
+        Status = message;
+    }
+
+    private void Save(AudioSettings audio)
+    {
+        // Reload first: the effect section is saved by another screen.
+        settings = store.Load() with { Audio = audio };
+        store.Save(settings);
+    }
+
+    private static string FormatBuffer(int samples, double sampleRate) =>
+        string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"{samples} échantillons ({1000.0 * samples / sampleRate:0.0} ms)");
+
+    private static string FormatDb(double db) =>
+        db <= LevelDisplay.FloorDb ? "–∞ dB" : string.Create(CultureInfo.GetCultureInfo("fr-FR"), $"{db:0} dB");
+
+    private static void SelectIfPresent(IEnumerable<string> items, string? wanted, Action<string> select)
+    {
+        if (wanted is not null && items.Contains(wanted))
+            select(wanted);
+    }
+
+    private static void Replace<T>(ObservableCollection<T> target, IEnumerable<T> items)
+    {
+        target.Clear();
+        foreach (var item in items)
+            target.Add(item);
+    }
+}

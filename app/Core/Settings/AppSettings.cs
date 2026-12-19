@@ -1,0 +1,123 @@
+using System.Text.Json.Serialization;
+
+namespace GuitarTeacher.Core.Settings;
+
+/// <summary>Audio choices remembered between sessions.</summary>
+public sealed record AudioSettings
+{
+    public string? DeviceType { get; init; }
+    public string? InputDevice { get; init; }
+    public string? OutputDevice { get; init; }
+    public int InputChannel { get; init; }
+    /// <summary>0 = device default.</summary>
+    public int SampleRate { get; init; }
+    /// <summary>0 = device default.</summary>
+    public int BufferSize { get; init; }
+    public bool Monitoring { get; init; } = true;
+
+    /// <summary>Calibrated round-trip latency (ms) per device configuration (see <see cref="DeviceKey"/>).</summary>
+    public Dictionary<string, double> LatencyMs { get; init; } = [];
+
+    /// <summary>Latency depends on the driver, devices, rate and buffer: one calibration per combination.</summary>
+    public static string DeviceKey(string type, string input, string output, int sampleRate, int bufferSize) =>
+        $"{type}|{input}|{output}|{sampleRate}|{bufferSize}";
+
+    [JsonIgnore]
+    public bool HasDevice => !string.IsNullOrEmpty(DeviceType) && !string.IsNullOrEmpty(InputDevice);
+}
+
+/// <summary>The effect plugin (Guitar Rig) and the sound chosen for each song.</summary>
+public sealed record EffectSettings
+{
+    public const string GuitarRigPath = @"C:\Program Files\Common Files\VST3\Guitar Rig 7.vst3";
+
+    public string PluginPath { get; init; } = GuitarRigPath;
+
+    /// <summary>Load the plugin when the app starts (set when it was loaded last time).</summary>
+    public bool LoadAtStartup { get; init; }
+
+    // The sound of each song is kept in the history database (songs.guitar_rig_preset).
+}
+
+/// <summary>Lot 13: the VST3 instrument that plays the song ("Entendre la partition").</summary>
+public sealed record InstrumentSettings
+{
+    public const string KontaktPath = @"C:\Program Files\Common Files\VST3\Kontakt 8.vst3";
+
+    public string PluginPath { get; init; } = KontaktPath;
+
+    /// <summary>Play the song with the instrument (loaded at start-up when its VST3 is there).</summary>
+    public bool Enabled { get; init; } = true;
+
+    /// <summary>Its sound (the Kontakt library loaded, its amp): the plugin's state, kept in this file.</summary>
+    public static string StatePath { get; } = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GuitarTeacher", "instrument.state");
+}
+
+/// <summary>The MCP server through which Claude edits the tablature open in the editor (lot 12).</summary>
+public sealed record McpSettings
+{
+    public const int DefaultPort = 7337;
+
+    public bool Enabled { get; init; } = true;
+
+    /// <summary>Listened to on 127.0.0.1 only.</summary>
+    public int Port { get; init; } = DefaultPort;
+}
+
+/// <summary>The tuner screen.</summary>
+public sealed record TunerSettings
+{
+    /// <summary>Name of the tuning the strings are tuned to (see Tunings: "standard", "drop D"…).</summary>
+    public string Tuning { get; init; } = "standard";
+}
+
+/// <summary>The playing settings of the song screen, kept from one song and one session to the next.</summary>
+public sealed record PracticeSettings
+{
+    public int TempoPercent { get; init; } = 100;
+    /// <summary>Name of the tolerance profile (Beginner, Normal…).</summary>
+    public string Tolerance { get; init; } = "Normal";
+    public bool Metronome { get; init; } = true;
+    public bool CountIn { get; init; } = true;
+    public bool WaitMode { get; init; }
+    /// <summary>« Entendre la partition » and its volume (0 to 100).</summary>
+    public bool Guide { get; init; }
+    public int GuideVolume { get; init; } = 60;
+    /// <summary>Fretboard shown in full screen.</summary>
+    public bool FullScreenFretboard { get; init; } = true;
+    /// <summary>Songs written with a capo are played without it (a few semitones lower).</summary>
+    public bool WithoutCapo { get; init; }
+}
+
+public sealed record AppSettings
+{
+    public PracticeSettings Practice { get; init; } = new();
+    public TunerSettings Tuner { get; init; } = new();
+    public AudioSettings Audio { get; init; } = new();
+    public EffectSettings Effect { get; init; } = new();
+    public InstrumentSettings Instrument { get; init; } = new();
+    public McpSettings Mcp { get; init; } = new();
+    public AppearanceSettings Appearance { get; init; } = new();
+
+    /// <summary>Lot 17: null until chosen once; then the installed copy's default no longer applies.</summary>
+    public ContributorSettings? Contributor { get; init; }
+}
+
+/// <summary>
+/// Lot 17, "mode contributeur": each session of the song screen is recorded for the developer.
+/// On by default in an installed copy (the delivery to the teacher), off in a development build.
+/// </summary>
+public sealed record ContributorSettings
+{
+    public bool Enabled { get; init; }
+}
+
+/// <summary>Lot 18: the base colour the whole theme is derived from (see <see cref="ThemePalette"/>).</summary>
+public sealed record AppearanceSettings
+{
+    public string BaseColor { get; init; } = ThemePalette.DefaultBase;
+
+    /// <summary>Dark, light, or as Windows.</summary>
+    public ThemeMode Mode { get; init; } = ThemeMode.Dark;
+}

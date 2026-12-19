@@ -1,0 +1,439 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="GuitarTeacher.App.App"
+             xmlns:local="using:GuitarTeacher.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.DataTemplates>
+        <local:ViewLocator/>
+    </Application.DataTemplates>
+
+    <!-- Design tokens: the "stage" look of lot 18. These are the values of the default amber base;
+         ThemeService recolours every brush in place from the base colour chosen by the player. (dark warm ground, one amber accent like an amp's
+         pilot light). Page, level-1 zone (cellule), level-2 card. Mint / coral / amber / grey are the
+         note results (data); amber is also the accent: what the app waits for, the main action. -->
+    <Application.Resources>
+        <FontFamily x:Key="GtFont">fonts:Inter#Inter, Segoe UI, sans-serif</FontFamily>
+        <FontFamily x:Key="GtFontDisplay">avares://GuitarTeacher.App/Assets/Fonts#Bricolage Grotesque 96pt ExtraBold, fonts:Inter#Inter</FontFamily>
+        <FontFamily x:Key="GtFontMono">avares://GuitarTeacher.App/Assets/Fonts#JetBrains Mono, Consolas, monospace</FontFamily>
+
+        <SolidColorBrush x:Key="GtPage" Color="#14110E"/>
+        <SolidColorBrush x:Key="GtCellule" Color="#14110E"/>
+        <SolidColorBrush x:Key="GtCarte" Color="#191510"/>
+        <SolidColorBrush x:Key="GtCarteHaute" Color="#211C17"/>
+        <SolidColorBrush x:Key="GtSurface" Color="#241F19"/>
+        <SolidColorBrush x:Key="GtRail" Color="#0F0D0B"/>
+        <SolidColorBrush x:Key="GtText" Color="#E9E1D5"/>
+        <SolidColorBrush x:Key="GtTitle" Color="#F6EFE4"/>
+        <SolidColorBrush x:Key="GtLabel" Color="#D9CEBF"/>
+        <SolidColorBrush x:Key="GtMuted" Color="#B5A998"/>
+        <SolidColorBrush x:Key="GtFaint" Color="#8C8073"/>
+        <SolidColorBrush x:Key="GtDivider" Color="#2A241E"/>
+        <SolidColorBrush x:Key="GtRowDivider" Color="#2A241E"/>
+        <SolidColorBrush x:Key="GtWash" Color="#FFFFFF" Opacity="0.06"/>
+        <SolidColorBrush x:Key="GtDividerFort" Color="#3A3128"/>
+        <SolidColorBrush x:Key="GtHoverBorder" Color="#5A4E42"/>
+
+        <SolidColorBrush x:Key="GtAccent100" Color="#2A2119"/>
+        <SolidColorBrush x:Key="GtAccent200" Color="#3A2A16"/>
+        <SolidColorBrush x:Key="GtAccent600" Color="#F2A541"/>
+        <SolidColorBrush x:Key="GtAccent700" Color="#E0932E"/>
+        <SolidColorBrush x:Key="GtAccent800" Color="#F5B360"/>
+        <SolidColorBrush x:Key="GtAccent" Color="#F2A541"/>
+        <SolidColorBrush x:Key="GtAccentLisible600" Color="#F2A541"/>
+        <!-- Text and lines in the accent: the base on dark, a deep variant of it on light. -->
+        <SolidColorBrush x:Key="GtAccentInk" Color="#F2A541"/>
+        <SolidColorBrush x:Key="GtOnAccent" Color="#1A140C"/>
+        <SolidColorBrush x:Key="GtOnAccentWash" Color="#FFFFFF" Opacity="0.08"/>
+        <SolidColorBrush x:Key="GtOnAccentBorder" Color="#FFFFFF" Opacity="0.2"/>
+
+        <SolidColorBrush x:Key="GtOkFond" Color="#1C2E25"/>
+        <SolidColorBrush x:Key="GtOkBord" Color="#2F5A46"/>
+        <SolidColorBrush x:Key="GtOkEncre" Color="#7CD4A8"/>
+        <SolidColorBrush x:Key="GtInfoFond" Color="#2A2119"/>
+        <SolidColorBrush x:Key="GtInfoBord" Color="#5C4320"/>
+        <SolidColorBrush x:Key="GtErreurFond" Color="#3A1D18"/>
+        <SolidColorBrush x:Key="GtErreurBord" Color="#FF7A6B"/>
+        <SolidColorBrush x:Key="GtDanger" Color="#FF7A6B"/>
+
+        <!-- Note results (data). -->
+        <SolidColorBrush x:Key="GtNoteJuste" Color="#7CD4A8"/>
+        <SolidColorBrush x:Key="GtNoteFausse" Color="#FF7A6B"/>
+        <SolidColorBrush x:Key="GtNoteDecalee" Color="#F2A541"/>
+        <SolidColorBrush x:Key="GtNoteOubliee" Color="#8C8073"/>
+
+        <!-- Kept names used by code and older markup. -->
+        <SolidColorBrush x:Key="GtBackground" Color="#14110E"/>
+        <SolidColorBrush x:Key="GtOk" Color="#7CD4A8"/>
+        <SolidColorBrush x:Key="GtError" Color="#FF7A6B"/>
+        <SolidColorBrush x:Key="GtBorder" Color="#3A3128"/>
+
+        <BoxShadows x:Key="GtOmbreZone">0 1 2 0 #40000000</BoxShadows>
+
+        <!-- Fluent states drawn on the accent: white ink. -->
+        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundChecked" Color="#1A140C"/>
+        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" Color="#1A140C"/>
+        <SolidColorBrush x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" Color="#1A140C"/>
+        <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#F6EFE4"/>
+        <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#F6EFE4"/>
+        <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#F6EFE4"/>
+
+        <!-- Icons (24-unit stroke paths). -->
+        <StreamGeometry x:Key="IconMusique">M9 18V5l12-2v13 M3 18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M15 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0</StreamGeometry>
+        <StreamGeometry x:Key="IconAccordeur">M4 17a8 8 0 1 1 16 0 M12 17l4 -6</StreamGeometry>
+        <StreamGeometry x:Key="IconAudio">M4 21v-7 M4 10V3 M12 21v-9 M12 8V3 M20 21v-5 M20 12V3 M1 14h6 M9 8h6 M17 16h6</StreamGeometry>
+        <StreamGeometry x:Key="IconHistorique">M3 3v18h18 M7 15l4 -4l3 3l5 -6</StreamGeometry>
+        <StreamGeometry x:Key="IconImport">M14 3H6a2 2 0 0 0 -2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2V9z M14 3v6h6 M12 18v-6 M9 15l3 3l3 -3</StreamGeometry>
+        <StreamGeometry x:Key="IconBibliotheque">M4 4h4v16H4z M10 4h4v16h-4z M16.5 4.5l3.8 -1l4 15.5l-3.8 1z</StreamGeometry>
+        <StreamGeometry x:Key="IconLecture">M7 5l12 7l-12 7z</StreamGeometry>
+        <StreamGeometry x:Key="IconPause">M7 5h3v14h-3z M14 5h3v14h-3z</StreamGeometry>
+        <StreamGeometry x:Key="IconRec">M12 5a7 7 0 1 0 0.01 0z</StreamGeometry>
+        <StreamGeometry x:Key="IconStop">M6 6h12v12H6z</StreamGeometry>
+        <StreamGeometry x:Key="IconMicro">M9 3h6v10a3 3 0 0 1 -6 0z M5 11a7 7 0 0 0 14 0 M12 18v3 M8 21h8</StreamGeometry>
+        <StreamGeometry x:Key="IconDebut">M6 5v14 M18 6l-9 6l9 6z</StreamGeometry>
+        <StreamGeometry x:Key="IconDossier">M3 7a2 2 0 0 1 2 -2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2H5a2 2 0 0 1 -2 -2z</StreamGeometry>
+        <StreamGeometry x:Key="IconMarque">M19 21l-7 -5l-7 5V5a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2z</StreamGeometry>
+        <StreamGeometry x:Key="IconDrapeau">M4 21V4 M4 4h13l-2 4l2 4H4</StreamGeometry>
+        <StreamGeometry x:Key="IconPleinEcran">M4 9V4h5 M20 9V4h-5 M4 15v5h5 M20 15v5h-5</StreamGeometry>
+        <StreamGeometry x:Key="IconQuitterPleinEcran">M9 4v5H4 M15 4v5h5 M9 20v-5H4 M15 20v-5h5</StreamGeometry>
+        <StreamGeometry x:Key="IconChevronDroite">M9 6l6 6l-6 6</StreamGeometry>
+        <StreamGeometry x:Key="IconChevronGauche">M15 6l-6 6l6 6</StreamGeometry>
+        <StreamGeometry x:Key="IconChevronBas">M6 9l6 6l6 -6</StreamGeometry>
+        <StreamGeometry x:Key="IconFermer">M6 6l12 12 M18 6L6 18</StreamGeometry>
+        <StreamGeometry x:Key="IconConvertir">M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9 -5.1L5 10l5.1 -1.9z</StreamGeometry>
+        <StreamGeometry x:Key="IconEnregistrer">M5 3h11l3 3v15H5z M8 3v5h7V3 M8 21v-7h8v7</StreamGeometry>
+        <StreamGeometry x:Key="IconDefaire">M9 14l-4 -4l4 -4 M5 10h11a4 4 0 1 1 0 8h-1</StreamGeometry>
+        <StreamGeometry x:Key="IconRefaire">M15 14l4 -4l-4 -4 M19 10h-11a4 4 0 1 0 0 8h1</StreamGeometry>
+        <StreamGeometry x:Key="IconRafraichir">M21 12a9 9 0 1 1 -3 -6.7L21 8 M21 3v5h-5</StreamGeometry>
+        <StreamGeometry x:Key="IconReglages">M12 15a3 3 0 1 0 0 -6a3 3 0 1 0 0 6 M12 2v3 M12 19v3 M2 12h3 M19 12h3 M4.9 4.9l2.1 2.1 M17 17l2.1 2.1 M4.9 19.1l2.1 -2.1 M17 7l2.1 -2.1</StreamGeometry>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Dark" Accent="#F2A541" RegionColor="#14110E" AltHigh="#14110E" ChromeMediumLow="#191510" ChromeLow="#14110E"/>
+                <ColorPaletteResources x:Key="Light" Accent="#F2A541" RegionColor="#F8F4EF" AltHigh="#F8F4EF" ChromeMediumLow="#FDFBF9" ChromeLow="#F8F4EF"/>
+            </FluentTheme.Palettes>
+        </FluentTheme>
+
+        <Style Selector="Window">
+            <Setter Property="Background" Value="{StaticResource GtPage}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtText}"/>
+            <Setter Property="FontFamily" Value="{StaticResource GtFont}"/>
+            <Setter Property="FontSize" Value="14"/>
+        </Style>
+
+        <!-- Screens are chosen from the header menu: the tab strip is hidden. -->
+        <Style Selector="TabControl.sans-onglets">
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style Selector="TabControl.sans-onglets /template/ ItemsPresenter#PART_ItemsPresenter">
+            <Setter Property="IsVisible" Value="False"/>
+        </Style>
+
+        <!-- Icons -->
+        <Style Selector="Path.icone">
+            <Setter Property="Width" Value="16"/>
+            <Setter Property="Height" Value="16"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="StrokeThickness" Value="2"/>
+            <Setter Property="StrokeLineCap" Value="Round"/>
+            <Setter Property="StrokeJoin" Value="Round"/>
+            <Setter Property="Stroke" Value="{Binding $parent[ContentControl].Foreground}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Path.plein">
+            <Setter Property="Fill" Value="{Binding $parent[ContentControl].Foreground}"/>
+            <Setter Property="StrokeThickness" Value="0"/>
+        </Style>
+
+        <!-- Zones: page > cellule (level 1) > carte (level 2). -->
+        <Style Selector="Border.cellule">
+            <Setter Property="Background" Value="{StaticResource GtCellule}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+        </Style>
+        <Style Selector="Border.carte, Border.panel">
+            <Setter Property="Background" Value="{StaticResource GtCarte}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDivider}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Padding" Value="18,14,18,16"/>
+        </Style>
+        <Style Selector="Border.entete">
+            <Setter Property="Background" Value="{StaticResource GtCarte}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDivider}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="16"/>
+            <Setter Property="Padding" Value="18,12,14,12"/>
+        </Style>
+        <!-- Card title: 15 bold, underlined by a hairline. -->
+        <Style Selector="Border.carte-titre">
+            <Setter Property="BorderBrush" Value="{StaticResource GtDivider}"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="Padding" Value="0,0,0,8"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+        <Style Selector="TextBlock.carte-titre, TextBlock.title">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="TextBlock.entete-titre">
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontFamily" Value="{StaticResource GtFontDisplay}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style Selector="TextBlock.meta, TextBlock.muted">
+            <Setter Property="Foreground" Value="{StaticResource GtMuted}"/>
+        </Style>
+        <Style Selector="TextBlock.meta">
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style Selector="TextBlock.label">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource GtLabel}"/>
+            <Setter Property="Margin" Value="0,0,0,3"/>
+        </Style>
+        <Style Selector="TextBlock.error, SelectableTextBlock.error">
+            <Setter Property="Foreground" Value="{StaticResource GtDanger}"/>
+        </Style>
+        <Style Selector="TextBlock.ok">
+            <Setter Property="Foreground" Value="{StaticResource GtOk}"/>
+        </Style>
+
+        <!-- Pills -->
+        <Style Selector="Border.pastille">
+            <Setter Property="CornerRadius" Value="999"/>
+            <Setter Property="Padding" Value="10,2"/>
+            <Setter Property="Background" Value="{StaticResource GtSurface}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Border.pastille > TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style Selector="Border.pastille.succes">
+            <Setter Property="Background" Value="{StaticResource GtOkFond}"/>
+        </Style>
+        <Style Selector="Border.pastille.succes > TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource GtOkEncre}"/>
+        </Style>
+
+        <!-- Messages -->
+        <Style Selector="Border.alerte">
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="10,6"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="{StaticResource GtInfoFond}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtInfoBord}"/>
+        </Style>
+        <Style Selector="Border.alerte.succes">
+            <Setter Property="Background" Value="{StaticResource GtOkFond}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtOkBord}"/>
+        </Style>
+        <!-- A string of the tuning check (song screen). -->
+        <Style Selector="Border.corde-verif">
+            <Setter Property="CornerRadius" Value="999"/>
+            <Setter Property="Padding" Value="8,2"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDividerFort}"/>
+            <Setter Property="Background" Value="{StaticResource GtCarteHaute}"/>
+        </Style>
+        <Style Selector="Border.corde-verif > TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Border.corde-verif.courante">
+            <Setter Property="Background" Value="{StaticResource GtAccent}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtAccent}"/>
+        </Style>
+        <Style Selector="Border.corde-verif.courante > TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource GtOnAccent}"/>
+        </Style>
+        <Style Selector="Border.corde-verif.faite">
+            <Setter Property="Background" Value="{StaticResource GtOkFond}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtNoteJuste}"/>
+        </Style>
+        <Style Selector="Border.corde-verif.fausse">
+            <Setter Property="Background" Value="{StaticResource GtNoteFausse}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtNoteFausse}"/>
+        </Style>
+        <Style Selector="Border.corde-verif.fausse > TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource GtOnAccent}"/>
+        </Style>
+        <Style Selector="Border.alerte.erreur">
+            <Setter Property="Background" Value="{StaticResource GtErreurFond}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtErreurBord}"/>
+        </Style>
+
+        <!-- Buttons: a raised dark surface by default, amber filled for the main action, outlined for the rest. -->
+        <Style Selector="Button">
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="MinHeight" Value="40"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="{StaticResource GtCarteHaute}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDividerFort}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{StaticResource GtText}"/>
+        </Style>
+        <Style Selector="Button:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtSurface}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtHoverBorder}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+        </Style>
+        <Style Selector="Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtAccent100}"/>
+        </Style>
+        <Style Selector="Button:disabled">
+            <Setter Property="Opacity" Value="0.45"/>
+        </Style>
+        <Style Selector="Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtCarteHaute}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDividerFort}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtText}"/>
+        </Style>
+
+        <Style Selector="Button.principal, Button.accent">
+            <Setter Property="Background" Value="{StaticResource GtAccent}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtAccent}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtOnAccent}"/>
+        </Style>
+        <Style Selector="Button.principal:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtAccent800}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtAccent800}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtOnAccent}"/>
+        </Style>
+        <Style Selector="Button.principal:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtAccent700}"/>
+        </Style>
+        <Style Selector="Button.principal:disabled /template/ ContentPresenter#PART_ContentPresenter, Button.accent:disabled /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtAccent}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtOnAccent}"/>
+        </Style>
+
+        <Style Selector="Button.ghost">
+            <Setter Property="MinHeight" Value="36"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDividerFort}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtText}"/>
+        </Style>
+        <Style Selector="Button.ghost:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtWash}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtHoverBorder}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+        </Style>
+
+        <!-- Flat: chevrons, folded rails, menu entries. -->
+        <Style Selector="Button.plat">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource GtLabel}"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style Selector="Button.plat:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+        <!-- A folded side panel: a narrow card with its title written vertically. -->
+        <Style Selector="Button.rail">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Top"/>
+            <Setter Property="Padding" Value="0,12"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Background" Value="{StaticResource GtCarte}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDivider}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtLabel}"/>
+        </Style>
+        <Style Selector="Button.rail:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtAccent100}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDivider}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtText}"/>
+        </Style>
+
+        <!-- Segmented switch: a grey rail, the chosen position in the accent. -->
+        <Style Selector="Border.inter">
+            <Setter Property="Background" Value="{StaticResource GtPage}"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="3"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Button.segment">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource GtLabel}"/>
+        </Style>
+        <Style Selector="Button.segment:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{StaticResource GtText}"/>
+        </Style>
+        <Style Selector="Button.segment.actif">
+            <Setter Property="Background" Value="{StaticResource GtAccent100}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <Style Selector="Button.segment.actif:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtAccent100}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+        </Style>
+
+        <Style Selector="ComboBox, TextBox, NumericUpDown">
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Background" Value="{StaticResource GtCarteHaute}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDividerFort}"/>
+        </Style>
+        <Style Selector="ProgressBar">
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Foreground" Value="{StaticResource GtAccent700}"/>
+            <Setter Property="Background" Value="{StaticResource GtSurface}"/>
+        </Style>
+
+        <!-- Lists: rows separated by a hairline; the chosen row in a pale accent with a left mark. -->
+        <Style Selector="ListBox">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtAccent100}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtText}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtAccent}"/>
+            <Setter Property="BorderThickness" Value="3,0,0,0"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{StaticResource GtAccent200}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtText}"/>
+        </Style>
+        <Style Selector="ListBoxItem:selected TextBlock">
+            <Setter Property="FontWeight" Value="Bold"/>
+        </Style>
+        <!-- Flyouts, menus and tooltips on the theme's surfaces (recoloured with it). -->
+        <Style Selector="FlyoutPresenter, MenuFlyoutPresenter">
+            <Setter Property="Background" Value="{StaticResource GtCarte}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDividerFort}"/>
+            <Setter Property="CornerRadius" Value="16"/>
+        </Style>
+        <Style Selector="ToolTip">
+            <Setter Property="Background" Value="{StaticResource GtCarteHaute}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource GtDividerFort}"/>
+            <Setter Property="Foreground" Value="{StaticResource GtText}"/>
+        </Style>
+    </Application.Styles>
+</Application>

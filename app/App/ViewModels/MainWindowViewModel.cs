@@ -1,0 +1,173 @@
+﻿using System.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+
+namespace GuitarTeacher.App.ViewModels;
+
+public partial class MainWindowViewModel : ViewModelBase
+{
+    public MainWindowViewModel(string engineVersion, AudioSetupViewModel? audio, TunerViewModel? tuner, SongViewModel? song = null,
+                               HistoryViewModel? history = null, ImportViewModel? import = null, LibraryViewModel? library = null,
+                               RecordViewModel? record = null)
+    {
+        EngineVersion = engineVersion;
+        Audio = audio;
+        Tuner = tuner;
+        Song = song ?? new SongViewModel();
+        History = history;
+        Import = import ?? new ImportViewModel();
+        Library = library ?? new LibraryViewModel();
+        // A corrected transcription joins the library and opens in the song screen, ready to play.
+        Import.PlayRequested += path =>
+        {
+            if (Song.OpenAndKeep(path))
+                SelectedTabIndex = TabNames.ToList().IndexOf("song");
+        };
+        Library.PlayRequested += path =>
+        {
+            if (Song.Open(path))
+                SelectedTabIndex = TabNames.ToList().IndexOf("song");
+        };
+        Record = record ?? new RecordViewModel();
+        // Recording borrows the transport from the song, then gives it back.
+        Record.EngineLent += lent => Song.LendEngine(lent);
+        Record.DraftReady += path => _ = EditAsync(path, "Brouillon de l'enregistrement : corriger les notes dans le texte (le rendu suit), puis « Jouer ce morceau ».");
+        Song.EditRequested += path => _ = EditAsync(path, null);
+        Song.LibraryRequested += () => SelectedTabIndex = TabNames.ToList().IndexOf("library");
+        Song.LibraryChanged += Library.Refresh;
+        Song.PropertyChanged += OnSongChanged;
+        if (Tuner is { } t)
+        {
+            // A string out of tune when checking the song's tuning: the tuner, on that tuning.
+            Song.TuneRequested += tuning =>
+            {
+                t.SelectedTuning = t.Choice(tuning);
+                SelectedTabIndex = TabNames.ToList().IndexOf("tuner");
+            };
+            // All strings in tune: the guitar is in the song's tuning.
+            Song.TuningVerified += tuning => t.SelectedTuning = t.Choice(tuning);
+        }
+    }
+
+    /// <summary>Recording a tablature by playing (lot 11).</summary>
+    public RecordViewModel Record { get; }
+
+    private async Task EditAsync(string texPath, string? status)
+    {
+        await Import.OpenDraftAsync(texPath, status);
+        SelectedTabIndex = TabNames.ToList().IndexOf("import");
+    }
+
+    /// <summary>
+    /// Lot 12: brings the editor up when Claude edits the tablature, so the change is seen as it
+    /// happens; not while a take is recorded or a song plays (that screen keeps the hand).
+    /// </summary>
+    public void ShowEditor()
+    {
+        if (Record.IsRecording || Song.IsPlaying)
+            return;
+        SelectedTabIndex = TabNames.ToList().IndexOf("import");
+    }
+
+    /// <summary>Lot 12: brings the song screen up when Claude sets the passage to work on (not during a take).</summary>
+    public void ShowSong()
+    {
+        if (Record.IsRecording)
+            return;
+        SelectedTabIndex = TabNames.ToList().IndexOf("song");
+    }
+
+    /// <summary>Import of the teacher's PDF (lot 10).</summary>
+    public ImportViewModel Import { get; }
+
+    /// <summary>The song library, kept in the local database.</summary>
+    public LibraryViewModel Library { get; }
+
+    /// <summary>Sessions and progress (lot 9). Null in the XAML previewer.</summary>
+    public HistoryViewModel? History { get; }
+
+    partial void OnSelectedTabIndexChanged(int value)
+    {
+        if (value == TabNames.ToList().IndexOf("history"))
+            History?.Refresh();
+        if (value == TabNames.ToList().IndexOf("library"))
+            Library.Refresh();
+        // A take belongs to its screen: leaving it ends the take (the song screen must not move the transport meanwhile).
+        if (Record.IsRecording && value != TabNames.ToList().IndexOf("record"))
+            _ = Record.RecordCommand.ExecuteAsync(null);
+        // Full screen belongs to the song: leaving it leaves full screen.
+        if (value != 0)
+            Song.IsFullScreen = false;
+    }
+
+    /// <summary>Parameterless constructor for the XAML previewer.</summary>
+    public MainWindowViewModel() : this("Moteur (aperçu)", null, null) { }
+
+    public string EngineVersion { get; }
+
+    /// <summary>Lot 18: the base colour of the theme (the logo of the rail opens its picker).</summary>
+    public AppearanceViewModel Appearance { get; set; } = new(null);
+
+    /// <summary>Null when the engine could not be loaded.</summary>
+    public AudioSetupViewModel? Audio { get; }
+
+    public TunerViewModel? Tuner { get; }
+
+    /// <summary>Songs open without the engine; playing them needs an open audio device.</summary>
+    public SongViewModel Song { get; }
+
+    public bool EngineAvailable => Audio is not null;
+
+    /// <summary>Screen order, used by the --tab command-line option.</summary>
+    public static IReadOnlyList<string> TabNames { get; } = ["song", "tuner", "audio", "history", "import", "library", "record"];
+
+    /// <summary>Screen names, in the order of <see cref="TabNames"/>, as the header menu shows them.</summary>
+    public static IReadOnlyList<string> ScreenNames { get; } = ["Morceau", "Accordeur", "Audio", "Historique", "Éditeur", "Bibliothèque", "Enregistrer"];
+
+    private static readonly string[] ViewIds = ["SongView", "TunerView", "AudioSetupView", "HistoryView", "ImportView", "LibraryView", "RecordView"];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CurrentScreenName), nameof(CurrentViewId), nameof(IsSongScreen), nameof(IsTunerScreen),
+                              nameof(IsAudioScreen), nameof(IsHistoryScreen), nameof(IsImportScreen), nameof(IsLibraryScreen), nameof(IsRecordScreen))]
+    private int selectedTabIndex;
+
+    public string CurrentScreenName => SelectedTabIndex >= 0 && SelectedTabIndex < ScreenNames.Count ? ScreenNames[SelectedTabIndex] : "";
+
+    /// <summary>The view's class name, shown in a corner to find a screen from a screenshot.</summary>
+    public string CurrentViewId => SelectedTabIndex >= 0 && SelectedTabIndex < ViewIds.Length ? ViewIds[SelectedTabIndex] : "";
+
+    public bool IsSongScreen => SelectedTabIndex == 0;
+    public bool IsTunerScreen => SelectedTabIndex == 1;
+    public bool IsAudioScreen => SelectedTabIndex == 2;
+    public bool IsHistoryScreen => SelectedTabIndex == 3;
+    public bool IsImportScreen => SelectedTabIndex == 4;
+    public bool IsLibraryScreen => SelectedTabIndex == 5;
+    public bool IsRecordScreen => SelectedTabIndex == 6;
+
+    /// <summary>Opens a screen from the header menu. The tuner and audio screens need the engine.</summary>
+    [RelayCommand]
+    private void SelectScreen(string index)
+    {
+        if (!int.TryParse(index, out int value) || value < 0 || value >= ScreenNames.Count)
+            return;
+        if (!EngineAvailable && value is 1 or 2 or 6)
+            return;
+        SelectedTabIndex = value;
+    }
+
+    /// <summary>The song is played full screen: the window drops its header and footer.</summary>
+    public bool IsFullScreen => Song.IsFullScreen;
+
+    public bool IsNotFullScreen => !Song.IsFullScreen;
+
+    private void OnSongChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SongViewModel.Song))
+            Tuner?.SetSongTuning(Song.SongTuning); // the detector hears the song's lowest string
+        if (e.PropertyName == nameof(SongViewModel.IsFullScreen))
+        {
+            OnPropertyChanged(nameof(IsFullScreen));
+            OnPropertyChanged(nameof(IsNotFullScreen));
+        }
+    }
+}

@@ -1,0 +1,121 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:GuitarTeacher.App.ViewModels"
+             xmlns:controls="using:GuitarTeacher.App.Controls"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1176" d:DesignHeight="640"
+             x:Class="GuitarTeacher.App.Views.HistoryView"
+             x:DataType="vm:HistoryViewModel">
+
+    <Border Classes="cellule" Margin="0,0,0,6">
+        <Grid ColumnDefinitions="320,*" ColumnSpacing="10">
+            <!-- Master: the songs played -->
+            <Border Classes="carte" Padding="8,12,8,8">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="carte-titre" Margin="6,0,6,4">
+                        <TextBlock Classes="carte-titre" Text="Morceaux joués"/>
+                    </Border>
+                    <TextBlock DockPanel.Dock="Top" IsVisible="{Binding IsEmpty}" TextWrapping="Wrap" Classes="meta" Margin="6,4"
+                               Text="Aucune séance enregistrée : jouer un morceau jusqu'au bout (ou « Bilan ») pour la voir ici."/>
+                    <ListBox ItemsSource="{Binding Songs}" SelectedItem="{Binding SelectedSong}">
+                        <ListBox.Styles>
+                            <Style Selector="ListBoxItem">
+                                <Setter Property="Padding" Value="8,8"/>
+                            </Style>
+                        </ListBox.Styles>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:HistoryViewModel+SongLine">
+                                <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- Detail -->
+            <Grid Grid.Column="1" RowDefinitions="Auto,Auto,*" RowSpacing="10"
+                  IsVisible="{Binding SelectedSong, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <Border Classes="entete">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <TextBlock Classes="entete-titre" Text="{Binding SelectedSong.Song.Title}"/>
+                        <TextBlock Text="{Binding Summary}" Classes="meta" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+
+                <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <Border Classes="carte">
+                        <StackPanel>
+                            <Border Classes="carte-titre" Margin="0,0,0,6">
+                                <TextBlock Classes="carte-titre" Text="Progression"/>
+                            </Border>
+                            <controls:ScoreChart Scores="{Binding Scores}" Height="150"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Classes="carte">
+                        <StackPanel>
+                            <Border Classes="carte-titre" Margin="0,0,0,6">
+                                <TextBlock Classes="carte-titre" Text="Passages les plus ratés (toutes séances)"/>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding WorstBars}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Border BorderBrush="{StaticResource GtRowDivider}" BorderThickness="0,0,0,1" Padding="0,6">
+                                            <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Sessions: a table with its header in the accent. -->
+                <Border Grid.Row="2" Classes="carte" Padding="12,10,12,8">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Classes="carte-titre" Margin="4,0,4,8">
+                            <TextBlock Classes="carte-titre" Text="Séances"/>
+                        </Border>
+                        <Border DockPanel.Dock="Top" Background="{StaticResource GtCarteHaute}" CornerRadius="10,10,0,0" Padding="10,7">
+                            <Grid ColumnDefinitions="140,70,60,*" ColumnSpacing="10">
+                                <Grid.Styles>
+                                    <Style Selector="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource GtMuted}"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                        <Setter Property="FontSize" Value="12.5"/>
+                                    </Style>
+                                </Grid.Styles>
+                                <TextBlock Text="Date"/>
+                                <TextBlock Grid.Column="1" Text="Tempo"/>
+                                <TextBlock Grid.Column="2" Text="Score"/>
+                                <TextBlock Grid.Column="3" Text="Détail"/>
+                            </Grid>
+                        </Border>
+                        <Border BorderBrush="{StaticResource GtDivider}" BorderThickness="1,0,1,1" CornerRadius="0,0,6,6">
+                            <ListBox ItemsSource="{Binding Sessions}">
+                                <ListBox.Styles>
+                                    <Style Selector="ListBoxItem">
+                                        <Setter Property="Padding" Value="10,0"/>
+                                        <Setter Property="MinHeight" Value="38"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource GtRowDivider}"/>
+                                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                    </Style>
+                                </ListBox.Styles>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:HistoryViewModel+SessionLine">
+                                        <Grid ColumnDefinitions="140,70,60,*" ColumnSpacing="10" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Date}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Tempo}" Classes="muted" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Score}" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding Details}" Classes="muted" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

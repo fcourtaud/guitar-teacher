@@ -1,0 +1,24 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Required by the LibraryImport source generator. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <!-- gt_engine.dll comes from the CMake build (build.ps1); it flows to App and Tests output folders. -->
+  <PropertyGroup>
+    <EnginePreset Condition="'$(Configuration)' == 'Release'">x64-release</EnginePreset>
+    <EnginePreset Condition="'$(EnginePreset)' == ''">x64-debug</EnginePreset>
+    <EngineDll>$(MSBuildThisFileDirectory)..\..\engine\build\$(EnginePreset)\bin\gt_engine.dll</EngineDll>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(EngineDll)" Link="gt_engine.dll" CopyToOutputDirectory="PreserveNewest" Visible="false" />
+  </ItemGroup>
+
+  <Target Name="CheckEngineDll" BeforeTargets="Build">
+    <Error Condition="!Exists('$(EngineDll)')"
+           Text="gt_engine.dll not found at $(EngineDll). Build the engine first: .\build.ps1 -Configuration $(Configuration)" />
+  </Target>
+
+</Project>

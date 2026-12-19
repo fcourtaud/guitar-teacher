@@ -1,0 +1,110 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:GuitarTeacher.App.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1176" d:DesignHeight="640"
+             x:Class="GuitarTeacher.App.Views.LibraryView"
+             x:DataType="vm:LibraryViewModel">
+
+    <Border Classes="cellule" Margin="0,0,0,6">
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
+            <Border Classes="entete">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <TextBox Text="{Binding Filter}" Width="280" Watermark="Rechercher un titre, un artiste, un fichier"
+                                 VerticalContentAlignment="Center"/>
+                        <Button Classes="principal" Click="OnAddClick"
+                                ToolTip.Tip="Ajoute un fichier Guitar Pro ou alphaTex : il est gardé dans la base locale">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Classes="icone" Data="{StaticResource IconDossier}" Width="14" Height="14"/>
+                                <TextBlock Text="Ajouter un morceau…"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <TextBlock Classes="entete-titre" Text="Bibliothèque"/>
+                        <TextBlock Classes="meta" Text="{Binding CountText}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Row="1" Classes="alerte" Classes.erreur="{Binding HasError}"
+                    IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+            </Border>
+
+            <Border Grid.Row="2" Classes="carte" Padding="12,12,12,8">
+                <Panel>
+                    <TextBlock IsVisible="{Binding IsEmpty}" Classes="meta" FontSize="14" TextWrapping="Wrap" TextAlignment="Center"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520"
+                               Text="La bibliothèque est vide. « Ajouter un morceau… », ou ouvrir un morceau depuis l'écran Morceau : il y est gardé, avec son historique."/>
+                    <DockPanel IsVisible="{Binding !IsEmpty}">
+                        <!-- Table: header in the accent, rows of 44 px; double-click or « Jouer » opens the song. -->
+                        <Border DockPanel.Dock="Top" Background="{StaticResource GtCarteHaute}" CornerRadius="10,10,0,0" Padding="12,7">
+                            <Grid ColumnDefinitions="*,170,60,90,64,70,130,170" ColumnSpacing="10">
+                                <Grid.Styles>
+                                    <Style Selector="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource GtMuted}"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                        <Setter Property="FontSize" Value="12.5"/>
+                                    </Style>
+                                </Grid.Styles>
+                                <TextBlock Text="Titre"/>
+                                <TextBlock Grid.Column="1" Text="Artiste"/>
+                                <TextBlock Grid.Column="2" Text="Format"/>
+                                <TextBlock Grid.Column="3" Text="Ajouté le"/>
+                                <TextBlock Grid.Column="4" Text="Séances"/>
+                                <TextBlock Grid.Column="5" Text="Meilleur"/>
+                                <TextBlock Grid.Column="6" Text="Dernière séance"/>
+                            </Grid>
+                        </Border>
+                        <Border BorderBrush="{StaticResource GtDivider}" BorderThickness="1,0,1,1" CornerRadius="0,0,6,6">
+                            <ListBox x:Name="SongList" ItemsSource="{Binding Songs}" SelectedItem="{Binding SelectedSong}"
+                                     DoubleTapped="OnSongDoubleTapped">
+                                <ListBox.Styles>
+                                    <Style Selector="ListBoxItem">
+                                        <Setter Property="Padding" Value="12,0"/>
+                                        <Setter Property="MinHeight" Value="44"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource GtRowDivider}"/>
+                                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                    </Style>
+                                </ListBox.Styles>
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LibraryViewModel+LibraryLine">
+                                        <Grid ColumnDefinitions="*,170,60,90,64,70,130,170" ColumnSpacing="10" VerticalAlignment="Center">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding FileName}" Classes="meta" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                            <TextBlock Grid.Column="1" Text="{Binding Artist}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="2" Text="{Binding Format}" Classes="muted" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="3" Text="{Binding Added}" Classes="muted" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="4" Text="{Binding Sessions}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="5" Text="{Binding Best}" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Column="6" Text="{Binding LastPlayed}" Classes="muted" VerticalAlignment="Center"/>
+                                            <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                <Button Classes="principal" MinHeight="28" Padding="10,0" FontSize="13"
+                                                        Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).PlayCommand}"
+                                                        CommandParameter="{Binding}" AutomationProperties.Name="Jouer">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <Path Classes="icone plein" Data="{StaticResource IconLecture}" Width="10" Height="10"/>
+                                                        <TextBlock Text="Jouer"/>
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button Classes="ghost" Content="Retirer"
+                                                        Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).RemoveCommand}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip.Tip="Retire le morceau de la bibliothèque ; son historique est gardé"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Border>
+                    </DockPanel>
+                </Panel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

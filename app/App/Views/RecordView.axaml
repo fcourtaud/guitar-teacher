@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:GuitarTeacher.App.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1176" d:DesignHeight="640"
+             x:Class="GuitarTeacher.App.Views.RecordView"
+             x:DataType="vm:RecordViewModel">
+
+    <Border Classes="cellule" Margin="0,0,0,6">
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
+            <Border Classes="entete">
+                <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <TextBlock Classes="entete-titre" Text="Enregistrer une partition"/>
+                    <TextBlock Classes="meta" VerticalAlignment="Center" TextWrapping="Wrap"
+                               Text="Jouer au métronome : l'appli écrit la tablature de ce qu'elle entend, à corriger ensuite dans l'éditeur."/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="1" Classes="alerte" Classes.erreur="{Binding HasError}"
+                    IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+            </Border>
+
+            <Grid Grid.Row="2" ColumnDefinitions="340,12,*">
+                <!-- Settings: small, set once before playing. -->
+                <Border Classes="carte" Padding="16,12,16,16" IsEnabled="{Binding IsIdle}">
+                    <StackPanel Spacing="12">
+                        <Border Classes="carte-titre">
+                            <TextBlock Classes="carte-titre" Text="Réglages de la prise"/>
+                        </Border>
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="label" Text="Titre"/>
+                            <TextBox Text="{Binding Title}" Watermark="Enregistrement du jour"/>
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="label" Text="Tempo (noires par minute)"/>
+                            <NumericUpDown Value="{Binding Tempo}" Minimum="30" Maximum="300" Increment="2" FormatString="0"
+                                           AutomationProperties.Name="Tempo"/>
+                        </StackPanel>
+                        <Grid ColumnDefinitions="*,12,*">
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="label" Text="Mesure"/>
+                                <ComboBox ItemsSource="{Binding TimeSignatures}" SelectedItem="{Binding SelectedTimeSignature}"
+                                          HorizontalAlignment="Stretch" AutomationProperties.Name="Mesure"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Spacing="4">
+                                <TextBlock Classes="label" Text="Rythme calé sur"/>
+                                <ComboBox ItemsSource="{Binding Grids}" SelectedItem="{Binding SelectedGrid}"
+                                          HorizontalAlignment="Stretch" AutomationProperties.Name="Grille rythmique"
+                                          ToolTip.Tip="La plus petite valeur écrite : chaque note est placée sur la plus proche"/>
+                            </StackPanel>
+                        </Grid>
+                        <CheckBox Content="Métronome au casque" IsChecked="{Binding MetronomeOn}"/>
+                        <TextBlock Classes="meta" TextWrapping="Wrap"
+                                   Text="Les notes seules sont les plus sûres, arpèges laissés sonner compris. Les accords sont reconnus, mais à vérifier. Pas de bends, glissés ni hammer-ons : à ajouter à la correction."/>
+                    </StackPanel>
+                </Border>
+
+                <!-- What is used while playing: big. -->
+                <Border Grid.Column="2" Classes="carte" Padding="24">
+                    <Grid RowDefinitions="*,Auto,Auto,*" HorizontalAlignment="Center">
+                        <StackPanel Grid.Row="1" Spacing="6" HorizontalAlignment="Center" Margin="0,0,0,28">
+                            <TextBlock Text="{Binding Counter}" FontSize="72" FontWeight="Bold" HorizontalAlignment="Center"
+                                       Foreground="{StaticResource GtAccentInk}" MinHeight="86"/>
+                            <TextBlock Text="{Binding CounterDetail}" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center"
+                                       Foreground="{StaticResource GtLabel}" MinHeight="22"/>
+                        </StackPanel>
+                        <StackPanel Grid.Row="2" Spacing="12" HorizontalAlignment="Center">
+                            <Button Classes="principal" Command="{Binding RecordCommand}" Width="260" Height="84"
+                                    HorizontalAlignment="Center" AutomationProperties.Name="{Binding RecordWord}">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <Panel Width="24" Height="24">
+                                        <Path Classes="icone plein" Data="{StaticResource IconRec}" Width="22" Height="22" Fill="#E5534B"
+                                              IsVisible="{Binding !IsRecording}"/>
+                                        <Path Classes="icone plein" Data="{StaticResource IconStop}" Width="20" Height="20"
+                                              IsVisible="{Binding IsRecording}"/>
+                                    </Panel>
+                                    <TextBlock Text="{Binding RecordWord}" FontSize="22" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+                            <ProgressBar IsIndeterminate="True" Width="260" IsVisible="{Binding IsTranscribing}"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

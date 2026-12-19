@@ -1,0 +1,288 @@
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Markup.Xaml;
+using GuitarTeacher.App.Mcp;
+using GuitarTeacher.App.Services;
+using GuitarTeacher.App.ViewModels;
+using GuitarTeacher.App.Views;
+using GuitarTeacher.Core.Audio;
+using GuitarTeacher.Core.History;
+using GuitarTeacher.Core.Import;
+using GuitarTeacher.Core.Settings;
+using GuitarTeacher.Interop;
+
+namespace GuitarTeacher.App;
+
+public partial class App : Application
+{
+    private EngineEventPump? pump;
+    private McpServerHost? mcp;
+
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+    }
+
+    public override void OnFrameworkInitializationCompleted()
+    {
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            var options = CommandLineOptions.Parse(desktop.Args ?? []);
+            // Lot 18: the theme derived from the base colour kept in the settings, before anything shows.
+            var appearanceStore = new SettingsStore(SettingsStore.DefaultPath);
+            AppearanceViewModel.ApplySaved(appearanceStore);
+            bool light = Environment.GetCommandLineArgs().Contains("--light");
+            if (options.Theme is { } theme)
+                Services.ThemeService.Apply(Core.Settings.ThemePalette.From(theme, light));
+            var viewModel = CreateMainViewModel();
+            viewModel.Appearance = new AppearanceViewModel(appearanceStore);
+            desktop.MainWindow = new MainWindow { DataContext = viewModel };
+            _ = StartMcpAsync(viewModel);
+            desktop.Exit += (_, _) =>
+            {
+                pump?.Dispose();
+                ShutdownEngine(); // no-op when already done by the Closing handler
+            };
+
+            // The plugin and the engine (which frees the VST3 module) must be released from a
+            // background thread while this STA thread keeps pumping messages: Guitar Rig can wait
+            // on it during its release. So: cancel the first close, release, then close for real.
+            bool released = false;
+            desktop.MainWindow.Closing += async (_, e) =>
+            {
+                if (released)
+                    return;
+                e.Cancel = true;
+                released = true;
+                ExitTrace("close requested");
+                if (mcp is not null)
+                    await mcp.DisposeAsync();
+                viewModel.Song.EndSession(); // a session still open is kept
+
+                async Task ReleaseAsync()
+                {
+                    if (viewModel.Audio?.Effect is { IsLoaded: true } effect)
+                        await effect.ReleaseForExitAsync();
+                    ExitTrace("effect released");
+                    if (viewModel.Audio?.Instrument is { IsLoaded: true } instrument)
+                        await instrument.ReleaseForExitAsync();
+                    ExitTrace("instrument released");
+                    pump?.Dispose();
+                    await Task.Run(ShutdownEngine);
+                    ExitTrace("engine shut down");
+                }
+
+                // A driver or a plugin that never answers (a device scan stuck in Windows Sandbox, a
+                // plugin seen hanging on 12/12) must not keep the app alive: it would hold the
+                // single-instance lock. Sessions and settings are written by now.
+                var release = ReleaseAsync();
+                if (await Task.WhenAny(release, Task.Delay(ExitTimeout)) != release)
+                {
+                    ExitTrace("release still waiting: process ended");
+                    System.Diagnostics.Process.GetCurrentProcess().Kill();
+                    return;
+                }
+                desktop.MainWindow.Close();
+            };
+
+            // The device scan runs in the background so the window always shows (lot 15); the
+            // test options below read the open device right away, so they keep the blocking start.
+            if (options.SimulateInput is not null || options.Calibrate || options.Verify || options.Play)
+                viewModel.Audio?.Start();
+            else if (viewModel.Audio is { } audioSetup)
+                _ = audioSetup.StartAsync();
+            if (viewModel.Audio?.Effect is { } effect)
+                _ = effect.StartAsync();
+            if (viewModel.Audio?.Instrument is { } instrument)
+                _ = instrument.StartAsync();
+            if (options.Tab is { } tab && MainWindowViewModel.TabNames.ToList().IndexOf(tab) is >= 0 and var index)
+                viewModel.SelectedTabIndex = index;
+            // Song first (loading takes a moment), then the simulated input and the playback together,
+            // so the WAV and the song start within a few milliseconds of each other.
+            bool songOpen = options.OpenSong is { } songPath && viewModel.Song.Open(Path.GetFullPath(songPath));
+            // --wait-mode forces it on; without it, the wait mode kept from the last session stays.
+            if (options.WaitMode)
+                viewModel.Song.WaitMode = true;
+            if (options.SimulateInput is { } wav && viewModel.Audio is { IsOpen: true } audio)
+                audio.SimulateInput(Path.GetFullPath(wav));
+            if (options.Calibrate)
+                viewModel.Audio?.Calibration?.CalibrateCommand.Execute(null);
+            if (options.Verify)
+                viewModel.Audio?.Calibration?.VerifyCommand.Execute(null);
+            if (songOpen && options.FullScreen)
+                viewModel.Song.IsFullScreen = true;
+#if DEBUG
+            if (songOpen && options.DemoResults)
+                viewModel.Song.ShowDemoResults();
+            if (Environment.GetCommandLineArgs().Contains("--show-appearance"))
+                Avalonia.Threading.DispatcherTimer.RunOnce(() =>
+                {
+                    if (desktop.MainWindow is MainWindow { AppearanceButton: { } button })
+                        button.Flyout?.ShowAt(button);
+                }, TimeSpan.FromSeconds(2));
+            // --size 1280x720: the window at that size, to check that no screen needs to scroll.
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "--size") is var at and >= 0
+                && Environment.GetCommandLineArgs().ElementAtOrDefault(at + 1)?.Split('x') is [var w, var h]
+                && desktop.MainWindow is { } window)
+            {
+                window.WindowState = Avalonia.Controls.WindowState.Normal;
+                window.Width = double.Parse(w, System.Globalization.CultureInfo.InvariantCulture);
+                window.Height = double.Parse(h, System.Globalization.CultureInfo.InvariantCulture);
+            }
+            // --demo-loop: a loop on bars 1 to 2 (not kept), with --demo-results, the busiest song screen.
+            if (songOpen && Environment.GetCommandLineArgs().Contains("--demo-loop"))
+            {
+                viewModel.Song.LoopFromBar = 1;
+                viewModel.Song.LoopToBar = 2;
+                viewModel.Song.LoopEnabled = true;
+            }
+            if (options.ThemeLater is { } later)
+                Avalonia.Threading.DispatcherTimer.RunOnce(
+                    () => Services.ThemeService.Apply(Core.Settings.ThemePalette.From(later, light)), TimeSpan.FromSeconds(3));
+#endif
+            if (songOpen && options.Play)
+                viewModel.Song.PlayPauseCommand.Execute(null);
+            if (options.Import is { } sheet)
+            {
+                viewModel.SelectedTabIndex = MainWindowViewModel.TabNames.ToList().IndexOf("import");
+                _ = ImportFromCommandLineAsync(viewModel.Import, sheet, options.Convert);
+            }
+            pump?.Start();
+        }
+
+        base.OnFrameworkInitializationCompleted();
+    }
+
+    private MainWindowViewModel CreateMainViewModel()
+    {
+        bool newDatabase = !File.Exists(HistoryStore.DefaultPath);
+        var history = new HistoryStore(HistoryStore.DefaultPath);
+        // First start with the library: the songs already played join it, with their history.
+        try
+        {
+            history.AdoptPlayedSongs();
+            // First start of an installed copy (lot 15): the test songs shipped with it.
+            if (newDatabase)
+                FirstRunSeed.AddSongs(history, FirstRunSeed.SongsFolder(FirstRunSeed.DefaultFolder));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Microsoft.Data.Sqlite.SqliteException)
+        {
+            // The library stays as it is; the songs can still be added by hand.
+        }
+        try
+        {
+            // The FreePats notes shipped with an installed copy, so the score plays without any download.
+            FirstRunSeed.CopySounds(FirstRunSeed.SoundsFolder(FirstRunSeed.DefaultFolder), GuitarSamples.DefaultFolder);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The synthesized string plays the score instead.
+        }
+        try
+        {
+            Engine.Init();
+            var audioEngine = new NativeAudioEngine();
+            var audio = new AudioSetupViewModel(audioEngine, new SettingsStore(SettingsStore.DefaultPath));
+            var tuner = new TunerViewModel(new SettingsStore(SettingsStore.DefaultPath), audioEngine);
+            var transport = new NativeTransport();
+            var metronome = new NativeMetronome();
+            var evaluator = new NativeEvaluator();
+            var song = new SongViewModel(transport, () => audio.IsOpen, metronome, evaluator);
+            var record = new RecordViewModel(audioEngine, transport, metronome, evaluator, () => audio.IsOpen,
+                                             () => audio.CalibratedLatency ?? 0);
+            audio.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(AudioSetupViewModel.IsOpen) && !audio.IsOpen)
+                    record.OnAudioClosed();
+            };
+            audio.Calibration = new CalibrationViewModel(transport, metronome, audio, evaluator);
+            audio.Calibration.EngineLent += lent => song.LendEngine(lent);
+            audio.Effect = new EffectViewModel(new NativePluginHost(), new SettingsStore(SettingsStore.DefaultPath), history);
+            audio.Instrument = new InstrumentViewModel(new NativeInstrumentHost(), new SettingsStore(SettingsStore.DefaultPath));
+            _ = audio.ApplyGuitarSoundsAsync(); // the score played with the FreePats guitar notes
+            // Lot 17: sessions recorded for the developer (on by default in an installed copy).
+            var contributor = new ContributorViewModel(new SettingsStore(SettingsStore.DefaultPath), audioEngine, () => audio.IsOpen,
+                                                       () => audio.CalibratedLatency, () => tuner.CurrentLowestFrequency);
+            audio.Contributor = contributor;
+            song.Contributor = contributor.Recorder;
+            song.Effect = audio.Effect;
+            song.Audio = audio;
+            song.PracticeStore = new SettingsStore(SettingsStore.DefaultPath); // the last tempo, tolerance, metronome…
+            song.History = history;
+            song.Library = history;
+            pump = new EngineEventPump();
+            pump.Subscribe(audio.OnEngineEvent);
+            pump.Subscribe(tuner.OnEngineEvent);
+            pump.Subscribe(song.OnEngineEvent);
+            pump.Subscribe(audio.Calibration.OnEngineEvent);
+            pump.Subscribe(record.OnEngineEvent);
+            var historyView = new HistoryViewModel(history);
+            var library = new LibraryViewModel(history);
+            song.SessionSaved += historyView.Refresh;
+            song.SessionSaved += library.Refresh;
+            return new MainWindowViewModel($"Moteur {Engine.Version}", audio, tuner, song, historyView, CreateImport(), library, record);
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or EngineException)
+        {
+            // Songs still work without the engine; tuner and audio tabs are disabled.
+            var songOnly = new SongViewModel { History = history, Library = history };
+            return new MainWindowViewModel($"Moteur indisponible : {ex.Message}", null, null, songOnly, new HistoryViewModel(history),
+                                           CreateImport(), new LibraryViewModel(history));
+        }
+    }
+
+    // Lot 12: the MCP server through which Claude edits the tablature open in the editor.
+    private async Task StartMcpAsync(MainWindowViewModel viewModel)
+    {
+        var settings = new SettingsStore(SettingsStore.DefaultPath).Load().Mcp;
+        if (!settings.Enabled)
+            return;
+        var tools = new TabTools(viewModel.Import, new AvaloniaUiInvoker(), viewModel.ShowEditor);
+        try
+        {
+            var practice = new PracticeTools(viewModel.Song, new AvaloniaUiInvoker(), viewModel.ShowSong);
+            mcp = await McpServerHost.StartAsync(settings.Port, tools, practice);
+            viewModel.Import.RemoteControl = $"Pilotable par Claude : {mcp.Address}";
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or System.Net.Sockets.SocketException)
+        {
+            viewModel.Import.RemoteControl = $"Pilotage par Claude indisponible : {ex.Message} (port réglable dans settings.json, « Mcp »).";
+        }
+    }
+
+    private static async Task ImportFromCommandLineAsync(ImportViewModel import, string path, bool convert)
+    {
+        await import.OpenAsync(path);
+        if (convert)
+            await import.ConvertCommand.ExecuteAsync(null);
+    }
+
+    // The key is looked up at each conversion: it can be set (setx) while the app runs.
+    // The user's OpenAI-compatible router first (GT_ROUTER_*), else the Anthropic API.
+    private static ImportViewModel CreateImport() =>
+        new(() => (ITabTranscriber?)RouterTabTranscriber.FromEnvironment()
+                  ?? (ClaudeTabTranscriber.FindApiKey() is { } key ? new ClaudeTabTranscriber(key) : null));
+
+    // Exit steps, written when GT_EXIT_TRACE is set (diagnosing a hang on close).
+    /// <summary>How long the plugins and the engine get to let go when the app closes.</summary>
+    private static readonly TimeSpan ExitTimeout = TimeSpan.FromSeconds(10);
+
+    private static void ExitTrace(string step)
+    {
+        if (Environment.GetEnvironmentVariable("GT_EXIT_TRACE") is { Length: > 0 } file)
+            File.AppendAllText(file, $"{DateTime.Now:HH:mm:ss.fff} {step}{Environment.NewLine}");
+    }
+
+    // May run on a background thread (see the Closing handler): no UI object here.
+    private static void ShutdownEngine()
+    {
+        try
+        {
+            Engine.Shutdown();
+        }
+        catch (DllNotFoundException)
+        {
+            // Engine never loaded.
+        }
+    }
+}

@@ -1,0 +1,188 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:GuitarTeacher.App.ViewModels"
+             xmlns:services="using:GuitarTeacher.App.Services"
+             xmlns:imaging="using:Avalonia.Media.Imaging"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1176" d:DesignHeight="640"
+             x:Class="GuitarTeacher.App.Views.ImportView"
+             x:DataType="vm:ImportViewModel">
+
+    <Border Classes="cellule" Margin="0,0,0,6">
+        <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
+            <Border Classes="entete">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <Button Click="OnChooseClick" IsEnabled="{Binding !IsConverting}" Classes.principal="{Binding !HasSource}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Classes="icone" Data="{StaticResource IconDossier}" Width="14" Height="14"/>
+                                <TextBlock Text="Choisir un PDF…"/>
+                            </StackPanel>
+                        </Button>
+                        <ProgressBar IsIndeterminate="True" Width="110" IsVisible="{Binding IsConverting}" VerticalAlignment="Center"/>
+                        <Button Content="Annuler" Command="{Binding ConvertCancelCommand}" IsVisible="{Binding IsConverting}"/>
+                        <Button Classes="principal" Command="{Binding ConvertCommand}" IsVisible="{Binding IsSheet}"
+                                ToolTip.Tip="Transcrit la partition en tablature jouable avec un modèle de vision (Claude)">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Classes="icone" Data="{StaticResource IconConvertir}" Width="14" Height="14"/>
+                                <TextBlock Text="Convertir"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding UndoCommand}" IsVisible="{Binding HasSource}"
+                                ToolTip.Tip="Défait la dernière modification (à la main ou par Claude)">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Classes="icone" Data="{StaticResource IconDefaire}" Width="14" Height="14"/>
+                                <TextBlock Text="Défaire"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding RedoCommand}" IsVisible="{Binding HasSource}"
+                                ToolTip.Tip="Refait la modification défaite">
+                            <Path Classes="icone" Data="{StaticResource IconRefaire}" Width="14" Height="14"/>
+                        </Button>
+                        <Button Command="{Binding SaveCommand}"
+                                ToolTip.Tip="{Binding TexPath, StringFormat='Enregistre le texte dans {0}'}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Classes="icone" Data="{StaticResource IconEnregistrer}" Width="14" Height="14"/>
+                                <TextBlock Text="Enregistrer"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Command="{Binding PlayCommand}"
+                                ToolTip.Tip="Enregistre puis ouvre le morceau dans l'écran « Morceau »">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Path Classes="icone plein" Data="{StaticResource IconLecture}" Width="12" Height="12"/>
+                                <TextBlock Text="Jouer ce morceau"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <TextBlock Classes="entete-titre" Text="{Binding SourceName}"/>
+                        <TextBlock Classes="meta" Text="{Binding RemoteControl}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                   IsVisible="{Binding RemoteControl, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                   ToolTip.Tip="Serveur MCP de l'appli : Claude Code ou Claude Desktop peut lire et corriger la tablature ouverte ici (voir docs/mcp.md)"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Row="1" Classes="alerte" Classes.erreur="{Binding HasError}"
+                    IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{Binding Status}" TextWrapping="Wrap"/>
+            </Border>
+
+            <Grid Grid.Row="2" ColumnDefinitions="*,10,*" IsVisible="{Binding HasSource}">
+                <!-- Left, for a tablature without a sheet (a recording's draft): how to correct it. -->
+                <Border Classes="carte" Padding="16,10,16,12" IsVisible="{Binding IsDraft}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Classes="carte-titre" Margin="0,0,0,10">
+                            <TextBlock Classes="carte-titre" Text="Corriger le brouillon"/>
+                        </Border>
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel Spacing="10">
+                                <TextBlock TextWrapping="Wrap" Text="Le rythme est calé sur la grille choisie, les cordes et les cases sont devinées : c'est un brouillon. Le rendu sous le texte suit chaque correction."/>
+                                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="6">
+                                    <Grid.Styles>
+                                        <Style Selector="TextBlock.code">
+                                            <Setter Property="FontFamily" Value="Cascadia Mono,Consolas,monospace"/>
+                                            <Setter Property="FontSize" Value="13"/>
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                            <Setter Property="Foreground" Value="{StaticResource GtAccentInk}"/>
+                                        </Style>
+                                    </Grid.Styles>
+                                    <TextBlock Classes="code" Text="3.2"/>
+                                    <TextBlock Grid.Column="1" TextWrapping="Wrap" Text="case 3 sur la corde 2 (cordes : 1 = Mi aigu … 6 = Mi grave)"/>
+                                    <TextBlock Grid.Row="1" Classes="code" Text="(0.1 2.2 2.3)"/>
+                                    <TextBlock Grid.Row="1" Grid.Column="1" TextWrapping="Wrap" Text="un accord : notes grattées ensemble"/>
+                                    <TextBlock Grid.Row="2" Classes="code" Text=":4  :8  :16"/>
+                                    <TextBlock Grid.Row="2" Grid.Column="1" TextWrapping="Wrap" Text="noire, croche, double croche : vaut pour les notes qui suivent"/>
+                                    <TextBlock Grid.Row="3" Classes="code" Text="{}{d}"/>
+                                    <TextBlock Grid.Row="3" Grid.Column="1" TextWrapping="Wrap" Text="pointée, après la note : 5.3{d}"/>
+                                    <TextBlock Grid.Row="4" Classes="code" Text="r"/>
+                                    <TextBlock Grid.Row="4" Grid.Column="1" TextWrapping="Wrap" Text="un silence"/>
+                                    <TextBlock Grid.Row="5" Classes="code" Text="-.2"/>
+                                    <TextBlock Grid.Row="5" Grid.Column="1" TextWrapping="Wrap" Text="la note de la corde 2 continue (liée), sans être rejouée"/>
+                                    <TextBlock Grid.Row="6" Classes="code" Text="|"/>
+                                    <TextBlock Grid.Row="6" Grid.Column="1" TextWrapping="Wrap" Text="barre de mesure : chaque mesure doit être complète"/>
+                                    <TextBlock Grid.Row="7" Classes="code" Text="{}{h} {sl} {b (0 4)}"/>
+                                    <TextBlock Grid.Row="7" Grid.Column="1" TextWrapping="Wrap" Text="hammer-on ou pull-off, glissé, tiré d'un ton, à ajouter à la note : 5.3{h} 7.3"/>
+                                </Grid>
+                                <TextBlock Classes="meta" TextWrapping="Wrap" Text="Pour l'écouter : « Jouer ce morceau », puis cocher « Entendre la partition » dans l'écran Morceau. Le texte reste modifiable ici, et « Jouer ce morceau » met la bibliothèque à jour."/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <!-- Left: the original -->
+                <Border Classes="carte" Padding="12,10,12,12" IsVisible="{Binding IsSheet}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Classes="carte-titre" Margin="4,0,4,8">
+                            <TextBlock Classes="carte-titre" Text="Original"/>
+                        </Border>
+                        <!-- Pages fit the column width: the splitter in the middle acts as the zoom. -->
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl ItemsSource="{Binding Pages}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="8"/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="imaging:Bitmap">
+                                        <Border Background="White" CornerRadius="4" BorderBrush="{StaticResource GtDivider}" BorderThickness="1">
+                                            <Image Source="{Binding}" Stretch="Uniform"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent"/>
+
+                <!-- Right: the transcription, editable, and its rendering -->
+                <Border Grid.Column="2" Classes="carte" Padding="12,10,12,12">
+                    <Grid RowDefinitions="Auto,*,Auto,Auto,8,*">
+                        <Border Classes="carte-titre" Margin="4,0,4,8">
+                            <TextBlock Classes="carte-titre" Text="Tablature (alphaTex, modifiable)"/>
+                        </Border>
+                        <TextBox Grid.Row="1" Text="{Binding AlphaTex}" AcceptsReturn="True" TextWrapping="NoWrap"
+                                 FontFamily="Cascadia Mono,Consolas,monospace" FontSize="13"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Auto"/>
+                        <ScrollViewer Grid.Row="2" MaxHeight="90" IsVisible="{Binding HasCheckError}" Margin="0,6,0,0">
+                            <Border Classes="alerte erreur">
+                                <SelectableTextBlock Text="{Binding CheckError}" TextWrapping="Wrap" FontSize="12"/>
+                            </Border>
+                        </ScrollViewer>
+                        <TextBlock Grid.Row="3" Text="{Binding Summary}" Classes="meta" Margin="2,6,0,0"/>
+                        <GridSplitter Grid.Row="4" ResizeDirection="Rows" Background="Transparent"/>
+                        <ScrollViewer Grid.Row="5" x:Name="RenderScroller" HorizontalScrollBarVisibility="Disabled">
+                            <Border Background="White" CornerRadius="4" HorizontalAlignment="Left"
+                                    BorderBrush="{StaticResource GtDivider}" BorderThickness="1"
+                                    IsVisible="{Binding Rendered, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <ItemsControl ItemsSource="{Binding Rendered.Parts}"
+                                              Width="{Binding Rendered.Width}" Height="{Binding Rendered.Height}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <Canvas/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.Styles>
+                                        <Style Selector="ContentPresenter" x:DataType="services:RenderedPart">
+                                            <Setter Property="Canvas.Left" Value="{Binding X}"/>
+                                            <Setter Property="Canvas.Top" Value="{Binding Y}"/>
+                                        </Style>
+                                    </ItemsControl.Styles>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="services:RenderedPart">
+                                            <Image Source="{Binding Image}" Width="{Binding Width}" Height="{Binding Height}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</UserControl>

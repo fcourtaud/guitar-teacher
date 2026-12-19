@@ -1,0 +1,191 @@
+# À tester avec la guitare
+
+Ce qui ne peut pas être vérifié sans la guitare branchée ou sans écouter au casque. Le reste est testé automatiquement ou par Claude. À faire quand c'est pratique : rien ici ne bloque les lots suivants.
+
+## Lot 1 — Entrées-sorties audio
+
+1. Brancher le câble Rocksmith et le casque, lancer l'appli, onglet « Audio ».
+2. Choisir ASIO puis ASIO4ALL v2, cliquer « Appliquer », puis « Réglages du pilote ». Dans ASIO4ALL, activer l'entrée du câble Rocksmith et la sortie casque, puis fermer le panneau.
+3. Choisir le canal de la guitare, puis « Appliquer ».
+4. Jouer : le vumètre « Niveau guitare » doit bouger, et la guitare doit s'entendre au casque avec « Écoute au casque » activé.
+5. Noter le chiffre « Aller-retour annoncé » et dire si le retard s'entend. Essayer un tampon de 128, puis de 64 échantillons, jusqu'au premier craquement.
+6. Fermer puis relancer l'appli : le même réglage doit se rouvrir tout seul.
+
+En cas de craquements avec ASIO4ALL : essayer « Windows Audio (Low Latency Mode) ». Le mode exclusif reste à essayer à la main, une fois, pas en boucle.
+
+Résultat du 28/11/2026, avec l'utilisateur :
+- Configuration retenue : ASIO4ALL, vue avancée, « Rocksmith USB Guitar Adapter » en entrée, seule la sortie « Realtek HD Audio 2nd output » (casque) activée, 48 kHz, tampon de 128 échantillons. Aller-retour annoncé : 19 ms, son propre, sans craquement.
+- Piège rencontré : le pilote « AMD USB Audio Device » (AMD, installé le 3/11) s'interposait entre ASIO4ALL et le câble. Le câble apparaissait sous ce nom, avec un son sale (souffle, craquements, distorsion), dans l'appli comme dans Guitar Rig. Ce pilote est désactivé dans le Gestionnaire de périphériques (réversible) ; après avoir rebranché le câble, ASIO4ALL le voit sous son vrai nom.
+- Le pilote « Windows Audio (Low Latency Mode) » donne un son propre mais impose un tampon de 10 ms : retard gênant.
+- Avec ce pilote, la sortie casque doit être réglée à 48 kHz dans Windows (le câble ne fonctionne qu'à 48 kHz).
+- Reste à essayer : un tampon de 64 échantillons.
+
+## Lot 2 — Détection de notes
+
+1. Onglet « Accordeur » : jouer chaque corde à vide. La note, l'écart en cents et la corde la plus proche doivent s'afficher, puis l'aiguille passer au vert une fois la corde accordée.
+2. Comparer avec un autre accordeur (celui de Guitar Rig par exemple) : l'écart affiché doit être le même, à 2 ou 3 cents près.
+3. Enregistrer quelques fichiers WAV pour le jeu de test réel, avec le bouton « Enregistrer la guitare » de l'onglet « Audio » (guitare brute, sans effet ; « Ouvrir le dossier » pour les retrouver, Claude les copie dans `assets/test-audio/real/`) :
+   - les 6 cordes à vide, une toutes les 2 secondes ;
+   - une gamme lente sur 2 octaves ;
+   - la même note répétée 8 fois ;
+   - quelques notes volontairement fausses ou décalées.
+   Indiquer ce qui a été joué : Claude prépare les CSV et vérifie le critère des 95 %.
+
+### 06/12 — accordages drop
+
+1. Dans l'accordeur, choisir « Drop D », puis jouer la corde de mi grave encore en mi : « Corde 6 (D2) : descendre d'un ton » doit s'afficher. Descendre jusqu'au ré : la pastille « Juste » s'allume sur D2.
+2. Si tu as une guitare en drop C ou plus bas : la corde grave doit être reconnue (C2, 65 Hz), à l'accordeur comme en jouant.
+3. Rouvrir l'appli : l'accordage choisi est gardé.
+
+## Lot 5 — Calibration et métronome
+
+1. Onglet « Audio », avec la configuration définitive (pilote et tampon choisis au lot 1) : « Calibrer », puis jouer sur chaque clic, cordes étouffées de la main gauche (un simple « tchk » suffit). Il y a 4 clics de décompte, puis 16 clics mesurés.
+2. Noter la latence affichée, puis lancer « Vérifier » et rejouer sur les clics : le résultat doit être vert (écart moyen < 20 ms).
+3. Onglet « Morceau », avec l'exemple : le décompte et le métronome doivent s'entendre au casque, en mesure avec le curseur.
+
+## Lot 6 — Évaluation et fautes
+
+1. Ouvrir `assets/tabs/scenario-fautes.tex` et le jouer correctement : le score doit approcher 100 %, avec des marques vertes.
+2. Le rejouer en faisant exprès une fausse note, une note en retard et une note oubliée : couleurs et flèches doivent correspondre.
+3. Cocher « Mode attente » : la lecture doit s'arrêter sur chaque note jusqu'à la bonne.
+4. **06/12 — mode attente corrigé** : rejouer le morceau « Test détection » (bibliothèque) en mode attente, comme le 06/12, en enregistrant la guitare (écran Audio).
+   - Une note jouée pendant que la précédente sonne encore (sur une autre corde) doit être prise dès la première fois.
+   - Une note qui sonne ne doit plus faire compter de fausses notes pendant qu'on attend la suivante.
+   - La traîne d'un accord ne doit plus le valider tout seul, ni le compter « incomplet » à répétition.
+   - Accord de G : si la corde de ré à vide est signalée en rouge, vérifier qu'aucun doigt ne l'effleure.
+
+## Lot 7 — Accords
+
+1. Ouvrir `assets/tabs/accords.tex` et gratter chaque accord : il doit être jugé juste (vert).
+2. Gratter un accord en évitant une corde (par exemple sans la corde de Sol dans l'accord de Mi) : « accord incomplet », la corde manquante en rouge.
+3. Signaler si une corde à vide non jouée est pourtant comptée présente (résonance) : le seuil serait à durcir.
+
+## Lot 8 — Guitar Rig
+
+1. Onglet « Audio », section « Effet (Guitar Rig) » : « Charger », puis « Ouvrir l'éditeur » et choisir un preset saturé.
+2. Jouer : le son traité doit s'entendre au casque **sans craquement**. Sinon, augmenter la taille du tampon (lot 1) et réessayer.
+3. Onglet « Accordeur » : la note affichée doit rester juste avec la saturation (la détection lit la guitare brute).
+4. Ouvrir un morceau, régler un son, « Mémoriser ce son », ouvrir un autre morceau puis revenir : le son doit revenir.
+
+## Lot 9 — Bilans et historique
+
+1. Jouer un morceau jusqu'au bout : le bilan doit s'afficher seul, avec le score et les mesures les plus ratées.
+2. Cliquer « Travailler en boucle » sur une mesure : la boucle doit se régler sur elle, et la reprendre doit sonner juste.
+3. Onglet « Historique » : la séance doit y figurer, avec le bon tempo et le bon score.
+
+## Lot 10 — Import PDF du prof
+
+Pas besoin de la guitare pour la conversion elle-même. La clé du routeur est en place, et une conversion de « Driving Towards The Daylight » a réussi le 29/11 (voir `docs/lots/LOT-10.md`). Reste à juger si elle est fidèle.
+
+1. Menu de la note, « Éditeur », « Choisir un PDF… », une partition du prof, puis « Convertir » (une à deux minutes).
+2. Comparer les deux colonnes mesure par mesure, corriger le texte là où le rendu diffère de l'original.
+3. « Jouer ce morceau » : le jouer à la guitare, et signaler les notes jugées fausses alors qu'elles sont jouées comme sur la partition (erreur de transcription restée).
+
+## Design du 29/11
+
+1. **Plein écran** : sur « Morceau », « Plein écran » (ou F11), puis jouer. La tablature doit suivre, le manche montrer les notes, et Espace, M et Échap doivent répondre.
+2. **Vumètre** : sur « Accordeur », jouer chaque corde à vide. L'aiguille doit se poser sans trembler à l'excès et revenir au repos quand la corde s'éteint.
+3. **Menu** : un clic sur la note de musique doit ouvrir les 7 écrans, et chacun doit s'ouvrir sans défilement de page.
+4. **Boucle entre deux points** : Maj + clic sur la dernière note d'une mesure, puis Maj + clic sur la deuxième note de la suivante, puis jouer. La transition doit boucler proprement, et le mode attente doit marcher dans cette boucle.
+5. **Bibliothèque** : menu, « Bibliothèque ». Les morceaux déjà joués doivent y être. « Ajouter un morceau… », puis « Jouer » : le morceau s'ouvre, et son historique suit.
+6. **Entendre la partition** : cocher l'option sur « Morceau », lancer la lecture. Le morceau doit s'entendre au casque, juste et en place sur le métronome. Il doit suivre le tempo choisi (essayer 60 % puis 120 %) et la boucle.
+
+## 04/12 — Guitar Rig depuis le morceau, partition en son de guitare
+
+1. **Bouton « Guitar Rig »** (en-tête du morceau), Guitar Rig non chargé : il doit se charger, rétablir le son gardé pour ce morceau, puis ouvrir sa fenêtre. Déjà chargé : seulement la fenêtre.
+2. **Partition à travers Guitar Rig** : Guitar Rig chargé, cocher « Entendre la partition », lancer la lecture. La partition doit avoir le son de l'ampli, comme une deuxième guitare. Dire si elle sonne enfin comme une guitare ou s'il faut aller plus loin (sons de vraie guitare enregistrée).
+3. Avec un preset saturé, le « Volume de la partition » règle aussi la saturation : trouver le réglage confortable, et signaler si jouer en même temps devient brouillon.
+4. Les accords doivent s'entendre grattés (corde grave d'abord), pas plaqués d'un bloc.
+5. Sans effet (« Décharger » dans « Audio ») : la partition reste audible, en son de guitare sans ampli.
+
+### 07/12 — la partition jouée avec la banque FreePats
+
+1. Écran **Audio** : la ligne doit annoncer « Partition jouée avec 18 notes de guitare FreePats (C2 à C#6) » (banque FreePats, voir LOT-08).
+2. Écran **Morceau** : cocher « Entendre la partition » et lancer la lecture, avec Guitar Rig. Dire si le son convient, et si certaines notes sonnent faux ou bizarre (trop transposées).
+
+## Lot 11 — Enregistrer une partition en jouant
+
+1. Menu, « Enregistrer ». Tempo 70, 4/4, croches. « Enregistrer », attendre le décompte, jouer quatre mesures d'un riff en notes seules, puis « Arrêter ».
+2. Le brouillon s'ouvre dans l'éditeur. Les notes doivent être les bonnes et à la bonne place dans la mesure. Les cordes et les cases peuvent différer de ton doigté : le signaler si le choix est absurde (sauts inutiles le long du manche).
+3. Même essai avec des accords ouverts (Ré, La, Mi, Sol, Do), une ronde chacun. Noter les notes qui manquent ou qui sont en trop.
+4. Corriger une note dans le texte : le rendu doit suivre. « Jouer ce morceau », puis « Corriger » dans l'écran Morceau, changer une case, et « Jouer ce morceau » à nouveau : la bibliothèque doit avoir la correction.
+5. Si un résultat est mauvais, garder la prise : `%APPDATA%\GuitarTeacher\partitions\enregistrement-<date>.wav`. Elle peut devenir un test.
+
+
+## Lot 12 — Piloter l'éditeur et la boucle depuis Claude (MCP)
+
+Voir `docs/mcp.md` pour la connexion. L'appli doit être lancée.
+
+1. **Claude Code** : `claude mcp add --transport http guitar-teacher http://127.0.0.1:7337/mcp`. Puis `/mcp` doit montrer guitar-teacher connecté, avec 17 tools (13 au lot 12, puis `read_pdf` et `add_to_library` au lot 16, en plus des 3 de la boucle).
+2. **Claude Desktop** : ajouter le bloc `--mcp-stdio` de `docs/mcp.md` (lot 16, sans Node.js ; l'ancien bloc `mcp-remote` n'est plus nécessaire) dans `%APPDATA%\Claude\claude_desktop_config.json`, puis relancer Desktop. Les tools de guitar-teacher doivent apparaître. Sinon, noter le message des journaux (`%APPDATA%\Claude\logs`).
+3. **Dicter une correction** : ouvrir un brouillon dans l'éditeur, puis demander par exemple « mesure 2, 3e temps, corde de ré case 2 au lieu de 0 ». Le diff doit s'afficher, l'éditeur doit changer tout de suite, et « Défaire » doit revenir en arrière.
+4. **Dicter une partition** : « nouvelle tablature, 4/4, 90 bpm, mesure 1 : power chord de mi à vide en noires… ». Elle doit s'ouvrir dans l'éditeur. La jouer (« Jouer ce morceau »).
+5. **Boucle à la voix** : un morceau ouvert dans « Morceau », dire « je veux travailler la deuxième mesure et l'enchaînement avec la troisième, plus lentement ». La boucle doit aller de 2.1 à 3.1 et le tempo baisser. Jouer : l'enchaînement doit boucler proprement.
+6. Signaler toute dictée mal comprise (corde, temps, durée). Les conventions données à Claude sont dans `app/App/Mcp/Conventions.md`.
+
+## 06/12 (soir) — accordage du morceau, s'enregistrer, rendu de la tablature
+
+- [ ] Ouvrir « Shaped Heart Box » : le panneau demande les cordes une à une, de la 6 à la 1. Guitare bien accordée : les pastilles passent au vert, puis le panneau disparaît. Une corde fausse : l'accordeur s'ouvre sur drop C#. Après l'avoir accordée, « Revérifier » sur l'écran Morceau.
+- [ ] Écran Morceau, « S'enregistrer » pendant que tu joues, puis « Arrêter l'enregistrement », puis « Réécouter » : la prise s'entend au casque à travers Guitar Rig. « Arrêter l'écoute » la coupe.
+- [ ] Ouvrir un morceau depuis la bibliothèque : la tablature s'affiche tout de suite, sans repasser par le plein écran.
+- [ ] « Entendre la partition » sur « Shaped Heart Box » : le do# grave sonne avec ta guitare, pas en son synthétique.
+- [ ] Mode attente, « Shaped Heart Box » : rejouer une corde qui sonne encore (cordes laissées sonner) valide la note du premier coup.
+- [ ] Mode attente, « Shaped Heart Box » : le G#3 (3e note), joué pendant que le G#2 sonne, est validé du premier coup. Étouffer les cordes avant le E2 ne compte plus de fausse note.
+- [ ] Mode attente, « Shaped Heart Box » : le E3 (7e note), joué pendant que le E2 sonne, est validé avant la note suivante.
+
+## 12/12 — la partition jouée par Kontakt (Shreddage 3 Stratus)
+
+- [ ] Écran Morceau, « Entendre la partition » coché : l'en-tête dit « Partition : Kontakt 8 ». Lancer la lecture : la partition sonne comme le rendu écouté (vraie guitare), au bon tempo.
+- [ ] Le C#2 grave (début des mesures 2 et 4 de « Shaped Heart Box ») s'entend, une octave plus haut.
+- [ ] Pause, boucle, mode attente : aucune note ne reste bloquée quand la lecture s'arrête.
+- [ ] Écran Audio, « Choisir le son… » : la fenêtre de Kontakt s'ouvre ; changer de réglage, fermer : le nouveau son est gardé au redémarrage.
+
+## 12/12 — sons tout prêts de Guitar Rig (lot 14)
+
+Rendus de contrôle, une prise du 06/12 à travers chacun des quatre sons : `C:\temp\sons-guitar-rig\` (1-clair, 2-crunch, 3-sature, 4-solo).
+
+- [ ] Écran Morceau, liste du son (à gauche de « Guitar Rig ») : Clair, Crunch, Saturé, Solo. En choisir un : la guitare change de son au casque en une seconde environ, sans ouvrir Guitar Rig.
+- [ ] Les quatre sons sont jouables, sans grésillement. Attention au volume : Solo sonne environ 10 dB plus fort que Clair. Baisser le casque avant de l'essayer, et noter les écarts gênants.
+- [ ] Le Crunch sature-t-il vraiment ? (au rendu, il compresse à peine)
+- [ ] Le son choisi revient à la réouverture du morceau (il est gardé avec lui).
+- [ ] « Guitar Rig » ouvre ses réglages complets sur le son choisi ; après une retouche, « Mémoriser » la garde : la liste affiche « Son mémorisé » si le préréglage a changé de nom, sinon le nom du son de départ.
+- [ ] « Sans capo » (Réglages de l'écran Morceau, morceau avec capo) : sans capo sur la guitare, les notes jouées aux cases écrites sont reconnues ; « Entendre la partition » joue un demi-ton plus bas.
+
+## 17/12 — lot 16 : importer une partition PDF par Claude, sans clé d'API
+
+Pas besoin de la guitare, sauf pour jouer le résultat. Vérifié en automatique et par le pont en ligne de commande, **pas encore dans Claude Desktop**.
+
+- [ ] Claude Desktop : ajouter le bloc `--mcp-stdio` de `docs/mcp.md` (chemin du build Release, ou de la copie installée), quitter complètement Claude Desktop puis le relancer. « guitar-teacher » doit apparaître dans ses connecteurs, avec 17 tools.
+- [ ] Guitar Teacher fermé : demander « avec Guitar Teacher, lis la page 1 de C:\Projets\perso\guitar-teacher\assets\tabs\exemple-prof.pdf ». L'appli doit s'ouvrir toute seule, et Claude décrire la page.
+- [ ] Une vraie partition du prof : « transcris-la et ajoute-la à ma bibliothèque ». Elle doit se remplir dans l'Éditeur, puis s'ouvrir dans l'écran Morceau. La jouer, et noter les erreurs de transcription.
+- [ ] Le prompt « Importer une partition PDF » doit être proposé dans le menu « + » de Claude Desktop.
+
+## 17/12 — lot 17 : mode contributeur
+
+Vérifié par entrée simulée (le rejeu retrouve 17 verdicts sur 17 en mode normal, 9 sur 9 en mode attente). Reste à faire avec la guitare :
+
+- [ ] Écran Audio, cocher « Mode contributeur » : la pastille « Contributeur » apparaît dans l'en-tête.
+- [ ] Jouer un morceau à la guitare avec une ou deux fautes volontaires, jusqu'au bilan : « 1 séance à envoyer ». « Exporter pour le développeur… » écrit le zip sur le Bureau.
+- [ ] Me le donner : `tools\contributeur.ps1 -Zip <zip>` doit trouver « rejeu identique au direct » sur une vraie prise, avec Guitar Rig chargé.
+- [ ] Une séance sans faute : le zip ne contient que son journal (pas de `prise.wav`).
+- [ ] Ressenti : le départ de la lecture, retardé de 0,3 s en mode contributeur, ne doit pas gêner.
+
+## 19/12 — lot 18 : l'interface « scène »
+
+Vérifié par captures et verdicts de démonstration ; l'entrée simulée n'a rien joué, l'interface audio ne s'ouvrant pas pendant l'essai. Reste à faire avec la guitare :
+
+- [ ] Morceau : « Jouer » passe en plein écran et lance la lecture ; Échap revient à l'écran avant / après, où « Ce que l'appli a entendu » résume la séance.
+- [ ] En jeu : MAINTENANT et le manche suivent la note à jouer, ENSUITE annonce la suivante ; « À l'instant » affiche les verdicts au fil du jeu, sans retard gênant.
+- [ ] Partition : chaque note jouée s'entoure de vert ou de corail ; un accord avec une corde étouffée exprès la montre en pointillé ; un point décalé avec l'écart en ms apparaît quand on joue franchement en avance ou en retard.
+- [ ] Mode attente : les notes attendues sont remplies d'ambre et la pilule « J'attends : … » pulse.
+- [ ] Logo du rail → Apparence : choisir une autre couleur ; toute l'appli change sans redémarrer, la partition est redessinée ; la couleur est gardée au lancement suivant.
+- [ ] Apparence : Clair, puis Comme Windows ; changer le mode de Windows (Paramètres → Personnalisation → Couleurs) : l'appli suit sans redémarrer.
+- [ ] Ressenti : la fenêtre ne défile jamais, même plus petite (portable).
+
+## 19/12 — lot 18b : durée et score des séances
+
+Vérifié en automatique avec une horloge simulée. Reste à faire avec la guitare :
+
+- [ ] Mode attente : jouer quelques notes dont une fausse avant la bonne, puis « Bilan ». Le score ne doit plus être à 100 %, et la note cherchée doit apparaître dans les fautes de sa mesure.
+- [ ] Mode attente : laisser la partition attendre 2 minutes sans jouer, puis finir la séance. La durée du bilan ne doit compter qu'environ 30 s de cette attente.
+- [ ] Une séance avec une longue pause au milieu : la durée affichée dans l'Historique ne compte pas la pause.

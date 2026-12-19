@@ -1,0 +1,341 @@
+﻿using GuitarTeacher.App.ViewModels;
+using GuitarTeacher.Core.Settings;
+using GuitarTeacher.Interop;
+
+namespace GuitarTeacher.Tests;
+
+public sealed class AudioSetupViewModelTests : IDisposable
+{
+    private readonly string dir = Path.Combine(Path.GetTempPath(), "gt-tests-" + Guid.NewGuid().ToString("N"));
+    private readonly FakeAudioEngine engine = new();
+    private SettingsStore Store => new(Path.Combine(dir, "settings.json"));
+
+    public void Dispose()
+    {
+        if (Directory.Exists(dir))
+            Directory.Delete(dir, recursive: true);
+    }
+
+    [Fact]
+    public void Start_WithoutSavedChoice_ListsDevicesButOpensNothing()
+    {
+        var vm = new AudioSetupViewModel(engine, Store);
+        vm.Start();
+
+        Assert.Equal(2, vm.DeviceTypes.Count);
+        Assert.Null(engine.Opened);
+        Assert.False(vm.IsOpen);
+    }
+
+    [Fact]
+    public void Start_ReopensTheSavedChoice()
+    {
+        Store.Save(new AppSettings
+        {
+            Audio = new AudioSettings
+            {
+                DeviceType = "Windows Audio (Exclusive Mode)", InputDevice = "Rocksmith", OutputDevice = "Realtek",
+                InputChannel = 0, SampleRate = 48000, BufferSize = 480,
+            },
+        });
+
+        var vm = new AudioSetupViewModel(engine, Store);
+        vm.Start();
+
+        Assert.Equal(("Windows Audio (Exclusive Mode)", "Rocksmith", "Realtek", 0, 48000, 480), engine.Opened);
+        Assert.True(vm.IsOpen);
+        Assert.Contains("ms", vm.LatencyText);
+    }
+
+    [Fact]
+    public async Task StartAsync_ScansInTheBackground_ThenReopensTheSavedChoice()
+    {
+        Store.Save(new AppSettings
+        {
+            Audio = new AudioSettings
+            {
+                DeviceType = "ASIO", InputDevice = "Other ASIO", OutputDevice = "Other ASIO",
+                InputChannel = 1, SampleRate = 48000, BufferSize = 128,
+            },
+        });
+        using var gate = new ManualResetEventSlim(false);
+        engine.ListGate = gate;
+        var vm = new AudioSetupViewModel(engine, Store);
+
+        var start = vm.StartAsync();
+
+        // The caller (the window being shown) is not held by the scan.
+        Assert.False(start.IsCompleted);
+        Assert.Equal("Recherche des périphériques audio…", vm.DeviceSummary);
+        gate.Set();
+        await start;
+        Assert.Equal(("ASIO", "Other ASIO", "Other ASIO", 1, 48000, 128), engine.Opened);
+        Assert.True(vm.IsOpen);
+        Assert.Equal(2, vm.DeviceTypes.Count);
+    }
+
+    [Fact]
+    public void Asio_OutputFollowsInput()
+    {
+        var vm = new AudioSetupViewModel(engine, Store);
+        vm.Start();
+        vm.SelectedType = vm.DeviceTypes.Single(t => t.Type == "ASIO");
+
+        Assert.False(vm.OutputSelectable);
+        vm.SelectedInput = "Other ASIO";
+        Assert.Equal("Other ASIO", vm.SelectedOutput);
+    }
+
+    [Fact]
+    public void Apply_SavesWhatTheDeviceActuallyUses()
+    {
+        var vm = new AudioSetupViewModel(engine, Store);
+        vm.Start();
+        vm.SelectedType = vm.DeviceTypes.Single(t => t.Type == "ASIO");
+        vm.ApplyCommand.Execute(null);
+
+        var saved = Store.Load().Audio;
+        Assert.Equal("ASIO", saved.DeviceType);
+        Assert.Equal("ASIO4ALL v2", saved.InputDevice);
+        Assert.Equal(44100, saved.SampleRate); // the fake device's real rate, not "default"
+        Assert.Equal(256, saved.BufferSize);
+        Assert.Equal(2, vm.InputChannels.Count);
+    }
+
+    [Fact]
+    public void DriverPanel_IsOnlyOfferedForAnOpenAsioDevice()
+    {
+        var vm = new AudioSetupViewModel(engine, Store);
+        vm.Start();
+        vm.SelectedType = vm.DeviceTypes.Single(t => t.Type == "ASIO");
+        Assert.False(vm.ShowDriverPanelCommand.CanExecute(null));
+
+        vm.ApplyCommand.Execute(null);
+        Assert.True(vm.ShowDriverPanelCommand.CanExecute(null));
+        vm.ShowDriverPanelCommand.Execute(null);
+        Assert.Equal(1, engine.PanelShown);
+    }
+
+    [Fact]
+    public void PeriodicRefresh_KeepsTheChoiceBeingMade()
+    {
+        var vm = new AudioSetupViewModel(engine, Store);
+        vm.Start();
+        vm.SelectedType = vm.DeviceTypes.Single(t => t.Type == "ASIO");
+        vm.ApplyCommand.Execute(null);
+        Assert.Equal(256, vm.SelectedBufferSize!.Value);
+
+        // The user picks a smaller buffer; level events keep coming before "Appliquer".
+        vm.SelectedBufferSize = vm.BufferSizes.Single(b => b.Value == 128);
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Level, TimeSeconds = 5 });
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Level, TimeSeconds = 9 });
+        Assert.Equal(128, vm.SelectedBufferSize!.Value);
+
+        vm.ApplyCommand.Execute(null);
+        Assert.Equal(128, engine.Opened!.Value.Item6);
+        Assert.Equal(128, vm.SelectedBufferSize!.Value);
+    }
+
+    [Fact]
+    public void SampleRateMismatch_IsExplainedInFrench()
+    {
+        engine.OpenError = "The input and output devices don't share a common sample rate!";
+        var vm = new AudioSetupViewModel(engine, Store);
+        vm.Start();
+        vm.ApplyCommand.Execute(null);
+
+        Assert.Contains("48 000 Hz", vm.Status);
+    }
+
+    [Fact]
+    public void DriverPanel_FollowsTheTypeWhileOpen()
+    {
+        var vm = new AudioSetupViewModel(engine, Store);
+        vm.Start();
+        vm.ApplyCommand.Execute(null); // opens the first type (not ASIO)
+        Assert.False(vm.ShowDriverPanelCommand.CanExecute(null));
+
+        vm.SelectedType = vm.DeviceTypes.Single(t => t.Type == "ASIO");
+        Assert.True(vm.ShowDriverPanelCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void Recording_StartsAndStopsIntoTheRecordingFolder()
+    {
+        var vm = new AudioSetupViewModel(engine, Store) { RecordingDirectory = Path.Combine(dir, "rec") };
+        vm.Start();
+        Assert.False(vm.ToggleRecordingCommand.CanExecute(null)); // no device yet
+
+        vm.ApplyCommand.Execute(null);
+        vm.ToggleRecordingCommand.Execute(null);
+        Assert.True(vm.IsRecording);
+        Assert.Equal("Arrêter l'enregistrement", vm.RecordButtonText);
+        Assert.StartsWith(Path.Combine(dir, "rec", "guitare-"), engine.Recording);
+        Assert.EndsWith(".wav", engine.Recording);
+
+        vm.ToggleRecordingCommand.Execute(null);
+        Assert.False(vm.IsRecording);
+        Assert.Null(engine.Recording);
+        Assert.Contains("12,5 s", vm.RecordingText);
+    }
+
+    [Fact]
+    public void LastTake_IsPlayedBackAsTheGuitar_AndStopsOnTheSecondPress()
+    {
+        var vm = new AudioSetupViewModel(engine, Store) { RecordingDirectory = Path.Combine(dir, "rec") };
+        vm.Start();
+        vm.ApplyCommand.Execute(null);
+        vm.ToggleRecordingCommand.Execute(null);
+        Assert.False(vm.ReplayLastRecordingCommand.CanExecute(null)); // not while recording
+        vm.ToggleRecordingCommand.Execute(null);
+        Directory.CreateDirectory(Path.Combine(dir, "rec"));
+        File.WriteAllText(vm.LastRecordingPath!, "take"); // the engine writes it
+
+        vm.ReplayLastRecordingCommand.Execute(null);
+        Assert.Equal(vm.LastRecordingPath, engine.Simulated);
+        Assert.True(vm.IsSimulating);
+        Assert.StartsWith("Réécoute : guitare-", vm.SimulationText);
+
+        vm.ReplayLastRecordingCommand.Execute(null);
+        Assert.Null(engine.Simulated);
+        Assert.False(vm.IsSimulating);
+    }
+
+    [Fact]
+    public void Recording_IsLostWhenTheDeviceCloses()
+    {
+        var vm = new AudioSetupViewModel(engine, Store) { RecordingDirectory = Path.Combine(dir, "rec") };
+        vm.Start();
+        vm.ApplyCommand.Execute(null);
+        vm.ToggleRecordingCommand.Execute(null);
+
+        vm.CloseCommand.Execute(null);
+        Assert.False(vm.IsRecording);
+        Assert.Contains("perdu", vm.RecordingText);
+    }
+
+    [Fact]
+    public void Apply_ShowsTheEngineError()
+    {
+        engine.OpenError = "Device busy";
+        var vm = new AudioSetupViewModel(engine, Store);
+        vm.Start();
+        vm.ApplyCommand.Execute(null);
+
+        Assert.True(vm.HasError);
+        Assert.Contains("Device busy", vm.Status);
+        Assert.False(vm.IsOpen);
+    }
+
+    [Fact]
+    public void LevelEvents_MoveTheMeters()
+    {
+        var vm = new AudioSetupViewModel(engine, Store);
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Level, InputPeak = 1.0f, OutputPeak = 0.1f });
+
+        Assert.Equal(1.0, vm.InputLevelFraction, precision: 6);
+        Assert.Equal("-20 dB", vm.OutputLevelText.Replace('−', '-'));
+    }
+
+    [Fact]
+    public void Monitoring_IsSentToTheEngineAndRemembered()
+    {
+        var vm = new AudioSetupViewModel(engine, Store);
+        vm.Monitoring = false;
+
+        Assert.False(engine.Monitoring);
+        Assert.False(Store.Load().Audio.Monitoring);
+    }
+
+    [Fact]
+    public void Latency_IsRememberedPerConfigurationAndApplied()
+    {
+        var vm = new AudioSetupViewModel(engine, Store);
+        vm.Start();
+        vm.ApplyCommand.Execute(null);
+        Assert.Null(vm.CalibratedLatency);
+        Assert.Equal(0, engine.Latency);
+
+        vm.SaveLatency(0.0423);
+        Assert.Equal(0.0423, vm.CalibratedLatency!.Value, precision: 6);
+        Assert.Equal(0.0423, engine.Latency, precision: 6);
+
+        // Reopened later: the calibration comes back with the same configuration.
+        var again = new AudioSetupViewModel(engine, Store);
+        again.Start();
+        again.ApplyCommand.Execute(null);
+        Assert.Equal(0.0423, again.CalibratedLatency!.Value, precision: 6);
+    }
+
+    internal sealed class FakeAudioEngine : IAudioEngine
+    {
+        public (string, string, string, int, int, int)? Opened;
+        public string? OpenError;
+        public bool Monitoring = true;
+
+        /// <summary>When set, the scan waits for it (a driver slow to answer).</summary>
+        public ManualResetEventSlim? ListGate;
+
+        public IReadOnlyList<DeviceTypeInfo> ListDevices()
+        {
+            ListGate?.Wait();
+            return Devices;
+        }
+
+        private static readonly IReadOnlyList<DeviceTypeInfo> Devices =
+        [
+            new("Windows Audio (Exclusive Mode)", true, ["Rocksmith", "Micro"], ["Realtek", "Casque USB"]),
+            new("ASIO", false, ["ASIO4ALL v2", "Other ASIO"], ["ASIO4ALL v2", "Other ASIO"]),
+        ];
+
+        public void OpenAudio(string type, string input, string output, int inputChannel, int sampleRate, int bufferSize)
+        {
+            if (OpenError is not null)
+                throw new EngineException(OpenError);
+            Opened = (type, input, output, inputChannel, sampleRate, bufferSize);
+        }
+
+        public void CloseAudio() => Opened = null;
+
+        public AudioState GetAudioState() => Opened is not { } o
+            ? new AudioState()
+            : new AudioState
+            {
+                Open = true, Type = o.Item1, Input = o.Item2, Output = o.Item3, InputChannel = o.Item4,
+                InputChannels = ["In 1", "In 2"],
+                SampleRate = o.Item5 > 0 ? o.Item5 : 44100, BufferSize = o.Item6 > 0 ? o.Item6 : 256,
+                SampleRates = [44100, 48000], BufferSizes = [128, 256, 480],
+                InputLatencyMs = 8, OutputLatencyMs = 9, BufferMs = 5,
+            };
+
+        public void SetMonitoring(bool on) => Monitoring = on;
+
+        public int PanelShown;
+
+        public void ShowDriverPanel() => PanelShown++;
+
+        public string? Simulated;
+
+        public void SimulateInput(string? wavPath) => Simulated = wavPath;
+
+        public string? Recording;
+        public double RecordedSeconds = 12.5;
+
+        public void StartRecording(string wavPath, double maxSeconds)
+        {
+            if (Opened is null)
+                throw new EngineException("Open an audio device first");
+            Recording = wavPath;
+        }
+
+        public double StopRecording()
+        {
+            Recording = null;
+            return RecordedSeconds;
+        }
+
+        public double Latency;
+
+        public void SetLatencyCompensation(double seconds) => Latency = seconds;
+    }
+}

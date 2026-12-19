@@ -1,0 +1,38 @@
+GUITAR TEACHER - version de test
+================================
+
+Guitar Teacher affiche la tablature et le manche, écoute la guitare et signale
+chaque faute de note ou de rythme.
+
+Contenu de la clé
+-----------------
+1 - LISEZ-MOI.txt                 ce fichier
+2 - Mode opératoire.pdf           installation, réglages, tests à faire, retours
+3 - Installer Guitar Teacher.exe  l'installateur (aucun droit administrateur requis)
+Morceaux de test\                 les morceaux de la bibliothèque, à réimporter au besoin
+
+Démarrage rapide
+----------------
+1. Brancher l'interface audio, la guitare et le casque.
+2. Lancer « 3 - Installer Guitar Teacher ». Si Windows affiche « Windows a protégé
+   votre ordinateur », cliquer sur « Informations complémentaires » puis sur
+   « Exécuter quand même » (l'installateur n'est pas signé).
+3. Au premier lancement, ouvrir l'écran Audio (note de musique en haut à gauche),
+   choisir l'interface, cliquer sur « Appliquer », puis choisir le canal de la guitare.
+4. Suivre le mode opératoire, chapitre 4 et suivants.
+
+Mode contributeur (actif d'office) : chaque séance est enregistrée pour le
+développeur. Pour la lui rendre : écran Audio, « Exporter pour le développeur… »,
+puis copier le zip écrit sur le Bureau sur la clé (mode opératoire, chapitre 11).
+
+Facultatif : avec Claude Desktop et votre compte Claude, l'outil transcrit les
+partitions PDF et les range dans la bibliothèque (mode opératoire, chapitre 9).
+
+Configuration requise
+---------------------
+Windows 10 (version 2004 ou plus récente) ou Windows 11, 64 bits.
+Une interface audio avec pilote ASIO (Focusrite, Behringer, Steinberg...) et un casque.
+Rien d'autre à installer : .NET et le moteur audio sont inclus.
+
+Sons de guitare : notes FreePats « Electric Guitar FSBS », domaine public (CC0 1.0),
+https://freepats.zenvoid.org
