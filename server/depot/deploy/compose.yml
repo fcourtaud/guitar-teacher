@@ -23,9 +23,9 @@ services:
   depot:
     build: /etc/guitar-teacher/depot
     image: guitar-teacher-depot:local
-    # uid 1654 = « app » in the aspnet image, owner of /srv/maj/recus; 982 = group of the SFTP account
-    # that collects the sessions (it reads and removes them).
-    user: "1654:982"
+    # uid 1654 = « app » in the aspnet image, owner of /srv/maj/recus; COLLECT_GID = group of the SFTP
+    # account that collects the sessions (it reads and removes them), set in the .env file next to this one.
+    user: "1654:${COLLECT_GID:?set COLLECT_GID in .env}"
     volumes:
       - /srv/maj/recus:/recus
       - /etc/guitar-teacher/codes.txt:/etc/depot/codes.txt:ro
