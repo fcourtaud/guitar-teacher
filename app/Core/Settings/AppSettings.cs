@@ -117,6 +117,15 @@ public sealed record AppSettings
 public sealed record ContributorSettings
 {
     public bool Enabled { get; init; }
+
+    /// <summary>Lot 21: each session is sent to the developer's depot on its own (needs a contributor code).</summary>
+    public bool AutoUpload { get; init; }
+
+    /// <summary>Lot 21: sessions sent automatically so far (shown in the panel).</summary>
+    public int Uploaded { get; init; }
+
+    /// <summary>Lot 21: the depot's address; null = the project's site. Set for tests only.</summary>
+    public string? UploadUrl { get; init; }
 }
 
 /// <summary>Lot 18: the base colour the whole theme is derived from (see <see cref="ThemePalette"/>).</summary>

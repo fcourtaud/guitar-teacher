@@ -248,8 +248,10 @@ public partial class App : Application
             _ = audio.ApplyGuitarSoundsAsync(); // the score played with the FreePats guitar notes
             // Lot 17: sessions recorded for the developer (off until the player turns it on, lot 20).
             var contributor = new ContributorViewModel(new SettingsStore(SettingsStore.DefaultPath), audioEngine, () => audio.IsOpen,
-                                                       () => audio.CalibratedLatency, () => tuner.CurrentLowestFrequency);
+                                                       () => audio.CalibratedLatency, () => tuner.CurrentLowestFrequency,
+                                                       credentials: Credentials, isPlaying: () => song.IsPlaying);
             audio.Contributor = contributor;
+            StartContributorSending(contributor, song);
             song.Contributor = contributor.Recorder;
             song.Effect = audio.Effect;
             song.Audio = audio;
@@ -309,6 +311,26 @@ public partial class App : Application
         new(() => AiSetup.CreateTranscriber(new SettingsStore(SettingsStore.DefaultPath).Load().Ai, Credentials, AiSetup.ReadEnvironment));
 
     private static readonly WindowsCredentialStore Credentials = new();
+
+    /// <summary>
+    /// Lot 21: the sessions go to the developer's depot when the option is on: 10 s after a session,
+    /// 30 s after the start, then every 10 minutes while some wait. Never while a song plays: playing
+    /// stops a sending at once.
+    /// </summary>
+    private static void StartContributorSending(ContributorViewModel contributor, SongViewModel song)
+    {
+        void Later(TimeSpan delay) => Avalonia.Threading.DispatcherTimer.RunOnce(() => _ = contributor.TrySendAsync(), delay);
+        contributor.Recorder.SessionsChanged += () => Later(TimeSpan.FromSeconds(10));
+        song.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(SongViewModel.IsPlaying) && song.IsPlaying)
+                contributor.PauseSending();
+        };
+        Later(TimeSpan.FromSeconds(30));
+        var retry = new Avalonia.Threading.DispatcherTimer { Interval = TimeSpan.FromMinutes(10) };
+        retry.Tick += (_, _) => _ = contributor.TrySendAsync();
+        retry.Start();
+    }
 
     private static AiSettingsViewModel CreateAiSettings() => new(new SettingsStore(SettingsStore.DefaultPath), Credentials);
 

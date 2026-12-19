@@ -9,6 +9,13 @@
     one to understand, and its prise.wav is the test case. After an engine change, a different verdict
     shows what the change does on a real take.
     The zip comes from someone else's computer: its files are data, read by this script only.
+    Lot 21, -Recuperer: collects by SFTP the sessions the contributors sent on their own (the depot
+    of the site), removes them from the server once downloaded, unpacks them into
+    prive\contributions\<date>\<contributor>-<received>\ and analyses them like a zip. The SFTP alias
+    and folder are read from prive\depot.json (not versioned), for example:
+        { "sftp": "mon-alias-ssh", "dossier": "/recus" }
+.EXAMPLE
+    .\tools\contributeur.ps1 -Recuperer
 .EXAMPLE
     .\tools\contributeur.ps1 -Zip C:\Users\me\Downloads\GuitarTeacher-contributeur-20261220-1830.zip
     .\tools\contributeur.ps1 -Folder C:\temp\contrib -Session 20261220-183012 -All
@@ -18,6 +25,8 @@ param(
     [string] $Zip,
     [string] $Folder,
     [string] $Session,
+    [switch] $Recuperer,
+    [string] $Config,
     [switch] $All,
     [ValidateSet('Debug', 'Release')] [string] $Configuration = 'Release'
 )
@@ -27,7 +36,39 @@ $root = Split-Path $PSScriptRoot -Parent
 $replay = Join-Path $root "engine\build\x64-$($Configuration.ToLowerInvariant())\bin\replay_session.exe"
 if (-not (Test-Path $replay)) { throw "replay_session not built: .\build.ps1 -Configuration $Configuration" }
 
-if ($Zip) {
+if ($Recuperer) {
+    if (-not $Config) { $Config = Join-Path $root 'prive\depot.json' }
+    if (-not (Test-Path $Config)) { throw "Missing $Config ({ ""sftp"": ""<ssh alias>"", ""dossier"": ""/recus"" })" }
+    $depot = Get-Content $Config -Raw -Encoding utf8 | ConvertFrom-Json
+    $remote = if ($depot.dossier) { $depot.dossier.TrimEnd('/') } else { '/recus' }
+    $download = Join-Path ([IO.Path]::GetTempPath()) "gt-recus-$([guid]::NewGuid().ToString('N'))"
+    New-Item -ItemType Directory $download | Out-Null
+    $batch = Join-Path $download 'get.txt'
+    Set-Content $batch -Encoding ascii -Value "get -r $remote/ `"$($download -replace '\\','/')/recus`""
+    sftp -b $batch $depot.sftp | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'SFTP download failed' }
+    # Only the finished sessions: a « .part » is still arriving.
+    $zips = @(Get-ChildItem (Join-Path $download 'recus') -Recurse -File -Filter '*.zip' -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -notlike '.*' })
+    if ($zips.Count -eq 0) { Write-Host 'No session received.'; Remove-Item $download -Recurse -Force; return }
+    $Folder = Join-Path $root ("prive\contributions\{0:yyyyMMdd-HHmmss}" -f (Get-Date))
+    New-Item -ItemType Directory $Folder -Force | Out-Null
+    $remove = @()
+    foreach ($z in $zips) {
+        $who = $z.Directory.Name
+        $target = Join-Path $Folder "$who-$($z.BaseName)"
+        Expand-Archive -Path $z.FullName -DestinationPath $target
+        Copy-Item $z.FullName (Join-Path $Folder "$who-$($z.Name)")
+        $remove += "rm $remote/$who/$($z.Name)"
+    }
+    # Removed from the server once safely here (the depot counts them in the contributor's quota).
+    Set-Content $batch -Encoding ascii -Value $remove
+    sftp -b $batch $depot.sftp | Out-Null
+    if ($LASTEXITCODE -ne 0) { Write-Warning 'Sessions downloaded, but not removed from the server' }
+    Remove-Item $download -Recurse -Force
+    Write-Host "$($zips.Count) session(s) received, kept in $Folder"
+}
+elseif ($Zip) {
     if (-not $Folder) { $Folder = Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetFileNameWithoutExtension($Zip)) }
     if (Test-Path $Folder) { Remove-Item $Folder -Recurse -Force }
     Expand-Archive -Path $Zip -DestinationPath $Folder

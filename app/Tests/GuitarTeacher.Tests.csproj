@@ -21,6 +21,8 @@
     <ProjectReference Include="..\App\GuitarTeacher.App.csproj" />
     <ProjectReference Include="..\Core\GuitarTeacher.Core.csproj" />
     <ProjectReference Include="..\Interop\GuitarTeacher.Interop.csproj" />
+    <!-- Lot 21: the depot of the contributor sessions (server side). -->
+    <ProjectReference Include="..\..\server\depot\GuitarTeacher.Depot.csproj" />
   </ItemGroup>
 
 </Project>

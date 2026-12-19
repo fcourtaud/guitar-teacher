@@ -348,14 +348,35 @@ public sealed class ContributorRecorder(
                 foreach (var file in Directory.GetFiles(session))
                     archive.CreateEntryFromFile(file, $"{Path.GetFileName(session)}/{Path.GetFileName(file)}", CompressionLevel.Optimal);
         }
-        Directory.CreateDirectory(SentFolder);
         foreach (var session in sessions)
-        {
-            string target = Path.Combine(SentFolder, Path.GetFileName(session));
-            if (!Directory.Exists(target))
-                Directory.Move(session, target);
-        }
+            MoveToSent(session);
         SessionsChanged?.Invoke();
         return zip;
+    }
+
+    /// <summary>
+    /// Lot 21: the zip of one session for the depot, its files at the root of the archive (the depot
+    /// accepts nothing else). Written to <paramref name="zipPath"/>.
+    /// </summary>
+    public static void ZipSession(string session, string zipPath)
+    {
+        using var archive = ZipFile.Open(zipPath, ZipArchiveMode.Create);
+        foreach (var file in Directory.GetFiles(session))
+            archive.CreateEntryFromFile(file, Path.GetFileName(file), CompressionLevel.Optimal);
+    }
+
+    /// <summary>Lot 21: one session received by the depot goes to "envoye", as after an export.</summary>
+    public void MarkSent(string session)
+    {
+        MoveToSent(session);
+        SessionsChanged?.Invoke();
+    }
+
+    private void MoveToSent(string session)
+    {
+        Directory.CreateDirectory(SentFolder);
+        string target = Path.Combine(SentFolder, Path.GetFileName(session));
+        if (!Directory.Exists(target) && Directory.Exists(session))
+            Directory.Move(session, target);
     }
 }

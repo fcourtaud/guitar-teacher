@@ -139,6 +139,23 @@
                                                 ToolTip.Tip="Écrit les séances en attente dans un zip sur le Bureau"/>
                                     </WrapPanel>
                                     <TextBlock Text="{Binding Contributor.PendingText, FallbackValue=''}" Classes="meta" TextWrapping="Wrap"/>
+                                    <!-- Lot 21: the sessions sent to the developer's depot on their own. -->
+                                    <TextBlock Classes="label" Text="Code contributeur (remis par le développeur)" Margin="0,4,0,0"/>
+                                    <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
+                                        <TextBox Text="{Binding Contributor.NewCode, FallbackValue=''}" PasswordChar="●" FontFamily="{StaticResource GtFontMono}"
+                                                 Watermark="{Binding Contributor.HasCode, FallbackValue='', Converter={x:Static vm:ContributorViewModel.CodeWatermark}}"/>
+                                        <Button Grid.Column="1" Content="Enregistrer" Command="{Binding Contributor.SaveCodeCommand, FallbackValue={x:Null}}"
+                                                ToolTip.Tip="Range le code dans le Gestionnaire d'identifiants de Windows"/>
+                                        <Button Grid.Column="2" Content="Tester" Command="{Binding Contributor.TestCodeCommand, FallbackValue={x:Null}}"
+                                                ToolTip.Tip="Demande au serveur si le code est reconnu, sans rien envoyer"/>
+                                        <Button Grid.Column="3" Content="Oublier" Command="{Binding Contributor.ForgetCodeCommand, FallbackValue={x:Null}}"
+                                                IsVisible="{Binding Contributor.HasCode, FallbackValue=False}" ToolTip.Tip="Retire le code de Windows : plus aucun envoi"/>
+                                    </Grid>
+                                    <CheckBox Classes="option" Content="Envoyer automatiquement mes séances au développeur"
+                                              IsChecked="{Binding Contributor.AutoUpload, FallbackValue=False}" IsEnabled="{Binding Contributor.HasCode, FallbackValue=False}"
+                                              ToolTip.Tip="Après chaque séance, quand aucun morceau ne joue, la séance part sur le site du développeur (voir la politique de confidentialité)"/>
+                                    <TextBlock Text="{Binding Contributor.UploadText, FallbackValue=''}" Classes="meta" Classes.error="{Binding Contributor.UploadError, FallbackValue=False}"
+                                               TextWrapping="Wrap" IsVisible="{Binding Contributor.UploadText, FallbackValue='', Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
                                 </StackPanel>
                                 <Separator Margin="0"/>
                                 <TextBlock Text="{Binding GuitarSoundsText}" Classes="meta" TextWrapping="Wrap"/>

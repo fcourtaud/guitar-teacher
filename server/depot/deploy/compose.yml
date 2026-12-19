@@ -1,0 +1,39 @@
+# Guitar Teacher: static site and Velopack feed (web), and since lot 21 the depot of the
+# contributor sessions. Not part of the 2ndbrain stack.
+# Only « web » is published, on 127.0.0.1: Docker writes its rules before ufw, a 0.0.0.0 port would
+# be reachable from the internet whatever ufw says. HAProxy is the only way in. The depot has no
+# port at all: caddy reaches it on the project's network (/contrib/* -> depot:8080).
+name: guitar-teacher
+services:
+  web:
+    image: caddy:2
+    ports:
+      - "127.0.0.1:3010:80"
+    volumes:
+      - /srv/maj/guitar-teacher:/srv:ro
+      - /etc/guitar-teacher/Caddyfile:/etc/caddy/Caddyfile:ro
+    read_only: true
+    tmpfs:
+      - /data
+      - /config
+    depends_on:
+      - depot
+    restart: unless-stopped
+
+  depot:
+    build: /etc/guitar-teacher/depot
+    image: guitar-teacher-depot:local
+    # uid 1654 = « app » in the aspnet image; /srv/maj/recus belongs to it, group guitarpub (SFTP collect).
+    user: "1654:982"
+    volumes:
+      - /srv/maj/recus:/recus
+      - /etc/guitar-teacher/codes.txt:/etc/depot/codes.txt:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    restart: unless-stopped
