@@ -1,0 +1,116 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using GuitarTeacher.App.Services;
+using GuitarTeacher.Core.Settings;
+
+namespace GuitarTeacher.App.ViewModels;
+
+/// <summary>
+/// Lot 20: the version shown in the rail, the « Mise à jour X.Y.Z » button found by the hourly
+/// check (never a forced restart: the player installs when they want), the setting that turns
+/// the checks off, and the privacy notice of the first start.
+/// </summary>
+public sealed partial class UpdatesViewModel : ViewModelBase
+{
+    public const string ServerName = "guitar-teacher.cheapbutsmart.com";
+
+    private readonly IUpdateService service;
+    private readonly SettingsStore? store;
+
+    public UpdatesViewModel(IUpdateService service, SettingsStore? store)
+    {
+        this.service = service;
+        this.store = store;
+        var saved = store?.Load().Updates ?? new UpdateSettings();
+        checkForUpdates = saved.CheckForUpdates;
+        // The notice concerns the installed app only: a development build never asks anything.
+        noticeVisible = service.IsInstalled && !saved.NoticeSeen;
+    }
+
+    public string VersionText => $"Version {service.CurrentVersion}";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsAvailable), nameof(UpdateText))]
+    private string? availableVersion;
+
+    public bool IsAvailable => AvailableVersion is not null;
+
+    public string UpdateText => $"Mise à jour {AvailableVersion}";
+
+    [ObservableProperty] private bool isInstalling;
+    [ObservableProperty] private int progress;
+    [ObservableProperty] private string? error;
+
+    /// <summary>Checks on the publication server at start-up and every hour (on by default).</summary>
+    [ObservableProperty] private bool checkForUpdates;
+
+    partial void OnCheckForUpdatesChanged(bool value)
+    {
+        Save(s => s with { CheckForUpdates = value });
+        if (!value)
+            AvailableVersion = null;
+    }
+
+    /// <summary>The privacy notice, until the player has answered it once.</summary>
+    [ObservableProperty] private bool noticeVisible;
+
+    /// <summary>The checks may run: an installed copy, turned on, notice answered.</summary>
+    public bool CanCheck => service.IsInstalled && CheckForUpdates && !NoticeVisible;
+
+    /// <summary>One silent check; a failure (no network) is only kept for the tooltip.</summary>
+    public async Task CheckNowAsync()
+    {
+        if (!CanCheck || IsInstalling)
+            return;
+        var check = await service.CheckAsync();
+        Error = check.State == UpdateState.Failed ? check.Error : null;
+        AvailableVersion = check.State == UpdateState.Available ? check.Version : null;
+    }
+
+    [RelayCommand]
+    private async Task AcceptNoticeAsync()
+    {
+        NoticeVisible = false;
+        Save(s => s with { NoticeSeen = true });
+        await CheckNowAsync();
+    }
+
+    [RelayCommand]
+    private void DeclineUpdates()
+    {
+        NoticeVisible = false;
+        CheckForUpdates = false;
+        Save(s => s with { NoticeSeen = true });
+    }
+
+    /// <summary>The player's click: download, then install and start the new version.</summary>
+    [RelayCommand]
+    private async Task InstallAsync()
+    {
+        if (!IsAvailable || IsInstalling)
+            return;
+        IsInstalling = true;
+        Error = null;
+        try
+        {
+            await service.DownloadAsync(p => Progress = p);
+            service.ApplyAndRestart();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            Error = $"La mise à jour n'a pas pu être téléchargée : {ex.Message}";
+        }
+        finally
+        {
+            IsInstalling = false;
+        }
+    }
+
+    private void Save(Func<UpdateSettings, UpdateSettings> change)
+    {
+        if (store is null)
+            return;
+        var all = store.Load();
+        store.Save(all with { Updates = change(all.Updates) });
+    }
+}

@@ -133,6 +133,20 @@
                                 </StackPanel>
                                 <TextBlock Classes="meta" TextWrapping="Wrap" FontSize="12"
                                            Text="Le vert « juste » et le corail « faux » ne changent pas : ce sont des repères. Si ta couleur s'en approche trop, ils changent de ton pour rester distincts. « Comme Windows » suit le mode clair ou sombre du système."/>
+                                <Border Height="1" Background="{StaticResource GtDivider}"/>
+                                <!-- Lot 20: the update checks can be turned off (privacy). -->
+                                <StackPanel Spacing="6">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel>
+                                            <TextBlock Text="Vérifier les mises à jour" FontWeight="SemiBold" Foreground="{StaticResource GtTitle}"/>
+                                            <TextBlock Text="{Binding Updates.VersionText}" Classes="meta" FontSize="12"/>
+                                        </StackPanel>
+                                        <ToggleSwitch Grid.Column="1" Classes="interrupteur" IsChecked="{Binding Updates.CheckForUpdates}"
+                                                      AutomationProperties.Name="Vérifier les mises à jour" VerticalAlignment="Center"/>
+                                    </Grid>
+                                    <TextBlock Classes="meta" TextWrapping="Wrap" FontSize="12"
+                                               Text="Au lancement puis toutes les heures, l'appli demande au serveur guitar-teacher.cheapbutsmart.com s'il existe une version plus récente. Rien d'autre n'est envoyé."/>
+                                </StackPanel>
                             </StackPanel>
                         </Flyout>
                     </Button.Flyout>
@@ -165,6 +179,16 @@
                         <Ellipse Width="7" Height="7" Fill="{StaticResource GtNoteFausse}" VerticalAlignment="Center"/>
                         <TextBlock Text="Contributeur" FontSize="10.5" Foreground="{StaticResource GtNoteFausse}"/>
                     </StackPanel>
+                    <!-- Lot 20: a newer version, installed when the player clicks (never a forced restart). -->
+                    <Button Classes="principal" IsVisible="{Binding Updates.IsAvailable}" Command="{Binding Updates.InstallCommand}"
+                            HorizontalAlignment="Center" Padding="8,5" MinHeight="0" CornerRadius="10"
+                            ToolTip.Tip="Télécharge la nouvelle version, l'installe et relance l'appli">
+                        <TextBlock Text="{Binding Updates.UpdateText}" FontSize="11" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="76"/>
+                    </Button>
+                    <ProgressBar IsVisible="{Binding Updates.IsInstalling}" Value="{Binding Updates.Progress}" Minimum="0" Maximum="100"
+                                 Width="70" Height="4" MinHeight="0" HorizontalAlignment="Center"/>
+                    <TextBlock Text="{Binding Updates.VersionText}" FontSize="9.5" Foreground="{StaticResource GtFaint}" HorizontalAlignment="Center"
+                               ToolTip.Tip="{Binding Updates.Error}"/>
                     <TextBlock Text="{Binding CurrentViewId}" FontSize="8.5" Foreground="{StaticResource GtFaint}" HorizontalAlignment="Center" Opacity="0.7"/>
                 </StackPanel>
 
@@ -194,6 +218,18 @@
                         <StackPanel Spacing="6"><Path Classes="icone" Data="{StaticResource IconImport}"/><TextBlock Classes="nom" Text="Éditeur"/></StackPanel>
                     </Button>
                 </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- Lot 20: the privacy notice of the first start (installed copy only), answered once. -->
+        <Border DockPanel.Dock="Top" Classes="alerte" Margin="24,20,24,0" IsVisible="{Binding Updates.NoticeVisible}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Button Content="Ne pas vérifier" Command="{Binding Updates.DeclineUpdatesCommand}"/>
+                    <Button Classes="principal" Content="D'accord" Command="{Binding Updates.AcceptNoticeCommand}"/>
+                </StackPanel>
+                <TextBlock TextWrapping="Wrap" VerticalAlignment="Center"
+                           Text="Confidentialité : Guitar Teacher demande au lancement puis toutes les heures au serveur guitar-teacher.cheapbutsmart.com s'il existe une version plus récente. Rien d'autre n'est envoyé, sauf la partition que tu choisis de convertir, au service d'IA que tu as réglé. Tu peux couper la vérification ici ou plus tard (logo en haut à gauche)."/>
             </DockPanel>
         </Border>
 

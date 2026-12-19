@@ -3,6 +3,9 @@ using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
+using GuitarTeacher.App.Services;
+using GuitarTeacher.Core.Settings;
+using Velopack;
 
 namespace GuitarTeacher.App;
 
@@ -11,9 +14,21 @@ sealed class Program
     // Initialization code. Don't use any Avalonia, third-party APIs or any
     // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
     // yet and stuff might break.
+    /// <summary>Lot 20: the app's updates (Velopack), shared with the window.</summary>
+    public static IUpdateService Updates { get; } = new VelopackUpdateService();
+
+    /// <summary>The start-up check, when it ran: an update found here is installed before the window shows.</summary>
+    public static UpdateCheck? StartupCheck { get; private set; }
+
+    private static bool restartedByUpdate;
+
     [STAThread]
     public static void Main(string[] args)
     {
+        // Lot 20: first instruction. Velopack runs its install / update / uninstall hooks here and
+        // exits when the process was started for one of them.
+        VelopackApp.Build().OnRestarted(_ => restartedByUpdate = true).Run();
+
         // Lot 16: started by Claude Desktop as a local MCP server, relayed to the running app.
         // No window, no single-instance lock: the app itself may already be running.
         if (args.Contains(GuitarTeacher.App.Mcp.McpStdioBridge.Argument))
@@ -29,6 +44,11 @@ sealed class Program
             ShowRunningInstance();
             return;
         }
+        // Lot 20: the update at start-up, at most 5 s (a plain start of an installed copy only).
+        var updateSettings = new SettingsStore(SettingsStore.DefaultPath).Load().Updates;
+        if (StartupUpdate.ShouldCheck(args, restartedByUpdate, Updates.IsInstalled, updateSettings))
+            StartupCheck = StartupUpdate.CheckAsync(Updates, StartupUpdate.Timeout).GetAwaiter().GetResult();
+
         var builder = BuildAvaloniaApp();
 #if DEBUG
         // --show-appearance: popups drawn inside the window, so a window capture shows the picker.

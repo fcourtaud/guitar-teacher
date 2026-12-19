@@ -103,6 +103,9 @@ public sealed record AppSettings
     /// <summary>The vision model that converts a sheet (« Modèle d'IA » screen). Keys are never kept here.</summary>
     public AiSettings Ai { get; init; } = new();
 
+    /// <summary>Lot 20: updates checked on the publication server (can be turned off).</summary>
+    public UpdateSettings Updates { get; init; } = new();
+
     /// <summary>Lot 17: null until chosen once; then the installed copy's default no longer applies.</summary>
     public ContributorSettings? Contributor { get; init; }
 }
@@ -148,4 +151,17 @@ public sealed record AiSettings
     public string? RouterModel { get; init; }
 
     public string? AnthropicModel { get; init; }
+}
+
+/// <summary>
+/// Lot 20: the app asks the publication server whether a newer version exists, at start-up and
+/// every hour. Nothing else is sent. The player can turn it off; nothing is asked before the
+/// privacy notice has been read once.
+/// </summary>
+public sealed record UpdateSettings
+{
+    public bool CheckForUpdates { get; init; } = true;
+
+    /// <summary>The privacy notice (shown at the first start) has been read.</summary>
+    public bool NoticeSeen { get; init; }
 }

@@ -5,6 +5,8 @@
     <OutputType>WinExe</OutputType>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Lot 20: the published version comes from the release tag (-p:Version=X.Y.Z); this is a development build. -->
+    <Version>0.20.0</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -28,6 +30,8 @@
       <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
     </PackageReference>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <!-- Lot 20: installation without administrator rights, delta updates, shortcuts, uninstallation. -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.2.0" />
     <!-- Tablature rendering: alphaTab draws through alphaSkia (native Skia, Windows x64). -->
     <PackageReference Include="AlphaSkia" Version="4.0.157" />

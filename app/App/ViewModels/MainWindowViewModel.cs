@@ -119,6 +119,9 @@ public partial class MainWindowViewModel : ViewModelBase
     /// <summary>Lot 18: the base colour of the theme (the logo of the rail opens its picker).</summary>
     public AppearanceViewModel Appearance { get; set; } = new(null);
 
+    /// <summary>Lot 20: version, update button and privacy notice.</summary>
+    [ObservableProperty] private UpdatesViewModel updates = new(new NoUpdates(), null);
+
     /// <summary>Null when the engine could not be loaded.</summary>
     public AudioSetupViewModel? Audio { get; }
 
@@ -182,4 +185,15 @@ public partial class MainWindowViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsNotFullScreen));
         }
     }
+}
+
+/// <summary>The XAML previewer and the tests: never installed, never updated.</summary>
+internal sealed class NoUpdates : GuitarTeacher.App.Services.IUpdateService
+{
+    public bool IsInstalled => false;
+    public string CurrentVersion => GuitarTeacher.App.Services.VelopackUpdateService.AssemblyVersion;
+    public Task<GuitarTeacher.App.Services.UpdateCheck> CheckAsync(CancellationToken cancellation = default) =>
+        Task.FromResult(new GuitarTeacher.App.Services.UpdateCheck(GuitarTeacher.App.Services.UpdateState.Unavailable));
+    public Task DownloadAsync(Action<int>? progress, CancellationToken cancellation = default) => Task.CompletedTask;
+    public void ApplyAndRestart() { }
 }
