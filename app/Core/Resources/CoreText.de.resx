@@ -26,6 +26,12 @@
   <data name="GuitarSounds_Crunch" xml:space="preserve"><value>Crunch</value></data>
   <data name="GuitarSounds_Sature" xml:space="preserve"><value>Verzerrt</value></data>
   <data name="GuitarSounds_Solo" xml:space="preserve"><value>Solo</value></data>
+  <data name="NotesText_AccordInjouable" xml:space="preserve"><value>Takt {0}: Die Noten {1} lassen sich nicht zusammen spielen (eine Note pro Saite, Bünde nah genug beieinander).</value></data>
+  <data name="NotesText_AccordageIllisible" xml:space="preserve"><value>Stimmung „{0}“ nicht verstanden.</value></data>
+  <data name="NotesText_CordeImpossible" xml:space="preserve"><value>Takt {0}: Die Note {1} lässt sich nicht auf Saite {2} spielen.</value></data>
+  <data name="NotesText_IndicationInconnue" xml:space="preserve"><value>Takt {0}: Angabe „{1}“ bei der Note {2} nicht verstanden (s1 bis s{3} für die Saite, f0 bis f4 für den Finger, p1 bis p16 für die Lage („Lage 5“), tie für einen Haltebogen).</value></data>
+  <data name="NotesText_LiaisonSansNote" xml:space="preserve"><value>Takt {0}: Die gebundene Note {1} setzt keine Note gleicher Höhe direkt davor fort.</value></data>
+  <data name="NotesText_NoteHorsManche" xml:space="preserve"><value>Takt {0}: Die Note {1} lässt sich auf dieser Gitarre nicht spielen (zu tief oder zu hoch für die Stimmung).</value></data>
   <data name="Progress_DerniereSeanceTempoMorceauIl" xml:space="preserve"><value>Letzte Session mit {0} im Originaltempo: Das Stück sitzt.</value></data>
   <data name="Progress_DerniereSeanceTempoResteTempo" xml:space="preserve"><value>Letzte Session mit {0} bei {1} % Tempo. Bleib bei diesem Tempo, bis du über 90 % kommst, dann werde 10 % schneller.</value></data>
   <data name="Progress_DerniereSeanceTempoTuPeux" xml:space="preserve"><value>Letzte Session mit {0} bei {1} % Tempo: Du kannst auf {2} % gehen.</value></data>

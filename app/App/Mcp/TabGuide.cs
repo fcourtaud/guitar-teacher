@@ -44,10 +44,15 @@ public sealed class TabGuide
         Méthode :
         1. Lis la resource « {ConventionsUri} » (cordes, temps, durées, syntaxe alphaTex).
         2. read_pdf page 1 : le nombre de pages est indiqué. Relève titre, artiste, tempo, signature, accordage, capo.
-           Les numéros sur les lignes de tablature sont les cases ; la portée au-dessus donne le rythme.
-        3. new_tab avec ces réglages (set_metadata ensuite pour le capo), puis replace_measures par paquets de 4 à 8 mesures,
-           page après page (read_pdf page 2, 3…). Une mesure doit remplir sa signature, sinon le paquet est refusé : corrige et renvoie.
+           Avec une tablature : les numéros sur ses lignes sont les cases ; la portée au-dessus donne le rythme.
+           Sans tablature (notation classique seule) : lis les hauteurs, et laisse l'appli choisir cordes et cases
+           (write_measures_from_notes, format « notes » décrit dans la resource, section « Partition sans tablature »).
+        3. new_tab avec ces réglages (set_metadata ensuite pour le capo), puis par paquets de 4 à 8 mesures, page après page
+           (read_pdf page 2, 3…) : replace_measures avec une tablature, write_measures_from_notes sans tablature.
+           Une mesure doit remplir sa signature, sinon le paquet est refusé : corrige et renvoie.
         4. Après chaque paquet, render_measures sur ces mesures et compare à la page : notes, cordes, rythme, liaisons.
+           Sans tablature, compare les hauteurs et le rythme ; si le doigté calculé contredit un doigt ou une corde
+           imprimés, ajoute l'indication manquante (s5, f3, p5) et réécris le paquet.
         5. Reprises et fins alternatives : écris-les comme dans la partition, sans les déplier.
         6. validate, puis save. Dis à l'utilisateur ce qui reste incertain (mesure par mesure).
         7. Avec son accord, add_to_library : le morceau entre dans la bibliothèque et s'ouvre, prêt à jouer.

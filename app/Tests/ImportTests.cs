@@ -63,6 +63,49 @@ public sealed class TabImporterTests
     }
 
     [Fact]
+    public async Task AClassicalSheet_AnsweredAsNotes_GetsItsFingeringFromTheApp()
+    {
+        const string notes = """
+            \title "Valse inventée"
+            \tempo 100
+            \ts 3 4
+            :4 (C4{lr s5 f3} G4) A4{f2} B4 |
+            :2 (E3 B3 G4){d} |
+            """;
+        var transcriber = new ScriptedTranscriber($"Partition sans tablature :\n```notes\n{notes}\n```");
+        var result = await new TabImporter(transcriber).ImportAsync(Pdf);
+
+        Assert.True(result.Check.IsValid, result.Check.Error);
+        Assert.Equal(1, result.Attempts);
+        Assert.Contains(":4 (3.5{lr} 0.3) 2.3 0.2 |", result.AlphaTex);
+        Assert.Contains(":2 (0.6 2.5 0.3){d} |", result.AlphaTex);
+    }
+
+    [Fact]
+    public async Task UnplayableNotes_GoBackToTheModelAsNotes_WithTheReason()
+    {
+        var transcriber = new ScriptedTranscriber("```notes\n\\ts 3 4\n:2 C3{d} |\n```", "```notes\n\\ts 3 4\n:2 C4{d} |\n```");
+        var result = await new TabImporter(transcriber).ImportAsync(Pdf);
+
+        Assert.True(result.Check.IsValid, result.Check.Error);
+        Assert.Equal(2, result.Attempts);
+        var rejected = Assert.Single(transcriber.Calls[1]);
+        Assert.Equal(NotesText.Label, rejected.Format);
+        Assert.Contains("C3", rejected.Error);
+        string request = ClaudeTabTranscriber.Instruction(transcriber.Calls[1]);
+        Assert.Contains("```notes", request);
+        Assert.Contains("C3{d}", request);
+    }
+
+    [Fact]
+    public void ThePrompt_DescribesTheNotesFormat()
+    {
+        Assert.Contains("```notes", ClaudeTabTranscriber.SystemPrompt);
+        Assert.Contains("written", ClaudeTabTranscriber.SystemPrompt);
+        Assert.Contains("never `{h}`", ClaudeTabTranscriber.SystemPrompt);
+    }
+
+    [Fact]
     public async Task AfterThreeAttempts_TheLastAnswerIsKeptWithItsErrors()
     {
         var transcriber = new ScriptedTranscriber("```alphatex\n:4 0.5{zz\n```");

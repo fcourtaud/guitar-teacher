@@ -116,10 +116,25 @@ public sealed class ClaudeTabTranscriber : ITabTranscriber
     /// <summary>The request, with the last rejected answer and alphaTab's diagnostics when correcting.</summary>
     public static string Instruction(IReadOnlyList<TranscriptionAttempt> rejected)
     {
-        const string task = "Transcris cette partition (guitare, avec tablature) en alphaTex.";
+        const string task = "Transcris cette partition de guitare : en alphaTex si elle a une tablature, sinon au format « notes ».";
         if (rejected.Count == 0)
             return task;
         var last = rejected[^1];
+        if (last.Format == NotesText.Label)
+            return $"""
+                {task}
+
+                Une transcription précédente de cette partition au format « notes » ne se joue pas telle quelle :
+
+                ```notes
+                {last.AlphaTex.TrimEnd()}
+                ```
+
+                Problème signalé par l'appli :
+                {last.Error}
+
+                Vérifie ces notes sur la partition (hauteur, octave, altérations, indications de corde et de doigt), et réponds avec le texte « notes » complet corrigé.
+                """;
         return $"""
             {task}
 

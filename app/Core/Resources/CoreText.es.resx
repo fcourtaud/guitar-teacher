@@ -26,6 +26,12 @@
   <data name="GuitarSounds_Crunch" xml:space="preserve"><value>Crunch</value></data>
   <data name="GuitarSounds_Sature" xml:space="preserve"><value>Saturado</value></data>
   <data name="GuitarSounds_Solo" xml:space="preserve"><value>Solo</value></data>
+  <data name="NotesText_AccordInjouable" xml:space="preserve"><value>Compás {0}: las notas {1} no se pueden tocar juntas (una nota por cuerda, trastes bastante cercanos).</value></data>
+  <data name="NotesText_AccordageIllisible" xml:space="preserve"><value>Afinación «{0}» no entendida.</value></data>
+  <data name="NotesText_CordeImpossible" xml:space="preserve"><value>Compás {0}: la nota {1} no se puede tocar en la cuerda {2}.</value></data>
+  <data name="NotesText_IndicationInconnue" xml:space="preserve"><value>Compás {0}: indicación «{1}» no entendida en la nota {2} (s1 a s{3} para la cuerda, f0 a f4 para el dedo, p1 a p16 para la posición («traste 5»), tie para una ligadura).</value></data>
+  <data name="NotesText_LiaisonSansNote" xml:space="preserve"><value>Compás {0}: la nota ligada {1} no prolonga ninguna nota de la misma altura justo antes.</value></data>
+  <data name="NotesText_NoteHorsManche" xml:space="preserve"><value>Compás {0}: la nota {1} no se puede tocar en esta guitarra (demasiado grave o aguda para la afinación).</value></data>
   <data name="Progress_DerniereSeanceTempoMorceauIl" xml:space="preserve"><value>Última sesión con {0} al tempo de la canción: ya la dominas.</value></data>
   <data name="Progress_DerniereSeanceTempoResteTempo" xml:space="preserve"><value>Última sesión con {0} al {1} % del tempo. Sigue a este tempo hasta superar el 90 % y luego acelera un 10 %.</value></data>
   <data name="Progress_DerniereSeanceTempoTuPeux" xml:space="preserve"><value>Última sesión con {0} al {1} % del tempo: puedes subir al {2} %.</value></data>

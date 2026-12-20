@@ -70,6 +70,33 @@ L'éditeur de Guitar Teacher affiche une tablature en **alphaTex**. Les tools ag
   1. `new_tab(title, tempo=90, time_signature="4/4", tuning="standard")` ;
   2. `replace_measures(1, 1, ":4 (0.6 2.5 2.4) (0.6 2.5 2.4) (0.6 2.5 2.4) (0.6 2.5 2.4)")`.
 
+## Partition sans tablature : le format « notes »
+
+Pour une partition en notation classique seule (méthode de guitare classique, par exemple), ne choisis pas toi-même cordes et cases : écris les mesures au format « notes » avec `write_measures_from_notes`. L'appli place chaque note sur le manche, de façon toujours identique : première position et cordes à vide d'abord, la main bouge le moins possible, les indications de la partition sont respectées.
+
+Le format « notes » est l'alphaTex ci-dessus (durées, silences, accords entre parenthèses, `{d}`, barres de mesure, reprises, commentaires), mais chaque note s'écrit par sa **hauteur** au lieu de `case.corde` :
+
+- une lettre de A à G, un `#` ou un `b` facultatif, l'octave : `C4`, `F#4`, `Bb3`. C4 est le do écrit sur la première ligne supplémentaire sous la portée en clé de sol, G4 la 2e ligne de la portée ;
+- la hauteur **telle qu'écrite** : l'appli sait que la guitare sonne une octave plus bas ;
+- l'armure et les altérations appliquées (une altération vaut jusqu'à la fin de la mesure).
+
+Indications de la partition, entre accolades après la note :
+
+| Écrire | Pour |
+|---|---|
+| `C4{s5}` | corde imposée (numéro cerclé, imprimé ou ajouté au crayon) |
+| `A4{f2}` | doigt de la main gauche écrit à côté de la note (`f0` pour un 0) ; « 2 ou 1 » : le premier |
+| `C5{p5}` | « Case 5 » : main en 5e position (doigt 1 en case 5), à partir de cette note |
+| `G4{tie}` | liaison de prolongation : la note continue, sans être rejouée |
+| `C4{lr s5 f3}` | plusieurs indications, et les effets habituels (`lr`) |
+
+- Ignore les lettres de main droite (p, i, m, a) et les pointillés après un doigt (doigt guide).
+- **Deux voix sur la portée** (basses hampes en bas, mélodie hampes en haut) : l'appli ne lit qu'une voix. À chaque instant où une note commence, écris un temps avec toutes les notes qui commencent alors (accord entre parenthèses), d'une durée qui va jusqu'au prochain départ de note. Une note qui sonne encore n'est pas réécrite ; ajoute `lr` à la basse qui tient sous la mélodie : `:4 (C4{lr s5 f3} G4) A4{f2} B4`.
+- Les grandes courbes au-dessus de notes différentes sont des phrasés : rien à écrire, jamais `{h}`.
+- Les annotations au crayon (noms de notes, croix, ratures) ne font pas partie de la partition. Seuls les numéros de corde cerclés comptent. En cas de doute, écris la note imprimée et signale-le.
+- Signature `C` : `\ts 4 4`. D.C. al Fine, Fine, Coda : déplie les mesures dans l'ordre joué et signale-le. Swing : croches écrites droites, signale-le. Accords arpégés : accord normal. Notes « x » frappées au pouce : un silence, signalé. Pièces en duo : seulement la partie de l'élève.
+- Si l'appli refuse une note (hors du manche, corde impossible, accord injouable), relis-la sur la partition : c'est le plus souvent une octave ou une altération mal lue.
+
 ## Grille d'accords et réglages
 
 - La grille en haut de la partition liste les accords définis (`get_tab_info`, champ `chords`). Les cases s'écrivent de la corde 1 (mi aigu) à la 6, « x » pour une corde non jouée.

@@ -253,6 +253,47 @@ public sealed class McpTests : IDisposable
         Assert.Contains("4 mesure(s)", Assert.IsType<TextContentBlock>(refused.Content[0]).Text);
     }
 
+    [Fact]
+    public async Task OverHttp_AClassicalSheetReadAsNotes_GetsItsFingeringFromTheApp()
+    {
+        int port = FreePort();
+        var editor = NewEditor();
+        await using var host = await McpServerHost.StartAsync(port, new TabTools(editor, new InlineUi()),
+                                                              new PracticeTools(new SongViewModel(null, () => true), new InlineUi()));
+        await using var client = await McpClient.CreateAsync(new HttpClientTransport(new HttpClientTransportOptions
+        {
+            Endpoint = new Uri(host.Address),
+            TransportMode = HttpTransportMode.StreamableHttp,
+        }));
+        Assert.Contains("write_measures_from_notes", (await client.ListToolsAsync()).Select(t => t.Name));
+        var conventions = await client.ReadResourceAsync(TabGuide.ConventionsUri);
+        Assert.Contains("format « notes »", Assert.IsType<TextResourceContents>(conventions.Contents[0]).Text);
+        var prompt = await client.GetPromptAsync("importer_pdf", new Dictionary<string, object?> { ["path"] = "C:\\partition.pdf" });
+        Assert.Contains("write_measures_from_notes", Assert.IsType<TextContentBlock>(prompt.Messages[0].Content).Text);
+
+        // An invented waltz in 3/4: a held bass under a melody, then a chord.
+        await Call(client, "new_tab", new() { ["title"] = "Valse", ["tempo"] = 100, ["time_signature"] = "3/4", ["tuning"] = "standard" });
+        string diff = await Call(client, "write_measures_from_notes", new()
+        {
+            ["from"] = 1,
+            ["to"] = 1,
+            ["notes"] = ":4 (C4{lr s5 f3} G4) A4{f2} B4 | :2 (E3 B3 G4){d}",
+        });
+        Assert.Contains("3.5", diff);
+        string json = await Call(client, "get_measures", new() { ["from"] = 1, ["to"] = 2 });
+        using var parsed = JsonDocument.Parse(json);
+        var measures = parsed.RootElement.GetProperty("measures").EnumerateArray().ToList();
+        Assert.Equal(":4 (3.5{lr} 0.3) 2.3 0.2", measures[0].GetProperty("alphaTex").GetString()!.Replace("\\ts (3 4) \\tempo 100 ", ""));
+        Assert.Equal(":2 (0.6 2.5 0.3){d}", measures[1].GetProperty("alphaTex").GetString());
+
+        // A note out of the neck: refused with the bar and the note, nothing changes.
+        string before = editor.AlphaTex;
+        var refused = await client.CallToolAsync("write_measures_from_notes", new Dictionary<string, object?> { ["from"] = 2, ["to"] = 2, ["notes"] = ":2 C3{d}" });
+        Assert.True(refused.IsError);
+        Assert.Contains("C3", Assert.IsType<TextContentBlock>(refused.Content[0]).Text);
+        Assert.Equal(before, editor.AlphaTex);
+    }
+
     private PracticeTools OpenSong(out SongViewModel song)
     {
         song = new SongViewModel(null, () => true);

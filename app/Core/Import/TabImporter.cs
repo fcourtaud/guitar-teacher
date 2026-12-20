@@ -25,8 +25,14 @@ public sealed record ImportDocument(string Path, byte[] Bytes, string MediaType)
     public IReadOnlyList<byte[]> PageImages { get; init; } = [];
 }
 
-/// <summary>An alphaTex answer that alphaTab rejected, with alphaTab's diagnostics.</summary>
-public sealed record TranscriptionAttempt(string AlphaTex, string Error);
+/// <summary>
+/// An answer that could not be read, with the diagnostics: alphaTex rejected by alphaTab, or (lot 24)
+/// a « notes » text (<see cref="NotesText"/>) whose notes could not be placed on the neck.
+/// </summary>
+public sealed record TranscriptionAttempt(string AlphaTex, string Error, string Format = TranscriptionAttempt.AlphaTexFormat)
+{
+    public const string AlphaTexFormat = "alphatex";
+}
 
 /// <summary>Turns a sheet into alphaTex (a vision model). Returns the model's answer as is.</summary>
 public interface ITabTranscriber
@@ -55,7 +61,23 @@ public sealed class TabImporter(ITabTranscriber transcriber, int maxAttempts = 3
         {
             progress?.Report(attempt == 1 ? CoreText.TabImporter_LecturePartitionModele : Lang.F(CoreText.TabImporter_CorrectionErreursSyntaxeEssai, attempt));
             string answer = await transcriber.TranscribeAsync(document, rejected, cancellation).ConfigureAwait(false);
-            string alphaTex = ExtractAlphaTex(answer);
+            var (block, format) = ExtractBlock(answer);
+            string alphaTex = block;
+            if (format == NotesText.Label || (format is null && NotesText.HasPitches(block)))
+            {
+                // Lot 24: standard notation read as pitches; the app chooses strings and frets.
+                try
+                {
+                    alphaTex = NotesText.ToAlphaTex(block);
+                }
+                catch (NotesTextException ex)
+                {
+                    if (attempt >= maxAttempts)
+                        return new ImportResult(block, new AlphaTexCheckResult(null, ex.Message), attempt);
+                    rejected.Add(new TranscriptionAttempt(block, ex.Message, NotesText.Label));
+                    continue;
+                }
+            }
             var check = await Task.Run(() => AlphaTexCheck.Check(alphaTex, Path.ChangeExtension(document.Path, ".tex")), cancellation)
                                   .ConfigureAwait(false);
             if (check.IsValid || attempt >= maxAttempts)
@@ -64,13 +86,19 @@ public sealed class TabImporter(ITabTranscriber transcriber, int maxAttempts = 3
         }
     }
 
-    private static readonly Regex Fence = new(@"```[ \t]*(?:alphatex|tex)?[ \t]*\r?\n(.*?)```", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+    private static readonly Regex Fence = new(@"```[ \t]*(alphatex|tex|notes)?[ \t]*\r?\n(.*?)```", RegexOptions.Singleline | RegexOptions.IgnoreCase);
 
     /// <summary>The last fenced block of the answer, or the whole answer when it has none.</summary>
-    public static string ExtractAlphaTex(string answer)
+    public static string ExtractAlphaTex(string answer) => ExtractBlock(answer).Text;
+
+    /// <summary>The last fenced block and its label (« alphatex », « notes »; null when none).</summary>
+    public static (string Text, string? Format) ExtractBlock(string answer)
     {
         var matches = Fence.Matches(answer);
-        string text = matches.Count > 0 ? matches[^1].Groups[1].Value : answer;
-        return text.Trim() + Environment.NewLine;
+        if (matches.Count == 0)
+            return (answer.Trim() + Environment.NewLine, null);
+        var last = matches[^1];
+        string? label = last.Groups[1].Success ? last.Groups[1].Value.ToLowerInvariant() : null;
+        return (last.Groups[2].Value.Trim() + Environment.NewLine, label == "tex" ? TranscriptionAttempt.AlphaTexFormat : label);
     }
 }

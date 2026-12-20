@@ -26,6 +26,12 @@
   <data name="GuitarSounds_Crunch" xml:space="preserve"><value>Crunch</value></data>
   <data name="GuitarSounds_Sature" xml:space="preserve"><value>Distorted</value></data>
   <data name="GuitarSounds_Solo" xml:space="preserve"><value>Lead</value></data>
+  <data name="NotesText_AccordInjouable" xml:space="preserve"><value>Bar {0}: the notes {1} cannot be played together (one note per string, frets close enough).</value></data>
+  <data name="NotesText_AccordageIllisible" xml:space="preserve"><value>Tuning “{0}” not understood.</value></data>
+  <data name="NotesText_CordeImpossible" xml:space="preserve"><value>Bar {0}: the note {1} cannot be played on string {2}.</value></data>
+  <data name="NotesText_IndicationInconnue" xml:space="preserve"><value>Bar {0}: hint “{1}” not understood on the note {2} (s1 to s{3} for the string, f0 to f4 for the finger, p1 to p16 for the position (“case 5”), tie for a tie).</value></data>
+  <data name="NotesText_LiaisonSansNote" xml:space="preserve"><value>Bar {0}: the tied note {1} does not continue a note of the same pitch just before.</value></data>
+  <data name="NotesText_NoteHorsManche" xml:space="preserve"><value>Bar {0}: the note {1} cannot be played on this guitar (too low or too high for the tuning).</value></data>
   <data name="Progress_DerniereSeanceTempoMorceauIl" xml:space="preserve"><value>Last session at {0} at the song's tempo: you've got it.</value></data>
   <data name="Progress_DerniereSeanceTempoResteTempo" xml:space="preserve"><value>Last session at {0} at {1} % tempo. Stay at this tempo until you pass 90 %, then speed up by 10 %.</value></data>
   <data name="Progress_DerniereSeanceTempoTuPeux" xml:space="preserve"><value>Last session at {0} at {1} % tempo: you can go up to {2} %.</value></data>

@@ -26,6 +26,12 @@
   <data name="GuitarSounds_Crunch" xml:space="preserve"><value>Crunch</value></data>
   <data name="GuitarSounds_Sature" xml:space="preserve"><value>Saturé</value></data>
   <data name="GuitarSounds_Solo" xml:space="preserve"><value>Solo</value></data>
+  <data name="NotesText_AccordInjouable" xml:space="preserve"><value>Mesure {0} : les notes {1} ne se jouent pas ensemble (une note par corde, des cases assez proches).</value></data>
+  <data name="NotesText_AccordageIllisible" xml:space="preserve"><value>Accordage « {0} » non compris.</value></data>
+  <data name="NotesText_CordeImpossible" xml:space="preserve"><value>Mesure {0} : la note {1} ne se joue pas sur la corde {2}.</value></data>
+  <data name="NotesText_IndicationInconnue" xml:space="preserve"><value>Mesure {0} : indication « {1} » non comprise sur la note {2} (s1 à s{3} pour la corde, f0 à f4 pour le doigt, p1 à p16 pour la position (« case 5 »), tie pour une liaison).</value></data>
+  <data name="NotesText_LiaisonSansNote" xml:space="preserve"><value>Mesure {0} : la note liée {1} ne prolonge aucune note de même hauteur juste avant.</value></data>
+  <data name="NotesText_NoteHorsManche" xml:space="preserve"><value>Mesure {0} : la note {1} ne se joue pas sur cette guitare (trop grave ou trop aiguë pour l'accordage).</value></data>
   <data name="Progress_DerniereSeanceTempoMorceauIl" xml:space="preserve"><value>Dernière séance à {0} au tempo du morceau : il est en place.</value></data>
   <data name="Progress_DerniereSeanceTempoResteTempo" xml:space="preserve"><value>Dernière séance à {0} au tempo {1} %. Reste à ce tempo jusqu'à dépasser 90 %, puis accélère de 10 %.</value></data>
   <data name="Progress_DerniereSeanceTempoTuPeux" xml:space="preserve"><value>Dernière séance à {0} au tempo {1} % : tu peux monter à {2} %.</value></data>

@@ -4,6 +4,7 @@ using Avalonia.Threading;
 using GuitarTeacher.App.Services;
 using GuitarTeacher.App.ViewModels;
 using GuitarTeacher.Core.Editing;
+using GuitarTeacher.Core.Import;
 using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
@@ -90,6 +91,27 @@ public sealed class TabTools(ImportViewModel editor, IUiInvoker ui, Action? show
         [Description("Dernière mesure remplacée (incluse)")] int to,
         [Description("Les nouvelles mesures en alphaTex, par exemple « :4 0.6 2.6 3.6 0.5 | :2 (0.6 2.5 2.4) r »")] string alphatex) =>
         Edit(text => TabEditor.ReplaceMeasures(text, from, to, alphatex));
+
+    [McpServerTool(Name = "write_measures_from_notes", Destructive = true, Title = "Écrire des mesures depuis des notes")]
+    [Description("Pour une partition sans tablature (notation classique) : remplace les mesures from à to par des mesures au format « notes ». C'est l'alphaTex de replace_measures, mais chaque note est donnée par sa hauteur telle qu'écrite en clé de sol (C4, F#4, Bb3 ; armure et altérations appliquées), avec si besoin, entre accolades après la note : s5 (corde cerclée), f3 (doigt de la main gauche, f0 pour un 0), p5 (« Case 5 »), tie (liaison de prolongation). L'appli choisit la corde et la case de chaque note (première position et cordes à vide d'abord, en respectant les indications ; la guitare sonne une octave plus bas que l'écrit), selon l'accordage et le capo de la tablature, puis écrit comme replace_measures. Voir la resource « conventions ». Rend le diff : relire le doigté obtenu.")]
+    public Task<string> WriteMeasuresFromNotes(
+        [Description("Première mesure remplacée (à partir de 1)")] int from,
+        [Description("Dernière mesure remplacée (incluse)")] int to,
+        [Description("Les nouvelles mesures au format « notes », par exemple « :4 (C4{lr s5 f3} G4) A4{f2} B4 | :2 (E3 B3 G4){d} »")] string notes) =>
+        Edit(text =>
+        {
+            var staff = TabDocument.Load(text).Staff;
+            string alphaTex;
+            try
+            {
+                alphaTex = NotesText.ToAlphaTex(notes, staff.Tuning.Select(m => (int)m).ToList(), (int)staff.Capo);
+            }
+            catch (NotesTextException ex)
+            {
+                throw new TabEditException(ex.Message);
+            }
+            return TabEditor.ReplaceMeasures(text, from, to, alphaTex);
+        });
 
     [McpServerTool(Name = "set_chord", Destructive = false, Title = "Schéma d'accord")]
     [Description("Change le schéma d'un accord de la grille en haut de la partition (ou l'ajoute si ce nom n'existe pas). get_tab_info liste les accords définis. Le nom est celui écrit sur les temps ({ch \"Em\"}). Rend le diff.")]
