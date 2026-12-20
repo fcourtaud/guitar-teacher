@@ -33,6 +33,9 @@ nav.site a{color:var(--label)}nav.site a.cta{color:var(--accent);font-weight:600
 .bande{background:var(--carte);border-top:1px solid var(--trait);border-bottom:1px solid var(--trait)}
 section.bloc{padding:64px 0;display:flex;flex-direction:column;gap:28px}
 section.bloc h2{font-size:34px}
+.genese{max-width:780px;display:flex;flex-direction:column;gap:14px}
+.genese h3{font-size:22px;margin-top:12px}
+.genese p{margin:0}
 .grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .carte{display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:18px;background:var(--carte-haute);border:1px solid var(--trait)}
 .carte .icone{width:40px;height:40px;border-radius:12px;background:var(--info);color:var(--accent);display:flex;align-items:center;justify-content:center}

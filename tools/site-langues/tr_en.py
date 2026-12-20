@@ -150,7 +150,7 @@ PAGES = {
 </ul>
 <h2>Sending your sessions</h2>
 <p><b>By hand:</b> Audio screen › Tools › “Export for the developer…” writes a zip file to your Desktop, which you pass on yourself if you wish, for example by attaching it to an issue on <a href="https://github.com/fcourtaud/guitar-teacher/issues">GitHub</a>.</p>
-<p><b>Automatically:</b> if the developer gave you a <b>contributor code</b>, paste it in Audio screen › Tools › “Contributor code”, click “Save” then “Test”, and tick “Send my sessions to the developer automatically”.</p>
+<p><b>Automatically:</b> if the developer gave you a <b>contributor code</b>, paste it in Audio screen › Tools › “Contributor code”, click “Save” then “Test”, and tick “Send my sessions to the developer automatically”. To ask for a code, free of charge, write to <a href="mailto:guitar-teacher@cheapbutsmart.com">guitar-teacher@cheapbutsmart.com</a> with a few words about your level, what you play and your gear.</p>
 <ul>
 <li>Each session goes by itself a few seconds after it ends, and never while you are playing. Without a connection, it goes later.</li>
 <li>The code is kept in Windows Credential Manager, not in a file.</li>
@@ -435,6 +435,17 @@ HOME = '''<div class="wrap">
 <li><span class="n">2</span><span><b>Open a song</b><span>A Guitar Pro file, a text tab, or a PDF sheet transcribed by an AI model.</span></span></li>
 <li><span class="n">3</span><span><b>Play</b><span>Slowly at first, looping the hard passage, then at tempo.</span></span></li>
   </ol>
+</section>
+
+<section class="bloc" id="pourquoi">
+  <h2>Why this app?</h2>
+  <div class="genese">
+<p>I was looking for a free tool to practise guitar at home: one that would make it easy to take up the pieces my teacher gives me, and to work on them again between two lessons, knowing what goes well and what doesn't. I didn't find one, so I built it.</p>
+<p>Guitar Teacher is a modest tool. It grows with the needs I meet every day as I learn. It is free, is not meant to become paid, and has a single aim: to be useful to the guitar community. If you are a guitar teacher, I would be very glad to see you use it with your students.</p>
+<h3>Contributing</h3>
+<p>All feedback is welcome on the <a href="https://github.com/fcourtaud/guitar-teacher">project's GitHub page</a>: a bug, an idea, a song that doesn't come out right.</p>
+<p>Above all, I am looking for highly skilled guitarists to improve the detection engine, the trickiest part of the project. While playing, they spot what the app hears wrong: a right note counted as wrong, or the other way round. Their sessions, sent with a contributor code, then help me fix the detection. The code is free, like everything else: to ask for one, write to <a href="mailto:guitar-teacher@cheapbutsmart.com">guitar-teacher@cheapbutsmart.com</a> with a few words about your level, what you play and your gear.</p>
+  </div>
 </section>
 
 <section id="telecharger" class="telecharger">

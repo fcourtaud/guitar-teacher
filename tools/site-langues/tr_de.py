@@ -150,7 +150,7 @@ PAGES = {
 </ul>
 <h2>Deine Sessions übermitteln</h2>
 <p><b>Von Hand:</b> Bildschirm Audio › Werkzeuge › „Für den Entwickler exportieren…“ legt eine ZIP-Datei auf deinem Desktop an, die du selbst weitergibst, wenn du möchtest, zum Beispiel als Anhang an einem Issue auf <a href="https://github.com/fcourtaud/guitar-teacher/issues">GitHub</a>.</p>
-<p><b>Automatisch:</b> Wenn dir der Entwickler einen <b>Mitwirkenden-Code</b> gegeben hat, füg ihn unter Bildschirm Audio › Werkzeuge › „Mitwirkenden-Code“ ein, klick auf „Speichern“ und dann „Testen“, und kreuz „Meine Sessions automatisch an den Entwickler senden“ an.</p>
+<p><b>Automatisch:</b> Wenn dir der Entwickler einen <b>Mitwirkenden-Code</b> gegeben hat, füg ihn unter Bildschirm Audio › Werkzeuge › „Mitwirkenden-Code“ ein, klick auf „Speichern“ und dann „Testen“, und kreuz „Meine Sessions automatisch an den Entwickler senden“ an. Um einen Code zu bekommen (kostenlos), schreib an <a href="mailto:guitar-teacher@cheapbutsmart.com">guitar-teacher@cheapbutsmart.com</a> und sag in ein paar Worten, wie gut du spielst, was du spielst und welches Material du hast.</p>
 <ul>
 <li>Jede Session geht ein paar Sekunden nach ihrem Ende von selbst los, nie während du spielst. Ohne Verbindung geht sie später.</li>
 <li>Der Code liegt in der Windows-Anmeldeinformationsverwaltung, nicht in einer Datei.</li>
@@ -435,6 +435,17 @@ HOME = '''<div class="wrap">
 <li><span class="n">2</span><span><b>Öffne ein Stück</b><span>Eine Guitar-Pro-Datei, eine Tabulatur als Text oder PDF-Noten, die ein KI-Modell überträgt.</span></span></li>
 <li><span class="n">3</span><span><b>Spiel</b><span>Erst langsam, mit der schwierigen Stelle als Schleife, dann im Tempo.</span></span></li>
   </ol>
+</section>
+
+<section class="bloc" id="pourquoi">
+  <h2>Warum diese App?</h2>
+  <div class="genese">
+<p>Ich suchte ein kostenloses Werkzeug, um zu Hause Gitarre zu üben: eines, mit dem ich die Stücke meines Lehrers leicht übernehmen und zwischen zwei Stunden weiter üben kann, mit dem Wissen, was klappt und wo es hakt. Ich habe keines gefunden, also habe ich es gebaut.</p>
+<p>Guitar Teacher ist ein bescheidenes Werkzeug. Es wächst mit den Bedürfnissen, die mir beim Lernen jeden Tag begegnen. Es ist kostenlos, soll nicht kostenpflichtig werden und hat nur ein Ziel: der Gitarren-Community zu nützen. Wenn du Gitarrenlehrer bist, freue ich mich sehr, wenn du es mit deinen Schülern nutzt.</p>
+<h3>Mitmachen</h3>
+<p>Jede Rückmeldung ist willkommen, auf der <a href="https://github.com/fcourtaud/guitar-teacher">GitHub-Seite des Projekts</a>: ein Fehler, eine Idee, ein Stück, das nicht richtig läuft.</p>
+<p>Vor allem suche ich sehr gute Gitarristen, um die Erkennung weiterzubringen, den schwierigsten Teil des Projekts. Beim Spielen bemerken sie, was die App falsch hört: einen richtigen Ton, der als falsch gezählt wird, oder umgekehrt. Ihre Sessions, mit einem Mitwirkenden-Code gesendet, helfen mir dann, die Erkennung zu verbessern. Der Code ist kostenlos, wie alles andere: Um einen zu bekommen, schreib an <a href="mailto:guitar-teacher@cheapbutsmart.com">guitar-teacher@cheapbutsmart.com</a> und sag in ein paar Worten, wie gut du spielst, was du spielst und welches Material du hast.</p>
+  </div>
 </section>
 
 <section id="telecharger" class="telecharger">
