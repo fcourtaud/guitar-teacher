@@ -279,6 +279,26 @@
                             <Border Classes="conseil" IsVisible="{Binding Advice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                                 <TextBlock Text="{Binding Advice}"/>
                             </Border>
+                            <!-- Lot 27: how a loop got better from one day to the next. -->
+                            <StackPanel Spacing="4" IsVisible="{Binding Loops.Count}">
+                                <TextBlock Classes="section" Text="{x:Static r:Ui.Laps_HistoriqueTitre}" ToolTip.Tip="{x:Static r:Ui.Laps_HistoriqueAide}"/>
+                                <ItemsControl ItemsSource="{Binding Loops}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><StackPanel Spacing="4"/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:HistoryViewModel+LoopTrendLine">
+                                            <StackPanel Spacing="1">
+                                                <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Right" Classes="meta" Text="{Binding Change}" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="{StaticResource GtTitle}"/>
+                                                </DockPanel>
+                                                <TextBlock Classes="meta" Text="{Binding DaysText}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
                         </StackPanel>
 
                         <StackPanel Grid.Column="1" Spacing="6">

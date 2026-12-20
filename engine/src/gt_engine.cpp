@@ -317,6 +317,25 @@ int gt_set_guide_samples (const GtGuideSample* samples, int count)
     });
 }
 
+int gt_set_voice_clips (const GtVoiceClip* clips, int count)
+{
+    return guarded ([&]() -> int
+    {
+        if (engine == nullptr)
+            return fail (GT_ERR_NOT_INITIALISED, "gt_init has not been called.");
+        if (count < 0 || (count > 0 && clips == nullptr))
+            return fail (GT_ERR_INVALID_ARGUMENT, "Invalid voice clip list.");
+        engine->setVoiceClips (clips, count);
+        return GT_OK;
+    });
+}
+
+void gt_play_voice_clip (int index)
+{
+    if (engine != nullptr)
+        engine->playVoiceClip (index);
+}
+
 void gt_set_latency_compensation (double seconds)
 {
     if (engine != nullptr)

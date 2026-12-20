@@ -89,6 +89,15 @@ public partial class HistoryViewModel : ViewModelBase
         public string Counts { get; init; } = "";
     }
 
+    /// <summary>Lot 27: a loop of the song and its days (« Mesures 1 à 4 », « 20 déc. : 50 % (6 tours, 80 %) »…).</summary>
+    public sealed record LoopTrendLine(string Title, IReadOnlyList<string> Days, string Change, bool IsBetter)
+    {
+        public string DaysText => string.Join(" · ", Days);
+    }
+
+    /// <summary>Lot 27: the loops of the selected song, the most recently played first.</summary>
+    public ObservableCollection<LoopTrendLine> Loops { get; } = [];
+
     public ObservableCollection<SongLine> Songs { get; } = [];
 
     /// <summary>The songs of the history, page by page.</summary>
@@ -243,6 +252,7 @@ public partial class HistoryViewModel : ViewModelBase
         WorstBars.Clear();
         Worst.Clear();
         Chart.Clear();
+        Loops.Clear();
         Scores = [];
         Summary = "";
         Advice = "";
@@ -270,6 +280,16 @@ public partial class HistoryViewModel : ViewModelBase
                 Worst.Add(new WorstLine(bar.Bar, Lang.F(Ui.Common_MesureN, bar.Bar), Progress.Describe(bar),
                                         100.0 * wrong / total, 100.0 * timing / total, 100.0 * notHeard / total) { Counts = Describe(bar) });
             }
+
+            foreach (var trend in LoopProgress.Trends(sessions, maxLoops: 2, maxDays: 4))
+                Loops.Add(new LoopTrendLine(
+                    trend.FromBeat is { } fromBeat
+                        ? Lang.F(Ui.Laps_BouclePoints, trend.FromBar, fromBeat, trend.ToBar, trend.ToBeat)
+                        : Lang.F(Ui.Laps_BoucleMesures, trend.FromBar, trend.ToBar),
+                    trend.Days.Select(d => Lang.F(d.Laps > 1 ? Ui.Laps_JourBoucle : Ui.Laps_JourBoucleUn,
+                                                  LibraryViewModel.ShortDate(d.Day), d.Average, d.Laps, d.TempoPercent)).ToList(),
+                    trend.Days.Count > 1 ? Lang.F(Ui.Laps_Progression, Math.Round(trend.Change)) : "",
+                    trend.Change > 0));
 
             if (sessions.Count > 0)
                 Advice = Progress.TempoAdvice(sessions[^1]);
@@ -301,13 +321,24 @@ public partial class HistoryViewModel : ViewModelBase
             Lang.F(Ui.HistoryVm_JustesFaussesDecaleesOublieesTrop, s.Correct, s.Wrong, s.Timing, s.Missed, s.Extra)
             + (s.Incomplete > 0 ? Lang.F(Ui.HistoryVm_AccordsIncomplets, s.Incomplete) : "")
             + (s.LoopFromBar is { } from ? Lang.F(Ui.HistoryVm_BoucleDe, from, s.LoopToBar) : "")
-            + (s.WaitMode ? Ui.HistoryVm_ModeAttente : ""))
+            + (s.WaitMode ? Ui.HistoryVm_ModeAttente : "")
+            + LapsText(s))
         {
             Song = song,
             SongPath = path,
             Mode = s.WaitMode ? Ui.HistoryVm_Attente : Ui.HistoryVm_Rythme,
             IsReady = s.Score >= Progress.ReadyScore,
         };
+
+    /// <summary>Lot 27: « · tours : 50 → 60 → 75 % » (the complete laps of the session, the last eight).</summary>
+    internal static string LapsText(SessionRecord s)
+    {
+        var complete = s.Laps.Where(l => l.Complete).Select(l => l.Score.ToString("0", French)).ToList();
+        if (complete.Count == 0)
+            return "";
+        string list = (complete.Count > 8 ? "… → " : "") + string.Join(" → ", complete.TakeLast(8)) + " %";
+        return Lang.F(Ui.Laps_SeanceTours, list);
+    }
 
     private static string Capitalize(string text) => text.Length == 0 ? text : char.ToUpper(text[0], French) + text[1..];
 

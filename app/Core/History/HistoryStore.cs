@@ -29,6 +29,9 @@ public sealed record SessionRecord
     public int? LastBar { get; init; }
 
     public IReadOnlyList<FaultRecord> Faults { get; init; } = [];
+
+    /// <summary>Lot 27: the laps of the practice loop played in this session (empty without a loop).</summary>
+    public IReadOnlyList<LapRecord> Laps { get; init; } = [];
 }
 
 /// <summary>One fault of a session: the expected event (or -1 for an extra), its bar, kind and offsets.</summary>
@@ -153,6 +156,22 @@ public sealed partial class HistoryStore : IHistory, ISongLibrary, ILibraryShelv
             Execute(db, "ALTER TABLE sessions ADD COLUMN last_bar INTEGER;");
         // Lot 25: tags and collections, in tables of their own (nothing changes in the older ones).
         CreateShelves(db);
+        // Lot 27: the laps of a loop, in a table of their own (nothing changes in the older ones).
+        Execute(db, """
+            CREATE TABLE IF NOT EXISTS laps (
+                id INTEGER PRIMARY KEY,
+                session_id INTEGER NOT NULL REFERENCES sessions(id),
+                number INTEGER NOT NULL,
+                complete INTEGER NOT NULL,
+                score REAL NOT NULL,
+                correct INTEGER NOT NULL, judged INTEGER NOT NULL, wrong INTEGER NOT NULL, timing INTEGER NOT NULL,
+                missed INTEGER NOT NULL, extra INTEGER NOT NULL, incomplete INTEGER NOT NULL,
+                tempo_percent INTEGER NOT NULL,
+                wait_mode INTEGER NOT NULL,
+                loop_start_s REAL NOT NULL, loop_end_s REAL NOT NULL,
+                from_bar INTEGER NOT NULL, to_bar INTEGER NOT NULL, from_beat INTEGER, to_beat INTEGER);
+            CREATE INDEX IF NOT EXISTS laps_session ON laps(session_id);
+            """);
     }
 
     private static readonly (string Name, string Type)[] LibraryColumns =
@@ -334,6 +353,7 @@ public sealed partial class HistoryStore : IHistory, ISongLibrary, ILibraryShelv
                      "DELETE FROM song_tags WHERE song_id = $id;",
                      "DELETE FROM collection_songs WHERE song_id = $id;",
                      "DELETE FROM faults WHERE session_id IN (SELECT id FROM sessions WHERE song_id = $id);",
+                     "DELETE FROM laps WHERE session_id IN (SELECT id FROM sessions WHERE song_id = $id);",
                      "DELETE FROM sessions WHERE song_id = $id;",
                      "DELETE FROM songs WHERE id = $id;",
                  })
@@ -439,6 +459,22 @@ public sealed partial class HistoryStore : IHistory, ISongLibrary, ILibraryShelv
             fault.Transaction = transaction;
             fault.ExecuteNonQuery();
         }
+        foreach (var l in s.Laps)
+        {
+            using var lap = Command(db, """
+                INSERT INTO laps(session_id, number, complete, score, correct, judged, wrong, timing, missed, extra, incomplete,
+                                 tempo_percent, wait_mode, loop_start_s, loop_end_s, from_bar, to_bar, from_beat, to_beat)
+                VALUES ($session, $number, $complete, $score, $correct, $judged, $wrong, $timing, $missed, $extra, $incomplete,
+                        $tempo, $wait, $start, $end, $fromBar, $toBar, $fromBeat, $toBeat);
+                """,
+                ("$session", id), ("$number", l.Number), ("$complete", l.Complete ? 1 : 0), ("$score", l.Score),
+                ("$correct", l.Correct), ("$judged", l.Judged), ("$wrong", l.Wrong), ("$timing", l.Timing), ("$missed", l.Missed),
+                ("$extra", l.Extra), ("$incomplete", l.Incomplete), ("$tempo", l.TempoPercent), ("$wait", l.WaitMode ? 1 : 0),
+                ("$start", l.LoopStart), ("$end", l.LoopEnd), ("$fromBar", l.FromBar), ("$toBar", l.ToBar),
+                ("$fromBeat", (object?)l.FromBeat ?? DBNull.Value), ("$toBeat", (object?)l.ToBeat ?? DBNull.Value));
+            lap.Transaction = transaction;
+            lap.ExecuteNonQuery();
+        }
         transaction.Commit();
         return id;
     }
@@ -481,7 +517,33 @@ public sealed partial class HistoryStore : IHistory, ISongLibrary, ILibraryShelv
                 Wrong = r.GetInt32(10), Timing = r.GetInt32(11), Missed = r.GetInt32(12), Extra = r.GetInt32(13),
                 Incomplete = r.GetInt32(14), LastBar = r.IsDBNull(15) ? null : r.GetInt32(15),
             });
-        return list;
+        r.Close();
+        if (list.Count == 0)
+            return list;
+        // Lot 27: the laps of the loop, attached to their sessions.
+        var laps = new Dictionary<long, List<LapRecord>>();
+        using var lapQuery = Command(db, """
+            SELECT l.session_id, l.number, l.complete, l.score, l.correct, l.judged, l.wrong, l.timing, l.missed, l.extra,
+                   l.incomplete, l.tempo_percent, l.wait_mode, l.loop_start_s, l.loop_end_s, l.from_bar, l.to_bar, l.from_beat, l.to_beat
+            FROM laps l JOIN sessions s ON s.id = l.session_id
+            WHERE s.song_id = $song ORDER BY l.session_id, l.number;
+            """, ("$song", songId));
+        using (var lr = lapQuery.ExecuteReader())
+            while (lr.Read())
+            {
+                long session = lr.GetInt64(0);
+                if (!laps.TryGetValue(session, out var of))
+                    laps[session] = of = [];
+                of.Add(new LapRecord
+                {
+                    Number = lr.GetInt32(1), Complete = lr.GetInt32(2) != 0, Score = lr.GetDouble(3), Correct = lr.GetInt32(4),
+                    Judged = lr.GetInt32(5), Wrong = lr.GetInt32(6), Timing = lr.GetInt32(7), Missed = lr.GetInt32(8),
+                    Extra = lr.GetInt32(9), Incomplete = lr.GetInt32(10), TempoPercent = lr.GetInt32(11), WaitMode = lr.GetInt32(12) != 0,
+                    LoopStart = lr.GetDouble(13), LoopEnd = lr.GetDouble(14), FromBar = lr.GetInt32(15), ToBar = lr.GetInt32(16),
+                    FromBeat = lr.IsDBNull(17) ? null : lr.GetInt32(17), ToBeat = lr.IsDBNull(18) ? null : lr.GetInt32(18),
+                });
+            }
+        return laps.Count == 0 ? list : list.Select(x => laps.TryGetValue(x.Id, out var of) ? x with { Laps = of } : x).ToList();
     }
 
     public IReadOnlyList<BarFaults> MostMissedBars(long songId, int count)

@@ -6,6 +6,7 @@
 #include "note_detector.h"
 #include "evaluator.h"
 #include "guide.h"
+#include "announcer.h"
 #include "metronome.h"
 #include "plugin_slot.h"
 #include "transport.h"
@@ -38,7 +39,10 @@ public:
     double getClockSeconds() const noexcept;
 
     void audioDeviceAboutToStart (juce::AudioIODevice* device) override;
-    void audioDeviceStopped() override {}
+    void audioDeviceStopped() override { running.store (false, std::memory_order_release); }
+
+    /// True between the device's start and its stop: callbacks are coming.
+    bool isRunning() const noexcept { return running.load (std::memory_order_acquire); }
     void audioDeviceIOCallbackWithContext (const float* const* inputs, int numInputs,
                                            float* const* outputs, int numOutputs, int numSamples,
                                            const juce::AudioIODeviceCallbackContext& context) override;
@@ -80,6 +84,7 @@ public:
     Transport& getTransport() noexcept { return transport; }
     Metronome& getMetronome() noexcept { return metronome; }
     Guide& getGuide() noexcept { return guide; }
+    Announcer& getAnnouncer() noexcept { return announcer; }
     Evaluator& getEvaluator() noexcept { return evaluator; }
     PluginSlot& getPluginSlot() noexcept { return pluginSlot; }
     // The instrument that plays the song (Kontakt...): straight to the headphones, not through the
@@ -110,6 +115,7 @@ private:
     Transport transport;
     Metronome metronome;
     Guide guide;
+    Announcer announcer;
     Evaluator evaluator;
     ChordAnalyzer chordAnalyzer;
     PluginSlot pluginSlot { [this] { waitForCallbacks (2, 500); } };
@@ -128,6 +134,7 @@ private:
     std::atomic<int> simulatedPosition { 0 };
     int seenGeneration = 0;
     std::atomic<int64_t> callbackCount { 0 };
+    std::atomic<bool> running { false };
     std::vector<float> simulatedBlock; // scratch, sized in prepare()
     std::vector<float> guideBlock;     // the guide alone, then guitar + guide into the effect
     std::vector<float> effectMix;

@@ -85,6 +85,7 @@ public partial class SongViewModel : ViewModelBase
         this.isAudioOpen = isAudioOpen ?? (() => false);
         ApplyTolerances();
         ThemeService.Changed += OnThemeChanged;
+        HookLaps();
     }
 
     /// <summary>Feedback of the latest evaluation, shown on the fretboard for a moment.</summary>
@@ -411,6 +412,9 @@ public partial class SongViewModel : ViewModelBase
         OnPropertyChanged(nameof(ReportCounts));
         OnPropertyChanged(nameof(ReportComparison));
         OnPropertyChanged(nameof(ReportWorstBars));
+        OnPropertyChanged(nameof(ReportLaps));
+        OnPropertyChanged(nameof(HasReportLaps));
+        OnPropertyChanged(nameof(ReportLapsText));
     }
 
     public IReadOnlyList<ToleranceProfile> ToleranceProfilesList { get; } = Enum.GetValues<ToleranceProfile>();
@@ -929,6 +933,16 @@ public partial class SongViewModel : ViewModelBase
             ListenWithMetronome = p.ListenWithMetronome;
             ShowFretboard = p.FullScreenFretboard;
             WithoutCapo = p.WithoutCapo;
+            var r = p.TempoRamp;
+            rampMinStep = Math.Clamp(r.MinStep, 1, 20); // first: the properties below save the settings
+            rampFailedLaps = Math.Clamp(r.FailedLaps, 1, 20);
+            rampFailedBelow = Math.Clamp(r.FailedBelow, 0, 100);
+            AutoTempoVoice = r.Voice;
+            AutoTempoLaps = Math.Clamp(r.PerfectLaps, 1, 10);
+            AutoTempoMaxStep = Math.Clamp(r.MaxStep, 2, 20);
+            AutoTempoMax = Math.Clamp(r.MaxTempoPercent, 40, 150);
+            AutoTempo = r.Enabled;
+            Ramp.Settings = RampSettings();
         }
         finally
         {
@@ -955,6 +969,7 @@ public partial class SongViewModel : ViewModelBase
                 ListenWithMetronome = ListenWithMetronome,
                 FullScreenFretboard = ShowFretboard,
                 WithoutCapo = WithoutCapo,
+                TempoRamp = RampSettings(),
             },
         });
     }
@@ -985,6 +1000,8 @@ public partial class SongViewModel : ViewModelBase
         var started = sessionStart;
         sessionStart = null;
         keepSessionOnStart = false; // « Garder les statistiques » belongs to the session that ends here
+        LapTracker.Finish(); // lot 27: the lap being played ends with the session (incomplete)
+        UpdateLapText();
         if (Song is not { } song || started is null || Results.Judged + Results.Extras.Count == 0)
         {
             Contributor?.SessionEnded(null);
@@ -995,7 +1012,8 @@ public partial class SongViewModel : ViewModelBase
 
         (int, int)? loop = LoopEnabled ? (LoopFromBar, LoopToBar) : null;
         var record = SessionReports.Record(Results, song, started.Value, PlayTime.Elapsed,
-                                           TempoPercent, Tolerance.ToString(), WaitMode, loop);
+                                           TempoPercent, Tolerance.ToString(), WaitMode, loop)
+            with { Laps = LapTracker.Laps.ToList() };
         double? previousBest = null;
         int previousSessions = 0;
         if (History is { } history)
@@ -1069,6 +1087,7 @@ public partial class SongViewModel : ViewModelBase
     {
         if (!IsListening) // listening never waits; StopListening applies it again
             evaluator?.SetWaitMode(value);
+        LapTracker.SetWaitMode(value);
         TellContributorOptions();
         SavePractice();
     }
@@ -1108,6 +1127,8 @@ public partial class SongViewModel : ViewModelBase
     private void ClearResults()
     {
         Results.Clear();
+        LapTracker.Reset();
+        LapText = "";
         LastFeedback = null;
         UpdateScoreText();
         ResultsChanged?.Invoke();
@@ -1127,7 +1148,10 @@ public partial class SongViewModel : ViewModelBase
         };
         if (kind is null || Song is not { } song)
             return;
-        Results.Record(new NoteResult(e.ExpectedId, kind.Value, e.OffsetMs, e.Midi, e.PositionSeconds), WaitMode);
+        var result = new NoteResult(e.ExpectedId, kind.Value, e.OffsetMs, e.Midi, e.PositionSeconds);
+        Results.Record(result, WaitMode);
+        LapTracker.OnVerdict(result, WaitMode); // lot 27: the lap of the loop it belongs to
+        UpdateLapText();
 
         int expectedId = e.ExpectedId;
         var expected = expectedId >= 0 ? song.Events.FirstOrDefault(x => x.Id == expectedId) : null;
@@ -1184,6 +1208,7 @@ public partial class SongViewModel : ViewModelBase
     partial void OnTempoPercentChanged(int value)
     {
         transport?.SetTempo(Math.Clamp(value, 40, 150) / 100.0);
+        OnTempoChangedForLaps(value);
         SavePractice();
     }
 
@@ -1407,6 +1432,7 @@ public partial class SongViewModel : ViewModelBase
 
     private void ApplyLoop()
     {
+        UpdateLapSpan(); // lot 27
         if (transport is null || IsListening) // listening plays to the end; StopListening applies the loop again
             return;
         if (ActiveLoop is { } span)
@@ -1449,6 +1475,7 @@ public partial class SongViewModel : ViewModelBase
             return;
         }
         EngineLent = false;
+        drainUntilSeekTo = null; // lot 27: the echo was missed while lent
         if (Song is { } song)
             evaluator?.LoadExpected(ExpectedOf(song));
         transport?.Pause();
@@ -1477,7 +1504,11 @@ public partial class SongViewModel : ViewModelBase
             }
             return;
         }
+        if (IsListeningLeftover(e))
+            return; // lot 27: a verdict of the listening, sent before the engine obeyed its stop
         Contributor?.OnEngineEvent(e);
+        if (e.Type == GtEventType.Transport && e.Midi == TransportSeek)
+            LapTracker.OnSeek(e.PositionSeconds); // a seek elsewhere (count-in, rewind, click) cuts the lap; a resume after Space does not
         if (e.Type == GtEventType.Pitch)
         {
             if (IsCheckingTuning && !IsPlaying)
@@ -1496,6 +1527,8 @@ public partial class SongViewModel : ViewModelBase
         if (e.Type != GtEventType.Position)
             return;
         PlayTime.Update(e.IsPlaying, e.IsWaiting);
+        if (!IsListening) // lot 27: a listening plays no lap
+            LapTracker.OnPosition(e.PositionSeconds, e.IsPlaying, Host.Elapsed.TotalSeconds);
         clock.Update(e.PositionSeconds, e.TempoRatio, e.IsPlaying, Host.Elapsed.TotalSeconds);
         IsPlaying = e.IsPlaying;
         IsWaiting = e.IsWaiting;
@@ -1525,6 +1558,7 @@ public partial class SongViewModel : ViewModelBase
         }
         if (LastFeedback is { } feedback && Host.Elapsed.TotalSeconds - feedback.ShownAt > FeedbackSeconds)
             LastFeedback = null;
+        UpdateRampMessage();
 
         int index = song.EventIndexAt(position);
         if (index != CurrentEventIndex)

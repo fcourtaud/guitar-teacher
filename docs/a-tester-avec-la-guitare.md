@@ -296,3 +296,19 @@ Vérifié par captures (sombre, clair, 1440 × 900 et 1100 × 700) et par les te
 - [ ] Le sens n'est pas jugé : gratter tout vers le bas ne donne aucune faute de sens (c'est voulu).
 - [ ] *Sweet Home Alabama* : avec Claude, « Convertir » la partition (dossier privé `prive/strumming/`), puis comparer avec `sweet-home-alabama-intro.tex` (deux premières mesures transcrites à la main) ; les ⊓ V et les accords doivent être les mêmes.
 - [ ] En English, Deutsch et Español, en 1280 × 720 : l'écran Rythme se lit sans texte coupé (boutons, légende, bilan).
+
+## 20/12 — lot 27 : tours de boucle, accélération, annonce vocale
+
+- [ ] Boucle sur 2 à 4 mesures, plein écran : la puce en haut affiche « Tour 1 », puis « Tour 1 — 75 % » au fil des notes, et à partir du 2ᵉ tour « Tour 2 — … (tour 1 : …) ». Le pourcentage d'un tour correspond à ce que tu as joué.
+- [ ] Une fausse note sur la **dernière** note de la boucle : elle compte dans le tour qui se termine, pas dans le suivant.
+- [ ] Espace au milieu d'un tour, reprise au bout de 3 s : le tour continue (pas de « tour interrompu » dans le bilan). Pause de plus de 10 s : ce tour est gris dans le bilan.
+- [ ] Touche Début ou changement de boucle au milieu d'un tour : ce tour est gris dans le bilan, la numérotation continue.
+- [ ] Mode attente en boucle : une fausse note puis la bonne compte comme une faute du tour (le tour n'est pas à 100 %).
+- [ ] « Terminer la séance » : le bilan montre « Tours de la boucle », une barre par tour avec le score au-dessus, le numéro et le tempo (bpm) dessous ; l'Historique montre « Tes boucles » avec les jours joués.
+- [ ] « Accélérer quand c'est réussi » activé, tempo 70 % : deux tours sans faute, puis vers la fin du 2ᵉ tour le bandeau « La prochaine boucle sera plus rapide : … → … » et la voix « Plus vite : … » **au casque** (Focusrite, ASIO) ; le 3ᵉ tour part au nouveau tempo, sans à-coup au moment du retour de boucle.
+- [ ] La voix est à un volume voisin de celui de ta guitare, ni couverte ni assourdissante, et ne déclenche pas de fausse note détectée (elle ne passe que dans la sortie).
+- [ ] Une faute dans un tour : pas d'accélération après le tour suivant sans faute ; il en faut deux de suite.
+- [ ] Trois tours ratés de suite (sous 60 %) après une accélération : annonce « Trop de tours ratés… » et « Moins vite : … », retour au tempo d'avant.
+- [ ] « Revenir au tempo précédent » (dans les réglages, ou « ↶ 70 % » en plein écran) : retour immédiat au tempo d'avant.
+- [ ] Interface en English puis en Deutsch : la voix parle la langue de l'appli. Sur une langue sans voix Windows installée : un petit signal de deux notes à la place.
+- [ ] Case « Annonce vocale » décochée (bouton de réglages à côté de l'option) : plus de voix ni de signal, le bandeau reste.

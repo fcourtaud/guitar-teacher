@@ -228,7 +228,10 @@
                 </StackPanel>
             </Border>
             <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                <Border Classes="puce" VerticalAlignment="Center" IsVisible="{Binding HasLapText}"><TextBlock Classes="mono" Text="{Binding LapText}" Foreground="{StaticResource GtAccentInk}"/></Border>
                 <Border Classes="puce" VerticalAlignment="Center"><TextBlock Classes="mono" Text="{Binding TempoPercent, StringFormat='{}{0} %'}"/></Border>
+                <Button Classes="ghost" Command="{Binding BackTempoCommand}" IsVisible="{Binding CanGoBackTempo}" ToolTip.Tip="{Binding BackTempoText}"
+                        AutomationProperties.Name="{Binding BackTempoText}" Content="{Binding PreviousTempo, StringFormat='↶ {0} %'}"/>
                 <Border Classes="puce" VerticalAlignment="Center" IsVisible="{Binding WaitMode}"><TextBlock Text="{x:Static r:Ui.Song_ModeAttente}"/></Border>
                 <Button Classes="ghost" Command="{Binding Audio.ToggleRecordingCommand, FallbackValue={x:Null}}"
                         IsVisible="{Binding Audio, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -489,6 +492,37 @@
                             </Button>
                             <CheckBox Content="{x:Static r:Ui.Listen_AvecMetronome}" IsChecked="{Binding ListenWithMetronome}" VerticalAlignment="Center"/>
                         </StackPanel>
+                        <!-- Lot 27: the tempo rises in a loop as it is mastered; its values in a flyout (the column is full). -->
+                        <Grid Classes="ligne-option" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6" ToolTip.Tip="{x:Static r:Ui.Laps_TempoAutoInfobulle}">
+                            <TextBlock Text="{x:Static r:Ui.Laps_TempoAuto}"/>
+                            <Button Grid.Column="1" Classes="plat" IsVisible="{Binding AutoTempo}" VerticalAlignment="Center"
+                                    ToolTip.Tip="{x:Static r:Ui.Laps_Reglages}" AutomationProperties.Name="{x:Static r:Ui.Laps_Reglages}">
+                                <Path Classes="icone" Data="{StaticResource IconReglages}" Width="13" Height="13"/>
+                                <Button.Flyout>
+                                    <Flyout Placement="BottomEdgeAlignedRight">
+                                        <StackPanel Spacing="10" Margin="6" Width="300">
+                                            <CheckBox Content="{x:Static r:Ui.Laps_AnnonceVocale}" IsChecked="{Binding AutoTempoVoice}" ToolTip.Tip="{x:Static r:Ui.Laps_AnnonceVocaleInfobulle}"/>
+                                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="8">
+                                                <TextBlock Classes="meta" Text="{x:Static r:Ui.Laps_ToursParfaits}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                                <NumericUpDown Grid.Column="1" Value="{Binding AutoTempoLaps}" Minimum="1" Maximum="10" Increment="1" FormatString="0" Width="56" MinWidth="0"
+                                                               Height="28" MinHeight="28" FontSize="13" Padding="0" TextAlignment="Center" ShowButtonSpinner="False"
+                                                               AutomationProperties.Name="{x:Static r:Ui.Laps_ToursParfaits}"/>
+                                                <TextBlock Grid.Row="1" Classes="meta" Text="{x:Static r:Ui.Laps_PasMax}" VerticalAlignment="Center"/>
+                                                <NumericUpDown Grid.Row="1" Grid.Column="1" Value="{Binding AutoTempoMaxStep}" Minimum="2" Maximum="20" Increment="1" FormatString="0" Width="56" MinWidth="0"
+                                                               Height="28" MinHeight="28" FontSize="13" Padding="0" TextAlignment="Center" ShowButtonSpinner="False"
+                                                               AutomationProperties.Name="{x:Static r:Ui.Laps_PasMax}"/>
+                                                <TextBlock Grid.Row="2" Classes="meta" Text="{x:Static r:Ui.Laps_TempoMax}" VerticalAlignment="Center"/>
+                                                <NumericUpDown Grid.Row="2" Grid.Column="1" Value="{Binding AutoTempoMax}" Minimum="40" Maximum="150" Increment="5" FormatString="0" Width="56" MinWidth="0"
+                                                               Height="28" MinHeight="28" FontSize="13" Padding="0" TextAlignment="Center" ShowButtonSpinner="False"
+                                                               AutomationProperties.Name="{x:Static r:Ui.Laps_TempoMax}"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Flyout>
+                                </Button.Flyout>
+                            </Button>
+                            <ToggleSwitch Grid.Column="2" Classes="interrupteur" IsChecked="{Binding AutoTempo}" AutomationProperties.Name="{x:Static r:Ui.Laps_TempoAuto}"/>
+                        </Grid>
+                        <Button Classes="ghost" Content="{Binding BackTempoText}" Command="{Binding BackTempoCommand}" IsVisible="{Binding CanGoBackTempo}"/>
                     </StackPanel>
                 </Border>
 
@@ -506,6 +540,9 @@
                                 <TextBlock Text="{x:Static r:Ui.Song_TerminerSeanceVoirBilan}"/>
                             </StackPanel>
                         </Button>
+                        <!-- Lot 27: the lap of the loop being played, and the last one. -->
+                        <TextBlock DockPanel.Dock="Top" Classes="mono" Text="{Binding LapText}" IsVisible="{Binding HasLapText}" Margin="0,0,0,8"
+                                   Foreground="{StaticResource GtAccentInk}" TextTrimming="CharacterEllipsis"/>
                         <DockPanel IsVisible="{Binding HasResults}" ClipToBounds="True">
                             <Grid DockPanel.Dock="Top" ColumnDefinitions="Auto,*" ColumnSpacing="16" Margin="0,0,0,10">
                                 <Panel Width="70" Height="70">
@@ -585,6 +622,13 @@
     </Grid>
     </Border>
 
+    <!-- Lot 27: « La prochaine boucle sera plus rapide : 84 → 88 », a few seconds, without stopping the song. -->
+    <Border IsVisible="{Binding HasRampMessage}" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,18,0,0"
+            Background="{StaticResource GtAccent}" CornerRadius="14" Padding="22,12" BoxShadow="0 8 28 0 #80000000" IsHitTestVisible="False">
+        <TextBlock Text="{Binding RampMessage}" FontFamily="{StaticResource GtFontDisplay}" FontSize="20" FontWeight="Bold"
+                   Foreground="{StaticResource GtSurface}" TextWrapping="Wrap" MaxWidth="720" TextAlignment="Center"/>
+    </Border>
+
     <!-- Lot 9: end-of-session report, as a dialog. -->
     <Border IsVisible="{Binding IsReportVisible}" Background="#B30A0806">
         <Border Background="{StaticResource GtCarte}" CornerRadius="20" Width="600" ClipToBounds="True" BorderBrush="{StaticResource GtDividerFort}" BorderThickness="1"
@@ -606,6 +650,35 @@
                     </StackPanel>
                     <Border Classes="alerte succes" CornerRadius="12" Padding="14,10">
                         <TextBlock Text="{Binding ReportComparison}" TextWrapping="Wrap"/>
+                    </Border>
+                    <!-- Lot 27: the laps of the loop, a bar per lap (its score), its tempo under it. -->
+                    <Border Background="{StaticResource GtCarteHaute}" CornerRadius="14" Padding="16,12" IsVisible="{Binding HasReportLaps}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="carte-titre" Text="{x:Static r:Ui.Laps_ToursBoucle}"/>
+                            <TextBlock Text="{Binding ReportLapsText}" TextWrapping="Wrap"/>
+                            <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                                <ItemsControl ItemsSource="{Binding ReportLaps}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6"/></ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:SongViewModel+LapLine">
+                                            <StackPanel Spacing="2" Width="30" ToolTip.Tip="{Binding Tip}">
+                                                <TextBlock Classes="mono meta" FontSize="10.5" Text="{Binding Score}" HorizontalAlignment="Center"/>
+                                                <Panel Height="56">
+                                                    <Border Height="{Binding Height}" VerticalAlignment="Bottom" CornerRadius="3,3,0,0" Width="18"
+                                                            Background="{StaticResource GtNoteJuste}" Opacity="0.85" IsVisible="{Binding IsComplete}"/>
+                                                    <Border Height="{Binding Height}" VerticalAlignment="Bottom" Width="18" Background="{StaticResource GtFaint}" IsVisible="{Binding !IsComplete}"/>
+                                                </Panel>
+                                                <TextBlock Classes="mono meta" FontSize="10.5" Text="{Binding Number}" HorizontalAlignment="Center"/>
+                                                <TextBlock Classes="mono meta" FontSize="9.5" Text="{Binding Tempo}" HorizontalAlignment="Center"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <TextBlock Classes="meta" Text="{x:Static r:Ui.Laps_Legende}" TextWrapping="Wrap"/>
+                        </StackPanel>
                     </Border>
                     <Border Background="{StaticResource GtCarteHaute}" CornerRadius="14" Padding="16,12" IsVisible="{Binding ReportWorstBars.Count}">
                         <StackPanel Spacing="6">

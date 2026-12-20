@@ -93,3 +93,26 @@ TEST_CASE("The engine survives repeated init / shutdown cycles", "[api]")
         gt_shutdown();
     }
 }
+
+TEST_CASE("Voice clips are checked, copied, and can be cleared", "[api][announcer]")
+{
+    gt_shutdown();
+    CHECK(gt_set_voice_clips (nullptr, 0) == GT_ERR_NOT_INITIALISED);
+    gt_play_voice_clip (0); // before gt_init: nothing, no crash
+
+    REQUIRE(gt_init() == GT_OK);
+    CHECK(gt_set_voice_clips (nullptr, 2) == GT_ERR_INVALID_ARGUMENT);
+    CHECK(gt_set_voice_clips (nullptr, -1) == GT_ERR_INVALID_ARGUMENT);
+
+    std::vector<float> chime (4800, 0.25f);
+    GtVoiceClip clips[] = { { chime.data(), (int32_t) chime.size(), 48000.0 }, { nullptr, 0, 22050.0 } };
+    CHECK(gt_set_voice_clips (clips, 2) == GT_OK);
+    chime.assign (chime.size(), 0.0f); // the engine kept its own copy
+    gt_play_voice_clip (0);
+    gt_play_voice_clip (1);  // an empty clip: nothing
+    gt_play_voice_clip (7);  // unknown: nothing
+    gt_play_voice_clip (-1); // stop
+    CHECK(gt_set_voice_clips (clips, 2) == GT_OK); // replaced while none plays (no device open)
+    CHECK(gt_set_voice_clips (nullptr, 0) == GT_OK);
+    gt_shutdown();
+}

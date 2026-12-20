@@ -68,3 +68,12 @@ internal unsafe struct GtGuideSample
     public int Midi;
     public double SampleRate;
 }
+
+/// <summary>Lot 27: mirror of GtVoiceClip (gt_engine.h).</summary>
+[System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+internal unsafe struct GtVoiceClip
+{
+    public float* Data;
+    public int Length;
+    public double SampleRate;
+}

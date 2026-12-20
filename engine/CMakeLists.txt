@@ -38,6 +38,7 @@ add_library(gt_core STATIC
     src/note_detector.cpp
     src/transport.cpp
     src/guide.cpp
+    src/announcer.cpp
     src/transcriber.cpp
     src/metronome.cpp
     src/evaluator.cpp
@@ -132,6 +133,7 @@ add_executable(gt_engine_tests
     tests/transport_tests.cpp
     tests/analysis_tests.cpp
     tests/guide_tests.cpp
+    tests/announcer_tests.cpp
     tests/transcriber_tests.cpp
     tests/metronome_tests.cpp
     tests/evaluator_tests.cpp

@@ -91,6 +91,7 @@ public partial class SongViewModel
         metronome?.SetEnabled(MetronomeOn);
         ApplyGuide();
         ApplyLoop();
+        DrainListeningVerdicts(listenStart); // lot 27: the verdicts sent before the engine obeyed are dropped
         transport?.Seek(listenStart);
         UpdateKeepAwake();
     }
