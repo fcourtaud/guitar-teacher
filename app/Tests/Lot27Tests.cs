@@ -398,7 +398,7 @@ public class LoopLapsScreenTests
         public Task<(int Rate, float[] Data)?> SpeakAsync(string text, string language)
         {
             Said.Add(text);
-            return Task.FromResult<(int, float[])?>(speaks ? (22050, new float[100]) : null);
+            return Task.FromResult<(int, float[])?>(speaks ? (22050, new float[22050]) : null); // a phrase of 1 s
         }
     }
 
@@ -474,8 +474,10 @@ public class LoopLapsScreenTests
         Assert.Contains(engine.Calls, c => c.StartsWith("Voice ") && c != $"Voice {SongViewModel.ChimeClip}");
         Assert.Equal(80, vm.TempoPercent); // not yet: the lap ends at the old tempo
 
+        int sets = engine.ClipSets.Count;
         At(vm, 0.01); // the jump back: the next lap is faster
         Assert.Equal(85, vm.TempoPercent);
+        Assert.Equal(sets, engine.ClipSets.Count); // the phrases of the new tempo wait: replacing the clips would cut the voice
         Assert.Contains("Tempo 0.85", engine.Calls);
         Assert.Equal(80, vm.PreviousTempo);
 
@@ -498,6 +500,73 @@ public class LoopLapsScreenTests
         Lap(vm);
         Assert.NotEqual("", vm.RampMessage);
         Assert.Contains($"Voice {SongViewModel.ChimeClip}", engine.Calls);
+    }
+
+    [Fact]
+    public void APauseWithSpace_ResumedWhereItStopped_KeepsTheLap()
+    {
+        var vm = Open();
+        vm.PlayPauseCommand.Execute(null);
+        Lap(vm);
+        At(vm, 0.01);
+        At(vm, 0.02);
+        Judge(vm, 0);
+        At(vm, 0.77);
+        Judge(vm, 1);
+        vm.PlayPauseCommand.Execute(null); // Space: pause
+        At(vm, 0.78, playing: false);
+        vm.UpdateFrame(0.78);
+        vm.PlayPauseCommand.Execute(null); // Space: resume, where it stopped
+        Assert.Contains("Seek 0.78", engine.Calls);
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Transport, Midi = 3, PositionSeconds = 0.78 }); // the engine's echo
+        At(vm, 1.52);
+        Judge(vm, 2);
+        At(vm, 2.27);
+        Judge(vm, 3);
+        At(vm, 2.95);
+        At(vm, 0.01);
+        Assert.Equal(2, vm.LapTracker.Laps.Count);
+        Assert.True(vm.LapTracker.Laps[1].Complete);
+
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Transport, Midi = 3, PositionSeconds = 1.5 }); // a click on the tablature
+        Assert.Equal(2, vm.LapTracker.Laps.Count); // nothing judged in the lap just started: not a lap
+        Assert.Null(vm.LapTracker.Current);
+    }
+
+    [Fact]
+    public void TheAnnouncedTempo_IsTheOneAtTheLoop()
+    {
+        var vm = Open(new FakeVoice(speaks: false));
+        vm.LoopFromBar = 4; // exemple.tex goes to 100 bpm at bar 4
+        vm.LoopToBar = 4;
+        vm.AutoTempo = true;
+        var bar = vm.LapTracker.Span!; // bar 4 as played (after the repeat of bars 2 and 3)
+        var notes = vm.Song!.Events.Select((e, i) => (e, i)).Where(x => bar.EventTimes.ContainsKey(x.e.Id)).ToList();
+        vm.PlayPauseCommand.Execute(null);
+        for (int lap = 0; lap < 2; lap++)
+        {
+            At(vm, bar.Start + 0.01);
+            foreach (var (e, i) in notes)
+            {
+                At(vm, e.TimeSeconds + 0.01);
+                Judge(vm, i);
+            }
+            At(vm, bar.End - 0.05);
+        }
+        Assert.Equal("La prochaine boucle sera plus rapide : 80 → 85", vm.RampMessage); // 100 bpm × 80 % → 85 %
+    }
+
+    [Fact]
+    public void TheEngineLentDuringAListening_TheVerdictsCountWhenItComesBack()
+    {
+        var vm = Open();
+        vm.LoopEnabled = false;
+        vm.ToggleListenCommand.Execute(null);
+        vm.LendEngine(true);  // another screen takes the engine: the listening stops, its echo is not seen
+        vm.LendEngine(false);
+        vm.PlayPauseCommand.Execute(null);
+        Judge(vm, 0);
+        Assert.Equal(1, vm.Results.Judged);
     }
 
     [Fact]

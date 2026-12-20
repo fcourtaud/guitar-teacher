@@ -934,14 +934,14 @@ public partial class SongViewModel : ViewModelBase
             ShowFretboard = p.FullScreenFretboard;
             WithoutCapo = p.WithoutCapo;
             var r = p.TempoRamp;
-            AutoTempo = r.Enabled;
+            rampMinStep = Math.Clamp(r.MinStep, 1, 20); // first: the properties below save the settings
+            rampFailedLaps = Math.Clamp(r.FailedLaps, 1, 20);
+            rampFailedBelow = Math.Clamp(r.FailedBelow, 0, 100);
             AutoTempoVoice = r.Voice;
             AutoTempoLaps = Math.Clamp(r.PerfectLaps, 1, 10);
             AutoTempoMaxStep = Math.Clamp(r.MaxStep, 2, 20);
             AutoTempoMax = Math.Clamp(r.MaxTempoPercent, 40, 150);
-            rampMinStep = Math.Clamp(r.MinStep, 1, 20);
-            rampFailedLaps = Math.Clamp(r.FailedLaps, 1, 20);
-            rampFailedBelow = Math.Clamp(r.FailedBelow, 0, 100);
+            AutoTempo = r.Enabled;
             Ramp.Settings = RampSettings();
         }
         finally
@@ -1475,6 +1475,7 @@ public partial class SongViewModel : ViewModelBase
             return;
         }
         EngineLent = false;
+        drainUntilSeekTo = null; // lot 27: the echo was missed while lent
         if (Song is { } song)
             evaluator?.LoadExpected(ExpectedOf(song));
         transport?.Pause();
@@ -1507,7 +1508,7 @@ public partial class SongViewModel : ViewModelBase
             return; // lot 27: a verdict of the listening, sent before the engine obeyed its stop
         Contributor?.OnEngineEvent(e);
         if (e.Type == GtEventType.Transport && e.Midi == TransportSeek)
-            LapTracker.Interrupt(); // a seek (count-in, rewind, click): the lap under way is cut
+            LapTracker.OnSeek(e.PositionSeconds); // a seek elsewhere (count-in, rewind, click) cuts the lap; a resume after Space does not
         if (e.Type == GtEventType.Pitch)
         {
             if (IsCheckingTuning && !IsPlaying)

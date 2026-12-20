@@ -29,6 +29,8 @@ Le lot corrige aussi le risque laissé par le lot 26 : des verdicts de l'écoute
 
   Un tour où rien n'a été joué n'est pas gardé, et son numéro resservira.
 - **Pause courte (Espace).** Une pause reprise dans les 10 s garde le tour : il reprend là où le moteur s'était arrêté (lot 26). 10 s laissent le temps de souffler ou de remettre un doigt. Au-delà, le tour ne dit plus ce qu'on sait enchaîner.
+  - La reprise passe par un Seek à l'endroit de la pause. Un Seek qui tombe à moins de 0,3 s de là où en était le morceau garde donc le tour ; tout autre Seek le coupe.
+  - En mode attente, le morceau retenu sur une note n'est pas en pause : une hésitation de plus de 10 s sur une note ne coupe pas le tour.
 - **Tempo changé après la dernière note.** Si toutes les notes du tour sont déjà jugées, le tour reste complet. C'est le cas de l'accélération, appliquée au retour de boucle.
 - **Réussite en mode attente.** Un tour est réussi quand chaque note est juste **au premier essai**, comme le score de la séance du lot 9 : une fausse note avant la bonne reste une faute du tour. Sinon, un tour en mode attente finirait toujours à 100 %, puisque la partition ne repart que sur la bonne note.
 - **Tour parfait** (ce qui fait monter le tempo) : un tour complet, toutes les notes justes au premier essai, aucune note en trop.
@@ -71,7 +73,7 @@ L'option « Accélérer quand c'est réussi » est dans les réglages de l'écra
   - Le nouveau tempo s'applique au début du tour suivant. Le tour qui finit reste au même tempo et complet.
 
 ### L'annonce
-- **À l'écran :** un bandeau en haut, au-dessus du jeu, pendant 4 s : « La prochaine boucle sera plus rapide : 84 → 88 », en bpm. En redescente : « Trop de tours ratés : la prochaine boucle sera plus lente : 88 → 84 ».
+- **À l'écran :** un bandeau en haut, au-dessus du jeu, pendant 4 s : « La prochaine boucle sera plus rapide : 84 → 88 », en bpm. Le bpm est celui du début de la boucle : dans un morceau qui change de tempo, c'est celui de la boucle, pas celui du début du morceau. En redescente : « Trop de tours ratés : la prochaine boucle sera plus lente : 88 → 84 ».
 - **À la voix, au casque :** « Plus vite : 88. » ou « Moins vite : 84. », dans la langue de l'appli. Le nombre est simple à dire, d'où une phrase courte avec le tempo plutôt qu'une phrase fixe.
 - **Synthèse.**
   - La voix vient de `Windows.Media.SpeechSynthesis` (WinRT), joignable depuis la cible `net10.0-windows10.0.19041.0` de l'appli. **Aucune dépendance nouvelle.**
@@ -83,6 +85,8 @@ L'option « Accélérer quand c'est réussi » est dans les réglages de l'écra
     - `gt_play_voice_clip(k)` joue l'échantillon k tout de suite ; `-1` coupe.
   - Dans le fil audio : un échange atomique, un rééchantillonnage linéaire à la fréquence du périphérique, un mélange sur toutes les sorties. Pas d'allocation, pas de verrou.
   - Le volume suit celui de la guitare, comme l'accompagnement du lot 26 (`Guide::referenceLevel()`), à 70 %. La voix ne passe que par la sortie : la détection lit toujours l'entrée brute (règle 5).
+- **La voix n'est pas coupée par la suivante.** Remplacer la liste des échantillons dans le moteur arrête celui qui joue. Or le nouveau tempo, appliqué au retour de boucle, fait préparer les phrases du tempo suivant pendant que la voix parle encore. La nouvelle liste attend donc la fin de l'annonce en cours.
+- **Pas d'attente sans périphérique.** La passation attend deux callbacks audio. Sans périphérique ouvert, il n'en vient aucun, et chaque clic sur le tempo aurait figé l'écran 0,5 s. Le moteur saute maintenant l'attente quand le périphérique ne tourne pas (`AudioCallback::isRunning`). Le test d'API passe de 1,04 s à 0,008 s.
 - **Sans voix pour la langue :** un signal de deux notes (la5 puis mi6, 0,42 s), différent du clic du métronome, plus le bandeau. Sur ce PC, seules des voix françaises sont installées (Hortense, Julie, Paul) : en anglais, allemand et espagnol, c'est le signal qui sonne.
 - **Couper la voix :** la case « Annonce vocale » (menu ⚙) coupe la voix et le signal ; le bandeau reste.
 
@@ -91,7 +95,9 @@ Quand une écoute s'arrête (« Jouer » pendant l'écoute, fin du morceau, Éch
 
 `StopListening` arme maintenant un filtre. Les verdicts (Evaluation, NoteOn, Onset) sont ignorés jusqu'à l'écho `GT_EVENT_TRANSPORT` du `Seek(listenStart)` envoyé juste après la pause. Le moteur pousse cet écho au début du bloc qui applique la commande, avant les verdicts de ce bloc : tout ce qui suit vient d'après l'arrêt.
 
-Test : `VerdictsOfTheListening_SentBeforeTheEngineObeyedItsStop_AreNotCounted`.
+Le filtre ne peut pas rester bloqué. Il est levé au retour du moteur prêté à un autre écran, qui n'a pas vu l'écho, et au bout d'une seconde si l'écho ne vient pas (périphérique arrêté entre-temps).
+
+Tests : `VerdictsOfTheListening_SentBeforeTheEngineObeyedItsStop_AreNotCounted` et `TheEngineLentDuringAListening_TheVerdictsCountWhenItComesBack`.
 
 ### Aide et textes
 - 31 textes `Laps_*` en français, anglais, allemand et espagnol.
@@ -102,7 +108,7 @@ Test : `VerdictsOfTheListening_SentBeforeTheEngineObeyedItsStop_AreNotCounted`.
   Traduites dans `tools/site-langues/tr_{en,de,es}.py` (ces deux pages seulement), puis régénérées.
 
 ## Testé
-- `.\build.ps1` vert : moteur et appli : 94 tests moteur, 780 tests .NET.
+- `.\build.ps1` vert : moteur et appli : 94 tests moteur, 783 tests .NET.
 - **Moteur** :
   - `announcer_tests.cpp` : silence tant qu'on ne demande rien, un seul passage, lecture à la bonne cadence (22,05 kHz sur 44,1), arrêt, relance, numéro inconnu, liste vide, `loudestRms` ;
   - `api_tests.cpp` : arguments refusés, copie des échantillons, liste vidée, appels avant `gt_init`.
@@ -110,7 +116,7 @@ Test : `VerdictsOfTheListening_SentBeforeTheEngineObeyedItsStop_AreNotCounted`.
   - découpage en tours : passages, verdict tardif de la dernière note, seek et changement de boucle, pause courte et longue, tempo en cours de tour et après la dernière note, départ du milieu, mode attente au premier essai ;
   - accélération : pas de hausse avec une faute, hausse proportionnelle, plafond, retour, redescente, jamais sous le tempo choisi, option éteinte ;
   - stockage : tours gardés avec la séance, base d'avant migrée, suppression du morceau, progression jour par jour ;
-  - écran : indicateur, bilan, hausse annoncée à l'écran et à la voix puis appliquée au tour suivant, retour, signal sans voix, tempo changé à la main ;
+  - écran : indicateur, bilan, hausse annoncée à l'écran et à la voix puis appliquée au tour suivant (sans remplacer les échantillons pendant la voix), retour, signal sans voix, tempo changé à la main, bpm de la boucle dans un morceau qui change de tempo, pause et reprise à l'Espace au travers du ViewModel ;
   - risque du lot 26 corrigé ;
   - lecture du WAV, silence coupé, signal.
 - **Voix Windows** essayée sur ce PC : français synthétisé (16 kHz, 1,7 s) ; anglais, allemand et espagnol absents, d'où le signal.
@@ -119,6 +125,10 @@ Test : `VerdictsOfTheListening_SentBeforeTheEngineObeyedItsStop_AreNotCounted`.
   - réglages avec l'option et « Revenir au tempo précédent » ;
   - bilan avec la courbe des tours ;
   - Historique avec « Tes boucles ».
+
+## Non vérifié
+- L'appli n'a pas tourné avec le vrai moteur dans ce lot. L'appli de l'utilisateur était ouverte, et la mienne aurait pris sa place (instance unique). Restent donc non essayés de bout en bout : l'annonce à travers P/Invoke, son volume au casque et la hausse au moment du retour de boucle. Les tests du moteur (lecteur seul, API) et du ViewModel (faux moteur) couvrent chaque moitié séparément.
+- Le texte « · tours : … » des séances de l'Historique n'apparaît sur aucune capture.
 
 ## Reste à faire / à vérifier avec la guitare
 - Tout ce qui s'entend, dans `docs/a-tester-avec-la-guitare.md` (section du lot 27) :

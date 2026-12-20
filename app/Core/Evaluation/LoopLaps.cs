@@ -171,6 +171,17 @@ public sealed class LoopLapTracker
         pausedAt = null;
     }
 
+    /// <summary>How far a seek may land from where the song stood and keep the lap (a resume after Space seeks there).</summary>
+    public const double SeekTolerance = 0.3;
+
+    /// <summary>The engine applied a seek: the lap goes on if it lands where the song stood (a resume), else it is cut.</summary>
+    public void OnSeek(double position)
+    {
+        if (previousPosition is { } before && Math.Abs(position - before) <= SeekTolerance)
+            return;
+        Interrupt();
+    }
+
     /// <summary>The session ends: the lap being played ends incomplete.</summary>
     public void Finish() => Interrupt();
 

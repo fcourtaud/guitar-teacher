@@ -71,9 +71,15 @@ public partial class SongViewModel
     private bool rampChanging;
     private double rampMessageAt;
 
-    // The clips sent to the engine: 0 is the chime, the others the phrases (text → index).
+    // The clips sent to the engine: 0 is the chime, the others the phrases (text → index), with their length.
     private readonly Dictionary<string, int> phraseClips = [];
+    private readonly List<double> clipSeconds = [];
     private int clipsVersion;
+
+    // A new set of clips replaces the old one in the engine, which stops the one playing: while an
+    // announcement is said, the new set waits for its end.
+    private double voiceBusyUntil;
+    private Action? heldClips;
 
     private TempoRampSettings RampSettings() => new()
     {
@@ -213,9 +219,24 @@ public partial class SongViewModel
         RampMessage = "";
     }
 
-    private int Bpm(int percent) => Song is { InitialTempo: > 0 } song
-        ? (int)Math.Round(song.InitialTempo * percent / 100.0, MidpointRounding.AwayFromZero)
-        : percent;
+    /// <summary>The tempo in bpm at the loop's start (a song may change tempo), at <paramref name="percent"/> %.</summary>
+    private int Bpm(int percent)
+    {
+        if (Song is not { InitialTempo: > 0 } song)
+            return percent;
+        double tempo = song.InitialTempo;
+        double at = LapTracker.Span?.Start ?? 0;
+        double BeatAt(double t)
+        {
+            var next = song.Beats.FirstOrDefault(b => b.Time >= t - 1e-6);
+            var after = next is null ? null : song.Beats.FirstOrDefault(b => b.Time > next.Time + 1e-6);
+            return next is null || after is null ? 0 : after.Time - next.Time;
+        }
+        double first = BeatAt(0), here = BeatAt(at);
+        if (first > 0 && here > 0)
+            tempo *= first / here;
+        return (int)Math.Round(tempo * percent / 100.0, MidpointRounding.AwayFromZero);
+    }
 
     private void Announce(TempoChange change)
     {
@@ -224,12 +245,19 @@ public partial class SongViewModel
         if (!AutoTempoVoice)
             return;
         string phrase = Phrase(change);
-        metronome?.PlayVoiceClip(phraseClips.TryGetValue(phrase, out int index) ? index : ChimeClip);
+        int index = phraseClips.TryGetValue(phrase, out int known) ? known : ChimeClip;
+        metronome?.PlayVoiceClip(index);
+        voiceBusyUntil = Host.Elapsed.TotalSeconds + (index < clipSeconds.Count ? clipSeconds[index] : 0.5) + 0.1;
     }
 
     /// <summary>Hides the announcement after a few seconds (called with each frame).</summary>
     private void UpdateRampMessage()
     {
+        if (heldClips is { } held && Host.Elapsed.TotalSeconds >= voiceBusyUntil)
+        {
+            heldClips = null;
+            held();
+        }
         if (HasRampMessage && Host.Elapsed.TotalSeconds - rampMessageAt > RampMessageSeconds)
             RampMessage = "";
     }
@@ -260,7 +288,13 @@ public partial class SongViewModel
         {
             if (version != clipsVersion)
                 return;
+            if (Host.Elapsed.TotalSeconds < voiceBusyUntil)
+            {
+                heldClips = () => Send(spoken); // after the announcement being said
+                return;
+            }
             phraseClips.Clear();
+            clipSeconds.Clear();
             var clips = new List<(int SampleRate, float[] Data)> { chime };
             foreach (var (text, clip) in spoken)
                 if (clip is { } c)
@@ -268,6 +302,7 @@ public partial class SongViewModel
                     phraseClips[text] = clips.Count;
                     clips.Add((c.Rate, c.Data));
                 }
+            clipSeconds.AddRange(clips.Select(c => c.Data.Length / (double)c.SampleRate));
             metronome?.SetVoiceClips(clips);
         }
 
@@ -344,7 +379,16 @@ public partial class SongViewModel
     // where the listening started: every event after that echo comes from after the stop.
     private double? drainUntilSeekTo;
 
-    private void DrainListeningVerdicts(double seekTo) => drainUntilSeekTo = seekTo;
+    private double drainSince;
+
+    /// <summary>How long the leftovers are waited for at most (the echo comes within a block or two).</summary>
+    public const double DrainSeconds = 1.0;
+
+    private void DrainListeningVerdicts(double seekTo)
+    {
+        drainUntilSeekTo = seekTo;
+        drainSince = Host.Elapsed.TotalSeconds;
+    }
 
     /// <summary>GT_TRANSPORT_SEEK, in the Midi field of a Transport event.</summary>
     private const int TransportSeek = 3;
@@ -354,6 +398,11 @@ public partial class SongViewModel
     {
         if (drainUntilSeekTo is not { } target)
             return false;
+        if (Host.Elapsed.TotalSeconds - drainSince > DrainSeconds)
+        {
+            drainUntilSeekTo = null; // the echo never came (the device stopped): judge again
+            return false;
+        }
         if (e.Type == GtEventType.Transport && e.Midi == TransportSeek && Math.Abs(e.PositionSeconds - target) < 1e-6)
         {
             drainUntilSeekTo = null;

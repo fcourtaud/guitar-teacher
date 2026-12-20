@@ -541,10 +541,12 @@ void Engine::setGuideSamples (const GtGuideSample* samples, int count)
 void Engine::setVoiceClips (const GtVoiceClip* clips, int count)
 {
     // Same hand-over as the guide's samples: the audio thread leaves the old clips before they are freed.
+    // Without a running device no callback reads them: no wait (the app sends clips at each tempo change).
     if (! voiceClips.empty())
     {
         callback.getAnnouncer().setClips (nullptr, 0);
-        callback.waitForCallbacks (2, 500);
+        if (callback.isRunning())
+            callback.waitForCallbacks (2, 500);
     }
     voiceClips.clear();
     for (int i = 0; i < count; ++i)

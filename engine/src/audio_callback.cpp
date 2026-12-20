@@ -79,6 +79,7 @@ void AudioCallback::waitForCallbacks (int count, int timeoutMs) const noexcept
 void AudioCallback::audioDeviceAboutToStart (juce::AudioIODevice* device)
 {
     prepare (device != nullptr ? device->getCurrentSampleRate() : 48000.0);
+    running.store (true, std::memory_order_release);
     if (device != nullptr)
         pluginSlot.prepare (device->getCurrentSampleRate(), device->getCurrentBufferSizeSamples());
         instrumentSlot.prepare (device->getCurrentSampleRate(), device->getCurrentBufferSizeSamples());
