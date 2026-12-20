@@ -385,9 +385,10 @@ void Evaluator::processChords (EventSink& sink) noexcept
             played.midi = (int32_t) heard.missingMask; // Evaluation of a chord: bit i = note i missing
             int result;
             // Lot 28: a written strum (down or up stroke) is right when most of its strings sound; a
-            // beginner's strum often misses one. Verdicts stay strict for plucked chords.
+            // beginner's strum often misses one. Counted on the notes the analyser can check (a note
+            // whose partials all belong to others proves nothing). Strict for plucked chords.
             const bool strummed = (e.event.techniques & (downStroke | upStroke)) != 0;
-            if (strummed && missing > 0 && missing * 2 < e.event.note_count)
+            if (strummed && missing > 0 && missing * 2 < verifiable)
             {
                 played.midi = 0;
                 missing = 0;

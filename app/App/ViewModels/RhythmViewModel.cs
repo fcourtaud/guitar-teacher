@@ -26,6 +26,7 @@ public partial class RhythmViewModel : ViewModelBase
     private double toleranceMs = 80;
     private ToleranceProfile profile = ToleranceProfile.Normal;
     private double slotSeconds = 1;
+    private double lastPosition = double.NegativeInfinity;
 
     public RhythmViewModel(ITransport? transport = null, IMetronome? metronome = null, IEvaluator? evaluator = null,
                            Func<bool>? isAudioOpen = null)
@@ -239,6 +240,7 @@ public partial class RhythmViewModel : ViewModelBase
         transport.Play();
         foreach (var slot in Slots)
             slot.Color = StrokeColor.None;
+        lastPosition = double.NegativeInfinity;
         Mode = next;
     }
 
@@ -301,6 +303,14 @@ public partial class RhythmViewModel : ViewModelBase
             return;
         if (e.Type == GtEventType.Position)
         {
+            // The rounds laid end to end are over (about five minutes): the transport came back to
+            // the start, where the round numbers would start again. Stop there.
+            if (e.PositionSeconds < lastPosition - Pattern.LengthSeconds / 2)
+            {
+                Stop();
+                return;
+            }
+            lastPosition = e.PositionSeconds;
             int current = e.PositionSeconds < 0 ? -1 : (int)Math.Floor(e.PositionSeconds % Pattern.LengthSeconds / slotSeconds + 1e-6);
             for (int i = 0; i < Slots.Count; i++)
                 Slots[i].IsCurrent = i == current;

@@ -185,21 +185,23 @@ TEST_CASE("Strokes down and up, and a strum missing one string, are right chords
     CHECK(extras (evaluations) == 0);
 }
 
-TEST_CASE("A strum with most strings missing is not right", "[strum][wav]")
+TEST_CASE("A strum with most strings missing, or another chord, is not right", "[strum][wav]")
 {
-    // G written, only its two highest strings played (the two lowest alone would not do: G3 and G4
-    // are partials of the G2, B3 of the B2, so they cannot be checked apart).
-    // Another chord played instead is not tested: the chord check of lot 7 looks for each expected
-    // note's own partials up to the 6th, and a different chord rich in partials often lends them
-    // (Em written, D played: judged right). Known limit, LOT-28.
+    // 0: Em written, D played (another chord). 1: G written, only its two highest strings played
+    // (the two lowest alone would not do: G3 and G4 are partials of the G2, B3 of the B2, so the
+    // analyser cannot check them apart).
     std::mt19937 rng (29);
-    std::vector<float> audio ((size_t) (4.0 * rate), 0.0f);
-    strum (audio, 1.0, { 59, 67 }, false, 0.010, rng);
+    std::vector<float> audio ((size_t) (6.0 * rate), 0.0f);
+    strum (audio, 1.0, chordD, false, 0.010, rng);
+    strum (audio, 3.0, { 59, 67 }, false, 0.010, rng);
     addNoiseFloor (audio, rng);
 
-    const auto evaluations = play (audio, { expected (0, 1.0, chordG, down) });
-    const auto* thin = resultFor (evaluations, 0);
+    const auto evaluations = play (audio, { expected (0, 1.0, chordEm, down), expected (1, 3.0, chordG, down) });
+    const auto* other = resultFor (evaluations, 0);
+    const auto* thin = resultFor (evaluations, 1);
+    REQUIRE(other != nullptr);
     REQUIRE(thin != nullptr);
+    CHECK(other->result == GT_RESULT_WRONG_NOTE);
     CHECK(thin->result != GT_RESULT_CORRECT);
 }
 

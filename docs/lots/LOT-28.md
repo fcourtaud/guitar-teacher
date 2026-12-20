@@ -36,6 +36,7 @@ Partition de référence fournie : *Sweet Home Alabama* (privée, dans `prive/st
   - bit 6 : coup vers le haut.
 - **Accord gratté** (`Evaluator::processChords`) :
   - Il est juste quand l'attaque tombe à temps et que la plupart de ses cordes sonnent. Dans un grattage, une corde ratée n'est pas une faute (« la majorité des cordes suffit »).
+  - La majorité se compte sur les notes que l'analyse d'accord peut vérifier, celles dont un partiel n'appartient qu'à elles : moins de la moitié manquantes.
   - Pour un accord plaqué ou arpégé (sans sens écrit), le jugement du lot 7 ne change pas : il manque une note, c'est « accord incomplet ».
   - Si trop de cordes manquent, l'accord reste « accord incomplet ». Si la plupart des notes entendues sont étrangères, c'est « mauvais accord » (WRONG_NOTE, nommé ainsi pour un accord).
 - **Coup étouffé** (`Evaluator::onStroke`) :
@@ -100,6 +101,7 @@ Six cas sur dix restent incertains sur une vraie guitare : les cordes d'un gratt
 - **Tours** (`RhythmRounds`) :
   - Les tours sont posés bout à bout dans le moteur (environ 5 minutes, de 8 à 400 tours), au lieu de boucler le transport sur un seul. Sans cela, un coup un peu en avance sur le premier temps tomberait avant la fin de la boucle, où son événement n'attend pas encore.
   - L'identifiant de chaque coup est `tour × coups + rang`. Le tour se lit donc sans ambiguïté, même quand le verdict « oublié » du dernier coup arrive après le début du tour suivant ; ce verdict tardif ne change plus rien.
+  - Quand tous les tours posés sont joués, le transport revient au début : l'écran s'arrête.
 - **Bilan** :
   - « Dernier tour : 7 coups sur 8 au bon moment, 1 un peu décalé, 1 coup en trop » ;
   - la tendance des 5 derniers tours (« 8/8 · 7/8 · 8/8 ») ;
@@ -137,17 +139,17 @@ Six cas sur dix restent incertains sur une vraie guitare : les cordes d'un gratt
 - `--demo-rhythm` montre deux tours de verdicts inventés.
 
 ## Testé
-- **Moteur, `[strum]`** : 7 cas, 47 vérifications, sur des grattages synthétisés dans le test (cordes égrenées de 6 à 15 ms, bas et haut, bruit de fond) :
+- **Moteur, `[strum]`** : 7 cas, 49 vérifications, sur des grattages synthétisés dans le test (cordes égrenées de 6 à 15 ms, bas et haut, bruit de fond) :
   - grattages bas, haut et avec une corde manquante : justes ;
   - le même accord plaqué sans une corde : « incomplet » ;
-  - un grattage de 2 cordes sur 6 : pas juste ;
+  - un grattage de 2 cordes sur 6 : pas juste ; un ré joué sur un mi mineur écrit : « mauvais accord » ;
   - coups étouffés à temps, 150 ms en retard (TIMING), absents (MISSED), puis un accord réel juste ;
   - mode rythme seul : 5 coups justes, un coup en trop compté EXTRA ;
   - unité de l'évaluateur : deux attaques à 30 ms forment un seul coup, les NoteOn sont ignorés ;
   - étude du sens : synthétique, puis réel (affiché seulement).
-- **Moteur complet** : 86 cas, 1 172 vérifications, verts (lot 7 compris).
-- **Appli, `StrumTests`** : 24 tests.
-  - Lecture : ⊓ V, flèches, coup étouffé sans note, note seule non grattée.
+- **Moteur complet** : 86 cas, 1 174 vérifications, verts (lot 7 compris).
+- **Appli, `StrumTests`** : 27 tests.
+  - Lecture : ⊓ V, flèches, coup étouffé sans note, note seule non grattée ; la même partition écrite en Guitar Pro 7 par alphaTab (`Gp7Exporter`) et relue donne les mêmes coups. Aucun fichier .gp gratté venu d'ailleurs n'a été essayé.
   - Motif : 2 mesures répétées, 1 mesure, aucun, compte « 1 e & a ».
   - Couleurs aux bornes (80 / 81 / 160 / 161 ms, oublié) ; tours, y compris le verdict tardif d'un tour fini ; 3 tours verts ; remise à zéro.
   - Écran :
@@ -158,7 +160,9 @@ Six cas sur dix restent incertains sur une vraie guitare : les cordes d'un gratt
     - message sans audio ;
     - couleurs, bilan et tendance ;
     - proposition de passer à la tablature ;
-    - case courante d'un tour à l'autre.
+    - case courante d'un tour à l'autre ;
+    - arrêt quand tous les tours posés sont joués ;
+    - retour à l'écran Morceau : avec un vrai `SongViewModel`, ses événements, son tempo (80 %), sa boucle et sa voix guide reviennent au moteur, et le mode rythme seul est coupé.
 - **Appli complète** : `.\build.ps1` vert.
 - **Captures**, exe Debug lancé par moi avec `GUITAR_TEACHER_DATA` sur un dossier temporaire, fermé par son PID :
   - écran Morceau avec l'exercice `assets/tabs/grattage.tex` (⊓ V, croix, noms d'accords, bouton « Travailler le rythme ») ;
@@ -166,7 +170,7 @@ Six cas sur dix restent incertains sur une vraie guitare : les cordes d'un gratt
   - les deux mesures de *Sweet Home Alabama* (capture privée, hors git).
 
 ## Limites connues
-- **Mauvais accord** : le contrôle d'accord du lot 7 cherche, pour chaque note attendue, ses propres partiels jusqu'au 6ᵉ. Un autre accord riche en partiels les prête souvent. Un mi mineur écrit et un ré joué ont été jugés justes en test synthétique. Seuls les accords très différents donnent « mauvais accord ». Le test correspondant a été retiré plutôt que contourné.
+- **Mauvais accord** : un mi mineur écrit et un ré joué donnent bien « mauvais accord » (2 notes vérifiables manquantes sur 3, test synthétique). Mais le contrôle d'accord du lot 7 cherche, pour chaque note attendue, ses propres partiels jusqu'au 6ᵉ. Un autre accord qui partage ces partiels passe pour juste : un do écrit et un mi joué sont jugés justes, aucune note vérifiable du do ne manque.
 - **Accord gratté partiel** : sur un sol, les cordes graves seules (sol2 et si2) passent pour l'accord entier, car sol3, sol4 et si3 sont leurs partiels. Le test vérifie un grattage des deux cordes aiguës.
 - **Coup étouffé pendant qu'un accord sonne** : l'attaque d'un coup étouffé se voit moins sur un accord qui résonne encore. À vérifier à la guitare.
 - **Sens du coup** : non évalué (voir plus haut).

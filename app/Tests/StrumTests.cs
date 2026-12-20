@@ -63,6 +63,23 @@ public sealed class StrumTests : IDisposable
     }
 
     [Fact]
+    public void Strokes_AreReadFromAGuitarProFileToo()
+    {
+        // The same score written as Guitar Pro 7 by alphaTab, then read back like any .gp file.
+        var bytes = new AlphaTab.Exporter.Gp7Exporter().Export(Load(Strummed).Score, null);
+        var path = Path.Combine(folder, "grattage.gp");
+        File.WriteAllBytes(path, bytes.Buffer.Raw.ToArray());
+        var e = SongLoader.Load(path).Events;
+        Assert.Equal(7, e.Count);
+        Assert.True(e[0].Techniques.HasFlag(Technique.StrumDown));
+        Assert.True(e[1].Techniques.HasFlag(Technique.StrumUp));
+        Assert.True(e[2].Techniques.HasFlag(Technique.MutedStrum));
+        Assert.Empty(e[2].Notes);
+        Assert.True(e[4].Techniques.HasFlag(Technique.StrumDown));
+        Assert.True(e[5].Techniques.HasFlag(Technique.StrumUp));
+    }
+
+    [Fact]
     public void Pattern_IsTheShortestGroupOfBarsThatRepeats()
     {
         var pattern = StrumPattern.FromSong(Load(TwoBarPattern));
@@ -290,6 +307,59 @@ public sealed class StrumTests : IDisposable
         Assert.False(vm.MasteredVisible);
         vm.BackToSongCommand.Execute(null);
         Assert.True(back);
+    }
+
+    [Fact]
+    public void AfterTheLastRound_TheTransportComesBack_AndTheScreenStops()
+    {
+        var (vm, _, lent) = NewScreen();
+        vm.PlayCommand.Execute(null);
+        var pattern = vm.Pattern!;
+        double end = RhythmViewModel.Repeats(pattern) * pattern.LengthSeconds;
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Position, Midi = 1, PositionSeconds = -1 }); // count-in
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Position, Midi = 1, PositionSeconds = end - 0.05 });
+        Assert.True(vm.IsPlaying);
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Position, Midi = 1, PositionSeconds = 0.02 });
+        Assert.True(vm.IsIdle);
+        Assert.Equal([true, false], lent);
+    }
+
+    [Fact]
+    public void LeavingTheScreen_GivesTheSongScreenItsOwnSettingsBack()
+    {
+        var engine = new FakeEngine();
+        var song = new SongViewModel(engine, () => true, engine, engine)
+        {
+            PracticeStore = new GuitarTeacher.Core.Settings.SettingsStore(Path.Combine(folder, "settings.json")),
+        };
+        var path = Path.Combine(folder, "grattage.tex");
+        File.WriteAllText(path, TwoBarPattern);
+        Assert.True(song.Open(path), song.Error);
+        song.TempoPercent = 80;
+        song.LoopFromBar = 1;
+        song.LoopToBar = 2;
+        song.LoopEnabled = true;
+        int songEvents = engine.Expected.Count;
+        Assert.True(songEvents > 0);
+
+        var rhythm = new RhythmViewModel(engine, engine, engine, () => true);
+        rhythm.EngineLent += song.LendEngine;
+        Assert.True(rhythm.Load(song.Song!, 0, 1, song.Tolerance));
+        rhythm.Bpm = 70;
+        rhythm.PlayCommand.Execute(null);
+        Assert.True(engine.RhythmOnly);
+        Assert.NotEqual(songEvents, engine.Expected.Count);
+        Assert.True(song.EngineLent);
+
+        rhythm.Stop();
+        Assert.False(engine.RhythmOnly);
+        Assert.False(song.EngineLent);
+        Assert.Equal(songEvents, engine.Expected.Count);
+        Assert.Equal(song.Song!.Events.Count, engine.Expected.Count);
+        Assert.Equal("Tempo 0.8", engine.Calls.Last(c => c.StartsWith("Tempo", StringComparison.Ordinal)));
+        var (start, endLoop) = song.ActiveLoop!.Value;
+        Assert.Equal(FormattableString.Invariant($"Loop {start:0.###} {endLoop:0.###}"), engine.Calls.Last(c => c.StartsWith("Loop", StringComparison.Ordinal)));
+        Assert.Equal(song.GuideOn, engine.Guide);
     }
 
     [Fact]
