@@ -421,10 +421,6 @@
                                     <TextBlock Text="{x:Static r:Ui.Song_Metronome}"/>
                                     <ToggleSwitch Grid.Column="1" Classes="interrupteur" IsChecked="{Binding MetronomeOn}" AutomationProperties.Name="{x:Static r:Ui.Song_Metronome}"/>
                                 </Grid>
-                                <Grid Classes="ligne-option" ColumnDefinitions="*,Auto" ToolTip.Tip="{x:Static r:Ui.Song_AppliJoueMorceauTempoChoisi}">
-                                    <TextBlock Text="{x:Static r:Ui.Song_Partition}"/>
-                                    <ToggleSwitch Grid.Column="1" Classes="interrupteur" IsChecked="{Binding GuideOn}" AutomationProperties.Name="{x:Static r:Ui.Song_EntendrePartition}"/>
-                                </Grid>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <Grid Classes="ligne-option" ColumnDefinitions="*,Auto"
@@ -467,10 +463,15 @@
                                 </Button>
                             </StackPanel>
                         </StackPanel>
+                        <!-- Lot 26: « Jouer accompagné » on a whole line (its name is longer than the others). -->
+                        <Grid Classes="ligne-option" ColumnDefinitions="*,Auto" ToolTip.Tip="{x:Static r:Ui.Song_AppliJoueMorceauTempoChoisi}">
+                            <TextBlock Text="{x:Static r:Ui.Song_Partition}"/>
+                            <ToggleSwitch Grid.Column="1" Classes="interrupteur" IsChecked="{Binding GuideOn}" AutomationProperties.Name="{x:Static r:Ui.Song_EntendrePartition}"/>
+                        </Grid>
                         <StackPanel Orientation="Horizontal" Spacing="8"
                                     ToolTip.Tip="{x:Static r:Ui.Song_VolumeMorceauJoueAppliAvec}">
                             <TextBlock Classes="meta" Text="{x:Static r:Ui.Song_VolumePartition}" VerticalAlignment="Center"/>
-                            <Slider Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Width="120"
+                            <Slider Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Width="104"
                                     Value="{Binding GuideVolume}" VerticalAlignment="Center" AutomationProperties.Name="{x:Static r:Ui.Song_VolumePartition}"/>
                             <TextBlock Classes="mono meta" Text="{Binding GuideVolume, StringFormat='{}{0} %'}" VerticalAlignment="Center"/>
                         </StackPanel>

@@ -253,7 +253,7 @@
   <data name="Editor_CorrigerBrouillon" xml:space="preserve"><value>Corriger le brouillon</value></data>
   <data name="Editor_Defaire" xml:space="preserve"><value>Défaire</value></data>
   <data name="Editor_DefaitDerniereModificationMainOu" xml:space="preserve"><value>Défait la dernière modification (à la main ou par Claude)</value></data>
-  <data name="Editor_EcouterJouerMorceauPuisCocher" xml:space="preserve"><value>Pour l'écouter : « Jouer ce morceau », puis cocher « Entendre la partition » dans l'écran Morceau. Le texte reste modifiable ici, et « Jouer ce morceau » met la bibliothèque à jour.</value></data>
+  <data name="Editor_EcouterJouerMorceauPuisCocher" xml:space="preserve"><value>Pour l'écouter : « Jouer ce morceau », puis « Écouter le morceau » dans l'écran Morceau. Le texte reste modifiable ici, et « Jouer ce morceau » met la bibliothèque à jour.</value></data>
   <data name="Editor_Editeur" xml:space="preserve"><value>Éditeur</value></data>
   <data name="Editor_EnregistrePuisOuvreMorceauDans" xml:space="preserve"><value>Enregistre puis ouvre le morceau dans l'écran « Morceau »</value></data>
   <data name="Editor_EnregistreTexteDans" xml:space="preserve"><value>Enregistre le texte dans {0}</value></data>

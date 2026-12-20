@@ -253,7 +253,7 @@
   <data name="Editor_CorrigerBrouillon" xml:space="preserve"><value>Entwurf korrigieren</value></data>
   <data name="Editor_Defaire" xml:space="preserve"><value>Rückgängig</value></data>
   <data name="Editor_DefaitDerniereModificationMainOu" xml:space="preserve"><value>Macht die letzte Änderung rückgängig (von Hand oder durch Claude)</value></data>
-  <data name="Editor_EcouterJouerMorceauPuisCocher" xml:space="preserve"><value>Zum Anhören: „Dieses Stück spielen“, dann im Bildschirm „Stück“ „Noten anhören“ ankreuzen. Der Text bleibt hier bearbeitbar, und „Dieses Stück spielen“ aktualisiert die Bibliothek.</value></data>
+  <data name="Editor_EcouterJouerMorceauPuisCocher" xml:space="preserve"><value>Zum Anhören: „Dieses Stück spielen“, dann im Bildschirm „Stück“ „Stück anhören“. Der Text bleibt hier bearbeitbar, und „Dieses Stück spielen“ aktualisiert die Bibliothek.</value></data>
   <data name="Editor_Editeur" xml:space="preserve"><value>Editor</value></data>
   <data name="Editor_EnregistrePuisOuvreMorceauDans" xml:space="preserve"><value>Speichert und öffnet dann das Stück im Bildschirm „Stück“</value></data>
   <data name="Editor_EnregistreTexteDans" xml:space="preserve"><value>Speichert den Text in {0}</value></data>

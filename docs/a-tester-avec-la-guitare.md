@@ -249,3 +249,15 @@ Vérifié par captures (sombre, clair, 1440 × 900 et 1100 × 700) et par les te
 - [ ] « Importer… » ce zip sur un autre PC (ou après avoir supprimé un des morceaux) : les morceaux encore présents sont « déjà dans ta bibliothèque » et décochés ; l'import ajoute les autres, jouables.
 - [ ] Importer un zip de tablatures téléchargé ailleurs (sans manifeste) : titres et artistes lus dans les fichiers.
 - [ ] En English, Deutsch et Español : le « … », la confirmation de suppression (nombre de séances, « le fichier reste sur ton disque »), « Sélectionner » et la liste d'import se lisent bien, sans texte coupé ; le zip exporté prend le nom de la langue (`GuitarTeacher-library-<date>.zip`, `GuitarTeacher-Bibliothek-…`, `GuitarTeacher-biblioteca-…`).
+
+## 20/12 — lot 26 : écouter le morceau, première note, volume, Espace, revenir au début, veille
+
+- [ ] Mode attente avec décompte, en laissant sonner un accord juste avant « Jouer » : la première note n'est pas comptée juste tant qu'elle n'est pas jouée.
+- [ ] Sans mode attente, même essai : la première note n'est pas jouée toute seule par l'accompagnement avant le départ, et n'est pas comptée juste.
+- [ ] « Jouer accompagné » à 100 % : l'accompagnement sonne à peu près aussi fort que ta guitare (après quelques notes jouées) ; à 75 % nettement plus bas ; à 0 % plus rien du tout, même le bruit de fond de l'accompagnement.
+- [ ] Même essai avec un accord : l'accord de l'accompagnement n'est pas plus fort qu'un accord gratté.
+- [ ] « Écouter le morceau » au milieu du morceau : il part de là, au tempo choisi, sans décompte ni attente ni boucle ; « avec métronome » ajoute les clics ; à la fin, le curseur revient là où l'écoute a commencé ; aucune séance n'apparaît dans l'Historique.
+- [ ] Pendant l'écoute, « Jouer » : l'écoute s'arrête et la séance part du point de départ de l'écoute, avec le décompte.
+- [ ] Espace en jeu (plein écran et écran Morceau) : pause, puis reprise exactement à l'endroit de la pause, sans décompte ; Espace pendant l'écoute : pause et reprise. Espace dans un numéro de mesure de la boucle ne lance pas le morceau.
+- [ ] Touche Début (ou ⏮) en jeu après quelques notes : la question s'affiche ; « Recommencer à zéro » repart du début de la boucle (ou du morceau) avec le décompte et des compteurs à zéro, la partie jouée est dans l'Historique ; « Garder les statistiques » garde le score.
+- [ ] Veille : pendant le jeu, `powercfg /requests` (invite de commandes administrateur) montre GuitarTeacher.App.exe sous DISPLAY et SYSTEM ; en pause, sur un autre écran ou après la fin du morceau, il n'y est plus.

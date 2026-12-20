@@ -253,7 +253,7 @@
   <data name="Editor_CorrigerBrouillon" xml:space="preserve"><value>Correct the draft</value></data>
   <data name="Editor_Defaire" xml:space="preserve"><value>Undo</value></data>
   <data name="Editor_DefaitDerniereModificationMainOu" xml:space="preserve"><value>Undoes the last change (by hand or by Claude)</value></data>
-  <data name="Editor_EcouterJouerMorceauPuisCocher" xml:space="preserve"><value>To hear it: “Play this song”, then tick “Hear the score” in the Song screen. The text can still be edited here, and “Play this song” updates the library.</value></data>
+  <data name="Editor_EcouterJouerMorceauPuisCocher" xml:space="preserve"><value>To hear it: “Play this song”, then “Listen to the song” in the Song screen. The text can still be edited here, and “Play this song” updates the library.</value></data>
   <data name="Editor_Editeur" xml:space="preserve"><value>Editor</value></data>
   <data name="Editor_EnregistrePuisOuvreMorceauDans" xml:space="preserve"><value>Saves, then opens the song in the “Song” screen</value></data>
   <data name="Editor_EnregistreTexteDans" xml:space="preserve"><value>Saves the text in {0}</value></data>

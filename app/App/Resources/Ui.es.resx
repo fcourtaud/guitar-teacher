@@ -253,7 +253,7 @@
   <data name="Editor_CorrigerBrouillon" xml:space="preserve"><value>Corregir el borrador</value></data>
   <data name="Editor_Defaire" xml:space="preserve"><value>Deshacer</value></data>
   <data name="Editor_DefaitDerniereModificationMainOu" xml:space="preserve"><value>Deshace el último cambio (a mano o de Claude)</value></data>
-  <data name="Editor_EcouterJouerMorceauPuisCocher" xml:space="preserve"><value>Para escucharla: «Tocar esta canción» y luego marca «Oír la partitura» en la pantalla Canción. El texto sigue editable aquí, y «Tocar esta canción» actualiza la biblioteca.</value></data>
+  <data name="Editor_EcouterJouerMorceauPuisCocher" xml:space="preserve"><value>Para escucharla: «Tocar esta canción» y luego «Escuchar la canción» en la pantalla Canción. El texto sigue editable aquí, y «Tocar esta canción» actualiza la biblioteca.</value></data>
   <data name="Editor_Editeur" xml:space="preserve"><value>Editor</value></data>
   <data name="Editor_EnregistrePuisOuvreMorceauDans" xml:space="preserve"><value>Guarda y luego abre la canción en la pantalla «Canción»</value></data>
   <data name="Editor_EnregistreTexteDans" xml:space="preserve"><value>Guarda el texto en {0}</value></data>
