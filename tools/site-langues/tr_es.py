@@ -60,7 +60,14 @@ PAGES = {
         title='Trabajar el ritmo' + T, fil='Tocar › Trabajar el ritmo', h1='Trabajar el ritmo',
         chapo='Para una canción rasgueada: escuchar el patrón, tocarlo con las cuerdas apagadas hasta que cada golpe caiga a tiempo, y luego tocarlo en la tablatura.',
         body='''<p>En una partitura rasgueada, cada golpe tiene un sentido: una flecha ↓ o ↑ junto al acorde, o los signos ⊓ (hacia abajo) y V (hacia arriba) sobre el pentagrama. Una x en las cuerdas marca un golpe apagado: la mano izquierda se apoya en las cuerdas sin apretar y el golpe chasquea sin nota. La app muestra estas flechas en la tablatura, con el nombre del acorde.</p>
-<p>Cuando la canción tiene rasgueo, la pantalla Canción propone <b>«Trabajar el ritmo»</b>. La pantalla que se abre toma el patrón del pasaje: el del bucle si está activo, si no los primeros compases rasgueados. Si se repiten dos o cuatro compases, guarda una sola vuelta.</p>
+<h2>La canción necesita rasgueo escrito</h2>
+<p>El trabajo del ritmo parte de los golpes escritos en la partitura. El botón <b>«Trabajar el ritmo»</b> está siempre en la pantalla Canción, pero queda en gris mientras la canción no tenga ningún golpe rasgueado; su información emergente dice por qué. Una tablatura de notas sueltas (riff, arpegio, melodía) o una tabla de acordes sin flechas no da ningún patrón que trabajar.</p>
+<p>Para tener una canción rasgueada:</p>
+<ul>
+<li>importa una partitura con las flechas ↓ ↑ o los signos ⊓ V: un archivo Guitar Pro, o un PDF leído por Claude (ver <a href="/aide/pdf.html">Importar una partitura PDF</a>). Los golpes entran con las notas;</li>
+<li>o escríbelos tú mismo en el Editor, justo después del acorde: <code>{sd}</code> para ⊓ (hacia abajo), <code>{su}</code> para V (hacia arriba), <code>{bd}</code> y <code>{bu}</code> para las flechas ↓ ↑, y <code>x</code> en lugar de los trastes para un golpe apagado, por ejemplo <code>(x.4 x.5 x.6).8{sd}</code>.</li>
+</ul>
+<p>La pantalla que se abre toma el patrón del pasaje: el del bucle si está activo, si no los primeros compases rasgueados. Si el bucle solo contiene notas sueltas, toma también los primeros compases rasgueados: pon el bucle sobre un pasaje rasgueado para trabajar ese. Si se repiten dos o cuatro compases, guarda una sola vuelta.</p>
 
 <h2>1. Escuchar el patrón</h2>
 <p>Las flechas aparecen en grande, sobre los tiempos contados «1 & 2 &». Ajusta el tempo con el control deslizante, sin cambiar la canción, y luego <b>«Escuchar el patrón»</b>: la guitarra guía lo toca en bucle en los auriculares, con el metrónomo si lo dejas marcado. La casilla del golpe que suena se ilumina.</p>

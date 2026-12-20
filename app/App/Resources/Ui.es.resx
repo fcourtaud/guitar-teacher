@@ -947,7 +947,6 @@
   <data name="Strum_RetourMorceau" xml:space="preserve"><value>Volver a la canción</value></data>
   <data name="Strum_JouerTablature" xml:space="preserve"><value>Tocar en la tablatura</value></data>
   <data name="Strum_Acquis" xml:space="preserve"><value>Ritmo aprendido: 3 vueltas seguidas a tiempo. Puedes tocarlo en la tablatura.</value></data>
-  <data name="Strum_AucunGrattage" xml:space="preserve"><value>No hay rasgueo escrito en esta canción (flechas ↓ ↑, golpes ⊓ V o cuerdas apagadas x).</value></data>
   <data name="Strum_MotifUneMesure" xml:space="preserve"><value>Patrón del compás {0} · {1}/{2}</value></data>
   <data name="Strum_MotifMesures" xml:space="preserve"><value>Patrón de los compases {0} a {1} · {2}/{3}</value></data>
   <data name="Strum_OuvrirAudio" xml:space="preserve"><value>Abre primero el audio (pantalla Audio) para escuchar o tocar el patrón.</value></data>

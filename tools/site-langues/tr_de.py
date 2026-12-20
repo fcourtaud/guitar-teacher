@@ -60,7 +60,14 @@ PAGES = {
         title='Den Rhythmus üben' + T, fil='Spielen › Den Rhythmus üben', h1='Den Rhythmus üben',
         chapo='Für ein geschlagenes Stück: das Muster anhören, es mit abgedämpften Saiten spielen, bis jeder Anschlag im Timing sitzt, und es dann auf der Tabulatur spielen.',
         body='''<p>In geschlagenen Noten hat jeder Anschlag eine Richtung: ein Pfeil ↓ oder ↑ neben dem Akkord, oder die Zeichen ⊓ (abwärts) und V (aufwärts) über dem System. Ein x auf den Saiten bezeichnet einen gedämpften Anschlag: Die linke Hand liegt auf den Saiten, ohne zu drücken, und der Anschlag klickt ohne Ton. Die App zeigt diese Pfeile auf der Tabulatur, mit dem Akkordnamen.</p>
-<p>Enthält das Stück Anschläge, bietet der Bildschirm Stück <b>„Rhythmus üben“</b> an. Der Bildschirm, der sich öffnet, nimmt das Muster der Stelle: das der Schleife, wenn sie aktiv ist, sonst die ersten geschlagenen Takte. Wiederholen sich zwei oder vier Takte, behält er einen Durchgang davon.</p>
+<h2>Das Stück braucht notierte Anschläge</h2>
+<p>Die Rhythmusarbeit geht von den Anschlägen aus, die in den Noten stehen. Die Schaltfläche <b>„Rhythmus üben“</b> ist immer auf dem Bildschirm Stück, bleibt aber ausgegraut, solange das Stück keinen geschlagenen Anschlag enthält; ihr Tooltip sagt, warum. Eine Tabulatur mit Einzeltönen (Riff, Arpeggio, Melodie) oder ein Akkordschema ohne Pfeile ergibt kein Muster zum Üben.</p>
+<p>So bekommst du ein geschlagenes Stück:</p>
+<ul>
+<li>importiere Noten mit den Pfeilen ↓ ↑ oder den Zeichen ⊓ V: eine Guitar-Pro-Datei oder ein PDF, das Claude liest (siehe <a href="/aide/pdf.html">PDF-Noten importieren</a>). Die Anschläge werden mit den Noten übernommen;</li>
+<li>oder schreibe sie selbst im Editor, direkt nach dem Akkord: <code>{sd}</code> für ⊓ (abwärts), <code>{su}</code> für V (aufwärts), <code>{bd}</code> und <code>{bu}</code> für die Pfeile ↓ ↑, und <code>x</code> statt der Bünde für einen gedämpften Schlag, zum Beispiel <code>(x.4 x.5 x.6).8{sd}</code>.</li>
+</ul>
+<p>Der Bildschirm, der sich öffnet, nimmt das Muster der Stelle: das der Schleife, wenn sie aktiv ist, sonst die ersten geschlagenen Takte. Enthält die Schleife nur Einzeltöne, nimmt er ebenfalls die ersten geschlagenen Takte: Lege die Schleife auf eine geschlagene Stelle, um genau diese zu üben. Wiederholen sich zwei oder vier Takte, behält er einen Durchgang davon.</p>
 
 <h2>1. Das Muster anhören</h2>
 <p>Die Pfeile erscheinen groß, auf den gezählten Schlägen „1 & 2 &“. Stell das Tempo mit dem Schieberegler ein, ohne das Stück zu ändern, dann <b>„Muster anhören“</b>: Die Führungsgitarre spielt es in einer Schleife im Kopfhörer, mit dem Metronom, wenn es angehakt bleibt. Das Feld des gespielten Anschlags leuchtet auf.</p>

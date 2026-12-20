@@ -947,7 +947,6 @@
   <data name="Strum_RetourMorceau" xml:space="preserve"><value>Zurück zum Stück</value></data>
   <data name="Strum_JouerTablature" xml:space="preserve"><value>Auf der Tabulatur spielen</value></data>
   <data name="Strum_Acquis" xml:space="preserve"><value>Rhythmus sitzt: 3 Durchgänge hintereinander im Timing. Du kannst ihn auf der Tabulatur spielen.</value></data>
-  <data name="Strum_AucunGrattage" xml:space="preserve"><value>In diesem Stück ist kein Anschlag notiert (Pfeile ↓ ↑, Anschläge ⊓ V oder abgedämpfte Saiten x).</value></data>
   <data name="Strum_MotifUneMesure" xml:space="preserve"><value>Muster aus Takt {0} · {1}/{2}</value></data>
   <data name="Strum_MotifMesures" xml:space="preserve"><value>Muster aus Takt {0} bis {1} · {2}/{3}</value></data>
   <data name="Strum_OuvrirAudio" xml:space="preserve"><value>Öffne zuerst das Audio (Bildschirm Audio), um das Muster zu hören oder zu spielen.</value></data>

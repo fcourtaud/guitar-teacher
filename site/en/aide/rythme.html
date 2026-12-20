@@ -54,7 +54,14 @@
       <p class="chapo">For a strummed song: listen to the pattern, play it with muted strings until every stroke lands on time, then play it on the tablature.</p>
 
 <p>On a strummed sheet, each stroke has a direction: an arrow ↓ or ↑ along the chord, or the signs ⊓ (down) and V (up) above the staff. An x on the strings marks a muted stroke: the left hand rests on the strings without pressing, and the stroke clicks with no note. The app shows these arrows on the tablature, with the chord name.</p>
-<p>When the song has strumming, the Song screen offers <b>“Work on the rhythm”</b>. The screen that opens takes the pattern of the passage: the loop's if it is on, otherwise the first strummed bars. When two or four bars repeat, it keeps one round of them.</p>
+<h2>The song needs written strumming</h2>
+<p>Rhythm work starts from the strokes written in the sheet. The <b>“Work on the rhythm”</b> button is always on the Song screen, but it stays greyed out as long as the song has no strummed stroke; its tooltip says why. A tablature of single notes (riff, arpeggio, melody) or a chord chart without arrows gives no pattern to work on.</p>
+<p>To get a strummed song:</p>
+<ul>
+<li>import a sheet that carries the ↓ ↑ arrows or the ⊓ V signs: a Guitar Pro file, or a PDF read by Claude (see <a href="/en/aide/pdf.html">Importing a PDF sheet</a>). The strokes come in with the notes;</li>
+<li>or write them yourself in the Editor, right after the chord: <code>{sd}</code> for ⊓ (down), <code>{su}</code> for V (up), <code>{bd}</code> and <code>{bu}</code> for the ↓ ↑ arrows, and <code>x</code> instead of the frets for a muted stroke, for example <code>(x.4 x.5 x.6).8{sd}</code>.</li>
+</ul>
+<p>The screen that opens takes the pattern of the passage: the loop's if it is on, otherwise the first strummed bars. If the loop holds only single notes, it also takes the first strummed bars: put the loop on a strummed passage to work on that one. When two or four bars repeat, it keeps one round of them.</p>
 
 <h2>1. Listen to the pattern</h2>
 <p>The arrows show up large, on the beats counted “1 & 2 &”. Set the tempo with the slider, without changing the song, then <b>“Listen to the pattern”</b>: the guide guitar plays it in a loop in the headphones, with the metronome if you leave it ticked. The box of the stroke being played lights up.</p>

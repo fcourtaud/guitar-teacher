@@ -947,7 +947,6 @@
   <data name="Strum_RetourMorceau" xml:space="preserve"><value>Retour au morceau</value></data>
   <data name="Strum_JouerTablature" xml:space="preserve"><value>Jouer sur la tablature</value></data>
   <data name="Strum_Acquis" xml:space="preserve"><value>Rythme acquis : 3 tours d'affilée au bon moment. Tu peux le jouer sur la tablature.</value></data>
-  <data name="Strum_AucunGrattage" xml:space="preserve"><value>Aucun grattage écrit dans ce morceau (flèches ↓ ↑, coups ⊓ V ou cordes étouffées x).</value></data>
   <data name="Strum_MotifUneMesure" xml:space="preserve"><value>Motif de la mesure {0} · {1}/{2}</value></data>
   <data name="Strum_MotifMesures" xml:space="preserve"><value>Motif des mesures {0} à {1} · {2}/{3}</value></data>
   <data name="Strum_OuvrirAudio" xml:space="preserve"><value>Ouvre d'abord l'audio (écran Audio) pour écouter ou jouer le motif.</value></data>
