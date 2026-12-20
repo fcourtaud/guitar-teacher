@@ -212,6 +212,14 @@ PAGES = {
 <li><span><b>Vergleich</b> die Darstellung Takt für Takt mit dem Original, korrigier den Text und dann „Dieses Stück spielen“.</span></li>
 </ol>
 <div class="encadre"><span><b>Dein Schlüssel bleibt bei dir.</b> Er liegt in der Windows-Anmeldeinformationsverwaltung, nie in einer Datei der App. Die Noten werden nur an den gewählten Dienst gesendet, wenn du auf „Umwandeln“ klickst, und jede Umwandlung wird dir von diesem Dienst berechnet.</span></div>
+<h2>Noten ohne Tabulatur</h2>
+<p>Noten nur in klassischer Notation (zum Beispiel eine Schule für klassische Gitarre) werden ebenfalls angenommen. Das Modell liest die Noten; die App wählt selbst Saite und Bund jeder Note: zuerst erste Lage und leere Saiten, unter Beachtung der Finger, der eingekreisten Saiten und der „Lage 5“-Kästen in den Noten.</p>
+<ul>
+<li><b>Nur eine Stimme:</b> Bass und Melodie werden zusammengeführt; ein Bass, der unter der Melodie liegt, klingt frei weiter.</li>
+<li><b>Prüfe den Fingersatz</b> im Editor: Er wird berechnet, nicht gelesen. Ändere eine Note, wenn dein Lehrer sie anders spielt.</li>
+<li><b>Bleistiftnotizen werden ignoriert</b>, außer eingekreisten Saitennummern.</li>
+<li><b>Nicht wörtlich übernommen:</b> D.C. al Fine und Coda (die Takte stehen in Spielreihenfolge), Swing (gerade Achtel), angeschlagene „x“-Noten (Pausen), die zweite Gitarre eines Duetts.</li>
+</ul>
 <h2>Mit Claude Desktop</h2>
 <p>Die App ist auch ein lokaler MCP-Server: Claude Desktop kann mit deinem Claude-Konto Noten lesen, sie in den Editor schreiben, die Darstellung mit dem Original vergleichen und das Stück in der Bibliothek ablegen, ohne API-Schlüssel. Wie du es verbindest, steht unter <a href="/aide/claude.html">Mit Claude Desktop arbeiten</a>.</p>'''),
         'claude.html': dict(
@@ -268,6 +276,7 @@ PAGES = {
 <li><span>Claude schreibt die Takte in Paketen von vier bis acht und zeigt dann die Darstellung, um sie mit dem Original zu vergleichen und Abweichungen zu korrigieren.</span></li>
 <li><span>Claude prüft das Ganze, speichert die Datei und <b>soll dich um Erlaubnis fragen</b>, bevor das Stück in die Bibliothek kommt. Es öffnet sich dann im Bildschirm Stück, bereit zum Spielen.</span></li>
 </ol>
+<p><b>Noten ohne Tabulatur</b> (nur klassische Notation): Claude liest die Noten, und die App wählt Saite und Bund jeder Note, zuerst in der ersten Lage und unter Beachtung der angegebenen Finger und Saiten. Das Ergebnis hat nur eine Stimme: Prüfe den Fingersatz im Editor.</p>
 <p>Ein dichtes Notenblatt mit mehreren Seiten kann mehrere Durchgänge brauchen. Prüfe das Ergebnis immer im Editor: Eine Übertragung kann Fehler enthalten, und die App würde sie dann als Spielfehler melden.</p>
 
 <h2>Was Claude sieht und was es ändern kann</h2>

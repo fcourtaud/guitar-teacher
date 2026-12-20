@@ -216,19 +216,18 @@ public static class Fingering
         if (useFingers)
             for (int n = 0; n < chosen.Length; n++)
             {
-                int? position = group[n].Finger is > 0 and var finger && chosen[n].Fret > 0 ? chosen[n].Fret - finger + 1 : null;
-                if (group[n].Position is { } box && chosen[n].Fret > 0)
-                {
-                    if (position is { } p && p != box)
-                        return null;
-                    position = box;
-                }
-                if (position is not { } at)
+                if (chosen[n].Fret == 0)
                     continue;
-                if (at < 1)
-                    return null;
-                min = Math.Max(min, at);
-                max = Math.Min(max, at);
+                if (group[n].Finger is > 0 and var finger)
+                {
+                    // Finger n on fret position + n - 1, or one fret lower: methods often put the
+                    // little finger on fret 3 in the first position (a stretch back, not a shift).
+                    int at = chosen[n].Fret - finger + 1;
+                    min = Math.Max(min, Math.Max(1, at));
+                    max = Math.Min(max, at + 1);
+                }
+                if (group[n].Position is { } box)
+                    (min, max) = (Math.Max(min, box), Math.Min(max, box));
             }
         return min > max ? null : new Option(chosen.ToArray(), min, max, cost);
     }

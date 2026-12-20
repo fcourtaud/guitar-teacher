@@ -79,6 +79,7 @@ Chaque modification rend le diff avant/après et peut être défaite.
 |---|---|
 | `set_note(measure, string, fret, beat_position \| beat_index)` | Change la case d'une note, ou en ajoute une à un temps existant. |
 | `replace_measures(from, to, alphatex)` | Réécrit un passage ou décrit une partition entière. Peut aussi insérer ou ajouter des mesures. |
+| `write_measures_from_notes(from, to, notes)` | Pour une partition sans tablature (lot 24) : les mesures au format « notes », chaque note donnée par sa hauteur écrite (`C4`, `F#4`), avec au besoin `s5` (corde), `f3` (doigt), `p5` (« Case 5 »), `tie`. L'appli choisit corde et case (première position et cordes à vide d'abord), puis écrit comme `replace_measures`. |
 | `set_chord(name, frets, first_fret)` | Change le schéma d'un accord de la grille en haut de la partition, ou en ajoute un : `set_chord("Em", "0 0 0 2 2 0")`. |
 | `set_metadata(title, artist, tempo, capo, tuning)` | Change le titre, l'artiste, le tempo de départ, le capo ou l'accordage. Seuls les réglages donnés changent. |
 | `new_tab(title, tempo, time_signature, tuning, …)` | Nouvelle tablature dans `%APPDATA%\GuitarTeacher\partitions`, ouverte dans l'éditeur. |
@@ -100,6 +101,8 @@ Méthode, donnée par le prompt `importer_pdf(path)` :
 2. `new_tab` avec titre, tempo, signature et accordage, puis `replace_measures` par paquets de 4 à 8 mesures.
 3. Après chaque paquet, `render_measures` pour comparer à la page.
 4. `validate`, puis `save`, puis `add_to_library` avec l'accord de l'utilisateur.
+
+Sans tablature (notation classique seule, lot 24), Claude lit les hauteurs et écrit avec `write_measures_from_notes` : le format est décrit dans la resource `conventions`, et le doigté dans `docs/lots/LOT-24.md`.
 
 **Travailler un passage**
 

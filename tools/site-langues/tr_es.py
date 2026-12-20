@@ -212,6 +212,14 @@ PAGES = {
 <li><span><b>Compara</b> la vista con el original compás a compás, corrige el texto y luego «Tocar esta canción».</span></li>
 </ol>
 <div class="encadre"><span><b>Tu clave se queda contigo.</b> Se guarda en el Administrador de credenciales de Windows, nunca en un archivo de la app. La partitura solo se envía al servicio elegido cuando haces clic en «Convertir», y ese servicio te factura cada conversión.</span></div>
+<h2>Partituras sin tablatura</h2>
+<p>También se acepta una partitura solo en notación clásica (un método de guitarra clásica, por ejemplo). El modelo lee las notas; la app elige por sí misma la cuerda y el traste de cada nota: primero la primera posición y las cuerdas al aire, respetando los dedos, las cuerdas en círculo y los recuadros «Case 5» escritos en la partitura.</p>
+<ul>
+<li><b>Una sola voz:</b> el bajo y la melodía se juntan; un bajo que se mantiene bajo la melodía suena libremente.</li>
+<li><b>Revisa la digitación</b> en el Editor: se calcula, no se lee. Cambia una nota si tu profesor la toca en otro sitio.</li>
+<li><b>Las anotaciones a lápiz se ignoran</b>, salvo los números de cuerda en círculo.</li>
+<li><b>Lo que no se conserva tal cual:</b> D.C. al Fine y Coda (los compases se escriben en el orden en que se tocan), swing (corcheas rectas), notas «x» percutidas (silencios), la segunda guitarra de un dúo.</li>
+</ul>
 <h2>Con Claude Desktop</h2>
 <p>La app es también un servidor MCP local: Claude Desktop, con tu cuenta de Claude, puede leer una partitura, escribirla en el Editor, comparar su representación con el original y guardar la canción en la biblioteca, sin clave de API. Para conectarlo, ver <a href="/aide/claude.html">Trabajar con Claude Desktop</a>.</p>'''),
         'claude.html': dict(
@@ -268,6 +276,7 @@ PAGES = {
 <li><span>Escribe los compases en grupos de cuatro a ocho y muestra la representación para compararla con el original y corregir lo que difiere.</span></li>
 <li><span>Revisa el conjunto, guarda el archivo y <b>debe pedirte permiso</b> antes de añadirlo a la biblioteca. La canción se abre entonces en la pantalla Canción, lista para tocar.</span></li>
 </ol>
+<p><b>Partitura sin tablatura</b> (solo notación clásica): Claude lee las notas y la app elige la cuerda y el traste de cada una, primero en la primera posición y respetando los dedos y cuerdas indicados. El resultado tiene una sola voz: revisa la digitación en el Editor.</p>
 <p>Una partitura densa de varias páginas puede requerir varios intercambios. Revisa siempre el resultado en el Editor: una transcripción puede contener errores, y la app los señalaría luego como fallos al tocar.</p>
 
 <h2>Lo que Claude ve y lo que puede cambiar</h2>

@@ -212,6 +212,14 @@ PAGES = {
 <li><span><b>Compare</b> the rendering with the original bar by bar, correct the text, then “Play this song”.</span></li>
 </ol>
 <div class="encadre"><span><b>Your key stays with you.</b> It is kept in Windows Credential Manager, never in a file of the app. The sheet is only sent to the chosen service when you click “Convert”, and each conversion is billed to you by that service.</span></div>
+<h2>Sheets without tablature</h2>
+<p>A sheet in standard notation only (a classical guitar method, for instance) is accepted too. The model reads the notes; the app itself chooses the string and fret of each note: first position and open strings first, following the fingers, circled strings and “Case 5” boxes written on the sheet.</p>
+<ul>
+<li><b>One voice only:</b> bass and melody are joined; a bass held under the melody rings freely.</li>
+<li><b>Check the fingering</b> in the Editor: it is computed, not read. Change a note if your teacher plays it elsewhere.</li>
+<li><b>Pencil annotations are ignored</b>, except circled string numbers.</li>
+<li><b>Not kept as written:</b> D.C. al Fine and Coda (the bars are written in playing order), swing (straight eighths), “x” notes struck on the strings (rests), the second guitar of a duet.</li>
+</ul>
 <h2>With Claude Desktop</h2>
 <p>The app is also a local MCP server: Claude Desktop, with your Claude account, can read a sheet, write it in the Editor, compare its rendering with the original and put the song in the library, without an API key. See <a href="/aide/claude.html">Working with Claude Desktop</a> to connect it.</p>'''),
         'claude.html': dict(
@@ -268,6 +276,7 @@ PAGES = {
 <li><span>It writes the bars in batches of four to eight, then shows the rendering to compare it with the original and correct what differs.</span></li>
 <li><span>It checks the whole tab, saves the file and <b>should ask for your agreement</b> before adding it to the library. The song then opens in the Song screen, ready to play.</span></li>
 </ol>
+<p><b>Sheet without tablature</b> (standard notation only): Claude reads the notes and the app chooses the string and fret of each one, first position first, following the fingers and strings written. The result has a single voice: check the fingering in the Editor.</p>
 <p>A dense sheet of several pages can take several exchanges. Always check the result in the Editor: a transcription can contain errors, and the app would then report them as playing mistakes.</p>
 
 <h2>What Claude sees and what it can change</h2>

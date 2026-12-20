@@ -67,6 +67,16 @@ public sealed class FingeringTests
     }
 
     [Fact]
+    public void TheLittleFingerOnFret3_StaysInTheFirstPosition()
+    {
+        // D4 with finger 4 (fret 3 of string 2, as many methods write it), and G4 with finger 4 over open strings.
+        Assert.Equal("3.2", Show(Place(Standard, [N("D4", finger: 4)])));
+        Assert.Equal("(0.3 0.2 3.1)", Show(Place(Standard, [N("G3"), N("B3"), N("G4", finger: 4)])));
+        // Finger 2 on fret 3 (the hand one fret up) is also taken as written.
+        Assert.Equal("3.6", Show(Place(Standard, [N("G2", finger: 2)])));
+    }
+
+    [Fact]
     public void AnOpenStringFinger_ForbidsAFret()
     {
         Assert.Equal("0.3", Show(Place(Standard, [N("G3", finger: 0)])));

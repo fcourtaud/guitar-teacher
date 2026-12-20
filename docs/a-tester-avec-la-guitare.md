@@ -249,3 +249,11 @@ Vérifié par captures (sombre, clair, 1440 × 900 et 1100 × 700) et par les te
 - [ ] « Importer… » ce zip sur un autre PC (ou après avoir supprimé un des morceaux) : les morceaux encore présents sont « déjà dans ta bibliothèque » et décochés ; l'import ajoute les autres, jouables.
 - [ ] Importer un zip de tablatures téléchargé ailleurs (sans manifeste) : titres et artistes lus dans les fichiers.
 - [ ] En English, Deutsch et Español : le « … », la confirmation de suppression (nombre de séances, « le fichier reste sur ton disque »), « Sélectionner » et la liste d'import se lisent bien, sans texte coupé ; le zip exporté prend le nom de la langue (`GuitarTeacher-library-<date>.zip`, `GuitarTeacher-Bibliothek-…`, `GuitarTeacher-biblioteca-…`).
+
+## 20/12 — lot 24 : partitions sans tablature
+
+- [ ] Éditeur → « Choisir un PDF… » sur une photo d'une page de ta méthode de guitare classique, puis « Convertir » : la tablature arrive sans erreur, les notes sont celles de la partition, la basse et la mélodie sont réunies.
+- [ ] Les doigts et les cordes cerclées de la page se retrouvent dans la tablature (corde et case attendues) ; les annotations au crayon n'ont rien ajouté.
+- [ ] « Jouer ce morceau » puis jouer la pièce à la guitare : la détection suit, y compris sur les basses qui tiennent sous la mélodie.
+- [ ] Avec Claude Desktop : « Transcris cette page de ma méthode et ajoute-la à ma bibliothèque » ; Claude utilise `write_measures_from_notes` et le doigté obtenu est le bon.
+- [ ] Les trois pièces déjà transcrites (dossier privé `prive/partitions-classiques/`, fichiers `.tex`) : les ajouter à la bibliothèque et les jouer.
