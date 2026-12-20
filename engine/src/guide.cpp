@@ -73,8 +73,9 @@ void Guide::strum (std::vector<Note>& notes, double perString)
             ++end;
         if (end - first > 1)
         {
+            const bool up = notes[first].up;
             std::sort (notes.begin() + (std::ptrdiff_t) first, notes.begin() + (std::ptrdiff_t) end,
-                       [] (const Note& a, const Note& b) { return a.midi < b.midi; });
+                       [up] (const Note& a, const Note& b) { return up ? a.midi > b.midi : a.midi < b.midi; });
             for (size_t k = 1; k < end - first; ++k)
             {
                 auto& n = notes[first + k];
@@ -115,7 +116,8 @@ void Guide::start (const Note& note, int offset, double tempoRatio) noexcept
         return;
     if (wasMidi)
     {
-        startMidi (note, offset, tempoRatio);
+        if (! note.muted) // an instrument has no muted string: the click is left out
+            startMidi (note, offset, tempoRatio);
         return;
     }
 
@@ -133,7 +135,7 @@ void Guide::start (const Note& note, int offset, double tempoRatio) noexcept
     }
 
     voice->sample = nullptr;
-    if (startSample (*voice, note))
+    if (! note.muted && startSample (*voice, note))
     {
         voice->samplesLeft = std::max ((int64_t) (0.05 * sampleRate), (int64_t) (note.duration / tempoRatio * sampleRate));
         voice->delay = offset;
@@ -147,7 +149,8 @@ void Guide::start (const Note& note, int offset, double tempoRatio) noexcept
     const double frequency = 440.0 * std::pow (2.0, (note.midi - 69) / 12.0);
     const double period = sampleRate / frequency;
     const float brightness = (float) std::clamp (0.3 + 0.2 * (note.midi - 40) / 48.0, 0.3, 0.5);
-    const double ringSeconds = std::clamp (6.0 * std::sqrt (82.4 / frequency), 1.5, 8.0); // to -60 dB
+    // A muted string (lot 28): the left hand stops it at once, a click of pick noise and a thud.
+    const double ringSeconds = note.muted ? 0.05 : std::clamp (6.0 * std::sqrt (82.4 / frequency), 1.5, 8.0); // to -60 dB
 
     // Loop delay = line length + brightness (the loop filter's delay) + allpass fraction.
     const int length = std::clamp ((int) std::floor (period - brightness - 0.1), 2, (int) voice->line.size());
@@ -181,7 +184,8 @@ void Guide::start (const Note& note, int offset, double tempoRatio) noexcept
     const float velocity = 0.85f + 0.15f * (0.5f + 0.5f * noise());
     for (int i = 0; i < length; ++i)
         line[i] *= 0.7f * velocity / peak;
-    voice->samplesLeft = std::max ((int64_t) (0.05 * sampleRate), (int64_t) (note.duration / tempoRatio * sampleRate));
+    voice->samplesLeft = note.muted ? (int64_t) (0.03 * sampleRate)
+                                    : std::max ((int64_t) (0.05 * sampleRate), (int64_t) (note.duration / tempoRatio * sampleRate));
     voice->delay = offset;
     voice->level = 1.0f;
     voice->active = true;

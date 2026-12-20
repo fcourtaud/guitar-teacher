@@ -38,6 +38,14 @@ public:
     void setExpected (Expected* events, int count) noexcept;
     void setTolerances (float timingMs, float pitchCents) noexcept;
     void setWaitMode (bool on) noexcept { waitMode.store (on); }
+    // Lot 28: every event judged on its attack alone (strings muted: the rhythm of a strum pattern).
+    void setRhythmOnly (bool on) noexcept { rhythmOnly.store (on); }
+
+    // Lot 28, techniques bits (gt_engine.h): a muted strum has no pitch; a strummed chord (down or
+    // up stroke written) is right when most of its strings sound.
+    static constexpr int mutedStrum = 1 << 4, downStroke = 1 << 5, upStroke = 1 << 6;
+    // Strokes of the same strum: further attacks this close to a stroke just judged belong to it.
+    static constexpr double strumSpread = 0.06;
     void setLatency (double seconds) noexcept { latency.store (seconds); }
 
     // Chords (lot 7): the detector's recent signal and the analyser (set once, before audio starts).
@@ -86,6 +94,12 @@ private:
     std::atomic<int> listCount { 0 };
     std::atomic<float> timing { 0.080f }, pitch { 30.0f };
     std::atomic<bool> waitMode { false };
+    std::atomic<bool> rhythmOnly { false };
+    // An event judged on its attack alone: a muted strum, or anything in rhythm-only mode.
+    bool attackOnly (const GtExpectedEvent& e) const noexcept { return rhythmOnly.load() || e.note_count == 0; }
+    // Rhythm: resolves the attack-only event an onset belongs to (true when the onset was used).
+    bool onStroke (const GtEvent& onset, EventSink& sink) noexcept;
+    double lastStroke = -1.0; // engine time of the latest attack judged as a stroke
     std::atomic<double> latency { 0.0 };
 
     Expected* seenList = nullptr;

@@ -494,10 +494,17 @@ void Engine::loadExpected (const GtExpectedEvent* newEvents, int count)
     callback.getEvaluator().setExpected (expected.data(), (int) expected.size());
 
     // The same notes, one per string, for the guide voice.
+    // Lot 28: an upstroke is strummed from the highest string; a muted strum is three muted strings.
     guideNotes.clear();
     for (const auto& e : expected)
+    {
+        const bool up = (e.event.techniques & Evaluator::upStroke) != 0;
         for (int n = 0; n < std::clamp (e.event.note_count, 0, 6); ++n)
-            guideNotes.push_back ({ e.event.time_s, e.event.duration_s, e.event.midi[n] });
+            guideNotes.push_back ({ e.event.time_s, e.event.duration_s, e.event.midi[n], up });
+        if (e.event.note_count == 0 && (e.event.techniques & Evaluator::mutedStrum) != 0)
+            for (int midi : { 45, 50, 55 })
+                guideNotes.push_back ({ e.event.time_s, 0.05, midi, up, true });
+    }
     Guide::strum (guideNotes, 0.009); // chords played like a downstroke, not as a block
     callback.getGuide().setNotes (guideNotes.data(), (int) guideNotes.size());
 }

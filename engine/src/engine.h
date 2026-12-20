@@ -65,6 +65,7 @@ public:
     void loadExpected (const GtExpectedEvent* newEvents, int count);
     void setTolerances (float timingMs, float pitchCents) noexcept { callback.getEvaluator().setTolerances (timingMs, pitchCents); }
     void setWaitMode (bool on) noexcept { callback.getEvaluator().setWaitMode (on); }
+    void setRhythmOnly (bool on) noexcept { callback.getEvaluator().setRhythmOnly (on); }
     void setLowestFrequency (float hz) noexcept { callback.setLowestFrequency (hz); }
 
     // Effect plugin (lot 8) and instrument that plays the song (lot 13). Errors as text, empty on success.
