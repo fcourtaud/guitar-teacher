@@ -116,6 +116,8 @@ public class EvaluationViewModelTests
         var vm = Open();
         vm.OnEngineEvent(Evaluation(0, GtResult.Correct));
         vm.RewindCommand.Execute(null);
+        Assert.True(vm.IsAskingRestart); // lot 26: statistics in the session, the player chooses
+        vm.RestartFromZeroCommand.Execute(null);
         Assert.Equal(0, vm.Results.Judged);
         Assert.Equal("", vm.ScoreText);
     }

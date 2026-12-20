@@ -3,7 +3,7 @@ using GuitarTeacher.Interop;
 
 namespace GuitarTeacher.Tests;
 
-/// <summary>"Entendre la partition": the engine plays the song itself, at the chosen tempo.</summary>
+/// <summary>« Jouer accompagné » (formerly « Entendre la partition »): the engine plays the song itself, at the chosen tempo.</summary>
 public class GuideTests
 {
     private sealed class FakeEngine : ITransport, IMetronome
@@ -25,11 +25,13 @@ public class GuideTests
         var engine = new FakeEngine();
         var vm = new SongViewModel(engine, () => true, engine);
         Assert.False(vm.GuideOn);
-        Assert.Equal(60, vm.GuideVolume);
+        Assert.Equal(80, vm.GuideVolume); // lot 26: 8 dB under the guitar
 
         vm.GuideOn = true;
-        vm.GuideVolume = 80;
-        Assert.Equal(["True 0.6", "True 0.8"], engine.Guide);
+        vm.GuideVolume = 100; // the guitar's level
+        vm.GuideVolume = 75; // 10 dB under
+        vm.GuideVolume = 0; // off: no sound at all
+        Assert.Equal(["True 0.4", "True 1", "True 0.32", "False 0"], engine.Guide);
     }
 
     [Fact]
@@ -43,6 +45,6 @@ public class GuideTests
         engine.Guide.Clear();
 
         vm.PlayPauseCommand.Execute(null);
-        Assert.Equal(["True 0.6"], engine.Guide);
+        Assert.Equal(["True 0.4"], engine.Guide);
     }
 }

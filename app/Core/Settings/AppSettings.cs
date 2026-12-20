@@ -81,9 +81,16 @@ public sealed record PracticeSettings
     public bool Metronome { get; init; } = true;
     public bool CountIn { get; init; } = true;
     public bool WaitMode { get; init; }
-    /// <summary>« Entendre la partition » and its volume (0 to 100).</summary>
+    /// <summary>« Jouer accompagné »: the app plays the song while the player plays it.</summary>
     public bool Guide { get; init; }
-    public int GuideVolume { get; init; } = 60;
+    /// <summary>
+    /// Lot 26: volume of the song played by the app, 0 to 100 % of the player's guitar level (see
+    /// AccompanimentVolume). Replaces « GuideVolume », whose percentages were of another scale (the
+    /// old value is not read: 5 % there was not 5 % here).
+    /// </summary>
+    public int AccompanimentVolume { get; init; } = GuitarTeacher.Core.Audio.AccompanimentVolume.Default;
+    /// <summary>Lot 26: « Écouter le morceau » with the metronome's clicks.</summary>
+    public bool ListenWithMetronome { get; init; }
     /// <summary>Fretboard shown in full screen.</summary>
     public bool FullScreenFretboard { get; init; } = true;
     /// <summary>Songs written with a capo are played without it (a few semitones lower).</summary>

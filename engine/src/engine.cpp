@@ -526,14 +526,13 @@ void Engine::setGuideSamples (const GtGuideSample* samples, int count)
         sample.midi = s.midi;
         sample.rate = s.sample_rate;
         sample.data.assign (s.data, s.data + s.length);
-        // Same loudness for every note: its peak at 1 (the guide's gain does the rest).
-        float peak = 0.0f;
-        for (float v : sample.data)
-            peak = std::max (peak, std::abs (v));
-        if (peak <= 0.0f)
+        // Same loudness for every note: its attack level at 1 (lot 26; the guide scales it to the
+        // player's own attacks).
+        const float level = Guide::attackRms (sample.data.data(), (int) sample.data.size(), sample.rate);
+        if (level <= 0.0f)
             continue;
         for (float& v : sample.data)
-            v /= peak;
+            v /= level;
         guideSamples.push_back (std::move (sample));
     }
     callback.getGuide().setSamples (guideSamples.empty() ? nullptr : guideSamples.data(), (int) guideSamples.size());

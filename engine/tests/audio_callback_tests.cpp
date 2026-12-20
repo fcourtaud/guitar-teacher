@@ -1,8 +1,11 @@
 #include "audio_callback.h"
+#include "wav_io.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <cmath>
+#include <filesystem>
 #include <vector>
 
 namespace
@@ -209,4 +212,33 @@ TEST_CASE("Each transport command applied gives a Transport event at its block's
     while (h.events.pop (&e, 1) == 1)
         more = more || e.type == GT_EVENT_TRANSPORT;
     CHECK_FALSE(more);
+}
+
+TEST_CASE("The guide's reference is the attack level of the notes the player picks", "[callback][guide][level]")
+{
+    // Lot 26: a real take (raw guitar). The guide at 100 % is as loud as these attacks.
+    gt::EngineEventQueue queue;
+    gt::AudioCallback callback (queue);
+    callback.prepare (48000.0);
+    const auto audio = gt::wav::read (std::filesystem::path (GT_TEST_AUDIO_DIR) / "real" / "accord-re-repete.wav");
+    std::vector<float> out (128);
+    std::vector<GtEvent> batch (1024);
+    double sumDb = 0.0;
+    int notes = 0;
+    for (size_t at = 0; at + 128 <= audio.samples.size(); at += 128)
+    {
+        const float* in[] { audio.samples.data() + at };
+        float* outs[] { out.data() };
+        callback.audioDeviceIOCallbackWithContext (in, 1, outs, 1, 128, {});
+        const int n = queue.pop (batch.data(), (int) batch.size());
+        for (int i = 0; i < n; ++i)
+            if (batch[(size_t) i].type == GT_EVENT_NOTE_ON && (batch[(size_t) i].flags & GT_NOTE_LEGATO) == 0)
+            {
+                sumDb += 20.0 * std::log10 (batch[(size_t) i].level);
+                ++notes;
+            }
+    }
+    REQUIRE(notes >= 10);
+    const double reference = 20.0 * std::log10 (callback.getGuide().referenceLevel());
+    CHECK(std::abs (reference - sumDb / notes) < 3.0);
 }

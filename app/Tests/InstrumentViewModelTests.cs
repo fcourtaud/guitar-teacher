@@ -51,7 +51,7 @@ public sealed class InstrumentViewModelTests : IDisposable
 
         Assert.True(vm.IsLoaded);
         Assert.Equal(["load Kontakt 8.vst3", "state 4"], host.Calls);
-        Assert.Equal("Partition : Kontakt 8", vm.SourceText);
+        Assert.Equal("Accompagnement : Kontakt 8", vm.SourceText);
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public sealed class InstrumentViewModelTests : IDisposable
 
         Assert.False(vm.IsLoaded);
         Assert.Empty(host.Calls);
-        Assert.Equal("Partition : notes FreePats", vm.SourceText);
+        Assert.Equal("Accompagnement : notes FreePats", vm.SourceText);
     }
 
     [Fact]
@@ -77,7 +77,7 @@ public sealed class InstrumentViewModelTests : IDisposable
 
         Assert.False(vm.IsLoaded);
         Assert.Empty(host.Calls);
-        Assert.Equal("Partition : notes FreePats", vm.SourceText);
+        Assert.Equal("Accompagnement : notes FreePats", vm.SourceText);
     }
 
     [Fact]

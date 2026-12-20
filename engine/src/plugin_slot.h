@@ -37,7 +37,7 @@ public:
     // Audio thread: the instrument plays `notes` (MIDI of the block) and its sound is added into
     // every output channel. Called on every block while installed (the notes ring on). False when
     // there is no active instrument.
-    bool render (juce::MidiBuffer& notes, float* const* outputs, int numOutputs, int numSamples) noexcept;
+    bool render (juce::MidiBuffer& notes, float* const* outputs, int numOutputs, int numSamples, float gain = 1.0f) noexcept;
 
 private:
     std::function<void()> waitForAudio;

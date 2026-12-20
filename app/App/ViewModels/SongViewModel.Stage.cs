@@ -81,7 +81,7 @@ public partial class SongViewModel
             return;
         }
         IsFullScreen = true;
-        if (!IsPlaying)
+        if (!IsPlaying || IsListening) // « Jouer » ends a listening and plays
             PlayPause();
     }
 

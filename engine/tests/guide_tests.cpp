@@ -298,3 +298,116 @@ TEST_CASE("Guide without an instrument sends no MIDI", "[guide]")
     CHECK(sound);
     CHECK_FALSE(midi);
 }
+
+
+namespace
+{
+// Largest RMS over 16 ms in the first 100 ms: what the detector calls a note's attack level.
+double attackLevel (const std::vector<float>& s, int from = 0)
+{
+    return gt::Guide::attackRms (s.data() + from, (int) s.size() - from, rate);
+}
+
+double db (double x) { return 20.0 * std::log10 (x); }
+} // namespace
+
+TEST_CASE ("Guide: at a gain of 1 its notes have the attack level of the player's, 0 is silent", "[guide][level]")
+{
+    // Lot 26: 100 % means as loud as the guitar the player picks, on the whole range of the guitar.
+    for (float played : { 0.02f, 0.1f })
+        for (int midi = 28; midi <= 96; midi += 4)
+        {
+            gt::Guide guide;
+            guide.prepare (rate);
+            guide.observeAttack (played);
+            const gt::Guide::Note note { 0.0, 1.0, midi };
+            guide.setNotes (&note, 1);
+            guide.setEnabled (true);
+            guide.setGain (1.0f);
+            INFO("note " << midi << ", played at " << played);
+            CHECK(std::abs (db (attackLevel (render (guide, 0.2))) - db (played)) < 3.5);
+
+            gt::Guide half;
+            half.prepare (rate);
+            half.observeAttack (played);
+            half.setNotes (&note, 1);
+            half.setEnabled (true);
+            half.setGain (0.5f);
+            CHECK(std::abs (db (attackLevel (render (half, 0.2))) - db (played * 0.5)) < 3.5);
+        }
+
+    gt::Guide off;
+    off.prepare (rate);
+    const gt::Guide::Note note { 0.0, 1.0, 52 };
+    off.setNotes (&note, 1);
+    off.setEnabled (true);
+    off.setGain (0.0f);
+    CHECK(firstSound (render (off, 0.3)) < 0);
+}
+
+TEST_CASE ("Guide: the reference follows the player's attacks, smoothed in dB", "[guide][level]")
+{
+    gt::Guide guide;
+    guide.prepare (rate);
+    CHECK(guide.referenceLevel() == Approx (gt::Guide::defaultReference));
+    guide.observeAttack (0.05f); // the first note sets it
+    CHECK(guide.referenceLevel() == Approx (0.05f));
+    guide.observeAttack (0.5f); // one note 20 dB louder moves it by 2 dB only
+    CHECK(db (guide.referenceLevel()) == Approx (db (0.05) + 2.0).margin (0.01));
+    for (int i = 0; i < 100; ++i)
+        guide.observeAttack (0.2f);
+    CHECK(guide.referenceLevel() == Approx (0.2f).epsilon (0.01));
+    guide.observeAttack (0.0f); // silence is not an attack
+    CHECK(guide.referenceLevel() == Approx (0.2f).epsilon (0.01));
+}
+
+TEST_CASE ("Guide: a recorded note brought to an attack level of 1 plays at the player's level", "[guide][level]")
+{
+    // A decaying 220 Hz note, recorded loud: brought to 1 like the engine does, then played.
+    std::vector<float> recorded ((size_t) rate);
+    for (size_t i = 0; i < recorded.size(); ++i)
+        recorded[i] = 0.8f * (float) (std::exp (-3.0 * (double) i / rate) * std::sin (2.0 * 3.14159265358979 * 220.0 * (double) i / rate));
+    const float level = gt::Guide::attackRms (recorded.data(), (int) recorded.size(), rate);
+    gt::Guide::Sample sample;
+    sample.midi = 57;
+    sample.rate = rate;
+    for (float v : recorded)
+        sample.data.push_back (v / level);
+
+    gt::Guide guide;
+    guide.prepare (rate);
+    guide.setSamples (&sample, 1);
+    guide.observeAttack (0.03f);
+    const gt::Guide::Note note { 0.0, 1.0, 57 };
+    guide.setNotes (&note, 1);
+    guide.setEnabled (true);
+    guide.setGain (1.0f);
+    CHECK(std::abs (db (attackLevel (render (guide, 0.3))) - db (0.03)) < 2.0); // the hand's velocity: 0 to -1.4 dB
+}
+
+TEST_CASE ("Guide: switched off, what rings is silent within 50 ms", "[guide][level]")
+{
+    gt::Guide guide;
+    guide.prepare (rate);
+    const gt::Guide::Note note { 0.0, 4.0, 45 };
+    guide.setNotes (&note, 1);
+    guide.setEnabled (true);
+    guide.setGain (1.0f);
+    const auto before = render (guide, 0.2); // continues from where render() stopped
+    REQUIRE(firstSound (before) >= 0);
+    double position = (double) before.size() / rate;
+    guide.setEnabled (false);
+    std::vector<float> out (256);
+    float last = 0.0f;
+    for (double t = 0.0; t < 0.1; t += 256 / rate)
+    {
+        std::fill (out.begin(), out.end(), 0.0f);
+        float* outs[] { out.data() };
+        guide.process (outs, 1, 256, position, position + 256 / rate, 1.0, true, false, 0.0, 0.0);
+        position += 256 / rate;
+        if (t > 0.05)
+            for (float v : out)
+                last = std::max (last, std::abs (v));
+    }
+    CHECK(last < 1.0e-3f);
+}

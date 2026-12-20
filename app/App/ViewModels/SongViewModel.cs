@@ -277,11 +277,14 @@ public partial class SongViewModel : ViewModelBase
     [ObservableProperty] private string fpsText = "";
     [ObservableProperty] private bool metronomeOn = true;
 
-    /// <summary>The engine plays the song itself (plucked strings), at the chosen tempo, to hear it before playing it.</summary>
+    /// <summary>« Jouer accompagné »: the engine plays the song (plucked strings) while the player plays it, at the chosen tempo.</summary>
     [ObservableProperty] private bool guideOn;
 
-    /// <summary>Volume of the song played by the engine, 0 to 100.</summary>
-    [ObservableProperty] private int guideVolume = 60;
+    /// <summary>
+    /// Volume of the song played by the engine, 0 to 100 % of the player's guitar level (lot 26: in
+    /// decibels, see <see cref="AccompanimentVolume"/>; 0 % is off).
+    /// </summary>
+    [ObservableProperty] private int guideVolume = AccompanimentVolume.Default;
     [ObservableProperty] private bool countIn = true;
 
     // --- Evaluation (lot 6) ---------------------------------------------------------------------
@@ -480,7 +483,12 @@ public partial class SongViewModel : ViewModelBase
             return false;
         }
 
+        if (IsListening)
+            StopListening();
         EndSession();
+        pausedAt = null;
+        keepSessionOnStart = false;
+        IsAskingRestart = false;
         fileSong = loaded;
         if (WithoutCapo)
             loaded = loaded.WithoutCapo();
@@ -765,13 +773,30 @@ public partial class SongViewModel : ViewModelBase
     [RelayCommand]
     private void PlayPause()
     {
-        if (Song is null || transport is null || startPending)
+        if (Song is null || transport is null || startPending || IsAskingRestart)
             return;
-        if (IsPlaying)
+        if (IsListening)
+        {
+            // Lot 26: « Jouer » ends the listening; the session starts where the listening started.
+            StopListening();
+        }
+        else if (IsPlaying)
         {
             transport.Pause();
+            pausedAt = Position;
             return;
         }
+        double start = Position;
+        if (start >= Song.DurationSeconds - 0.05 || start < 0)
+            start = ActiveLoop is { } span ? span.Start : 0;
+        StartRun(start);
+    }
+
+    /// <summary>Starts the song from <paramref name="start"/>: a new session, or the one going on.</summary>
+    private void StartRun(double start)
+    {
+        if (Song is null || transport is null)
+            return;
         if (!isAudioOpen())
         {
             Error = Ui.SongVm_OuvrirAbordPeripheriqueAudioOnglet;
@@ -779,17 +804,22 @@ public partial class SongViewModel : ViewModelBase
         }
         Error = null;
         IsCheckingTuning = false; // playing means the guitar is ready
-        double start = Position;
-        if (start >= Song.DurationSeconds - 0.05 || start < 0)
-            start = ActiveLoop is { } span ? span.Start : 0;
 
-        // A run from the start (or the loop start) begins a new session.
-        if (start <= (Song.Events.Count > 0 ? Song.Events[0].TimeSeconds : 0) + 1e-6
-            || (ActiveLoop is { } loop && Math.Abs(start - loop.Start) < 1e-6))
+        // Lot 26: paused by the player and not moved since: it goes on exactly there, without a count-in
+        // (a count-in bar would play the notes before the pause again, and judge them twice).
+        bool resume = sessionStart is not null && pausedAt is { } paused && Math.Abs(paused - start) < 1e-3;
+        pausedAt = null;
+
+        // A run from the start (or the loop start) begins a new session, unless « Revenir au début »
+        // was told to keep the session's statistics.
+        if (!resume && !keepSessionOnStart
+            && (start <= (Song.Events.Count > 0 ? Song.Events[0].TimeSeconds : 0) + 1e-6
+                || (ActiveLoop is { } loop && Math.Abs(start - loop.Start) < 1e-6)))
         {
             EndSession();
             ClearResults();
         }
+        keepSessionOnStart = false;
         bool preRoll = false;
         if (sessionStart is null)
         {
@@ -808,16 +838,22 @@ public partial class SongViewModel : ViewModelBase
             Avalonia.Threading.DispatcherTimer.RunOnce(() =>
             {
                 startPending = false;
-                StartTransport(start);
+                StartTransport(start, CountIn);
             }, TimeSpan.FromSeconds(ContributorRecorder.PreRollSeconds));
             return;
         }
-        StartTransport(start);
+        StartTransport(start, CountIn && !resume);
     }
 
     private bool startPending;
 
-    private void StartTransport(double start)
+    /// <summary>Lot 26: where the player paused (Space or the button), to go on from there without a count-in.</summary>
+    private double? pausedAt;
+
+    /// <summary>Lot 26: « Revenir au début » keeping the statistics: the next run goes on with the same session.</summary>
+    private bool keepSessionOnStart;
+
+    private void StartTransport(double start, bool countIn)
     {
         if (Song is null || transport is null)
             return;
@@ -827,7 +863,7 @@ public partial class SongViewModel : ViewModelBase
         metronome?.SetEnabled(MetronomeOn);
         ApplyGuide(); // the calibration may have silenced it
         // Count-in: start one bar earlier; the clicks of that bar announce the tempo.
-        transport.Seek(CountIn ? start - Song.BarDurationAt(start) : start);
+        transport.Seek(countIn ? start - Song.BarDurationAt(start) : start);
         transport.Play();
     }
 
@@ -882,7 +918,8 @@ public partial class SongViewModel : ViewModelBase
             CountIn = p.CountIn;
             WaitMode = p.WaitMode;
             GuideOn = p.Guide;
-            GuideVolume = Math.Clamp(p.GuideVolume, 0, 100);
+            GuideVolume = Math.Clamp(p.AccompanimentVolume, 0, 100);
+            ListenWithMetronome = p.ListenWithMetronome;
             ShowFretboard = p.FullScreenFretboard;
             WithoutCapo = p.WithoutCapo;
         }
@@ -907,23 +944,29 @@ public partial class SongViewModel : ViewModelBase
                 CountIn = CountIn,
                 WaitMode = WaitMode,
                 Guide = GuideOn,
-                GuideVolume = GuideVolume,
+                AccompanimentVolume = GuideVolume,
+                ListenWithMetronome = ListenWithMetronome,
                 FullScreenFretboard = ShowFretboard,
                 WithoutCapo = WithoutCapo,
             },
         });
     }
 
-    private void ApplyGuide() => metronome?.SetGuide(GuideOn, Math.Clamp(GuideVolume, 0, 100) / 100f);
-
-    [RelayCommand]
-    private void Rewind()
+    /// <summary>Lot 26: the volume in decibels of the guitar's level; 0 % switches the guide off (a real silence).</summary>
+    private void ApplyGuide()
     {
-        double start = ActiveLoop is { } span ? span.Start : 0;
-        transport?.Seek(start);
-        EndSession();
-        ClearResults();
+        if (IsListening)
+            metronome?.SetGuide(true, AccompanimentVolume.Gain(ListeningVolume));
+        else
+            metronome?.SetGuide(GuideOn && GuideVolume > 0, AccompanimentVolume.Gain(GuideVolume));
     }
+
+    /// <summary>
+    /// « Revenir au début » (lot 26): to the loop start, or the song's start. While a session has
+    /// statistics, asks first whether to start again from zero or keep them (see <see cref="IsAskingRestart"/>).
+    /// </summary>
+    [RelayCommand]
+    private void Rewind() => RequestRestart();
 
     /// <summary>
     /// Ends the current session: saves it (if a note was judged) and shows its report.
@@ -1379,11 +1422,14 @@ public partial class SongViewModel : ViewModelBase
     {
         if (lent)
         {
+            if (IsListening)
+                StopListening();
             if (IsPlaying)
                 transport?.Pause();
             EndSession();
             EngineLent = true;
             IsPlaying = false;
+            UpdateKeepAwake();
             return;
         }
         EngineLent = false;
@@ -1404,6 +1450,17 @@ public partial class SongViewModel : ViewModelBase
     {
         if (EngineLent)
             return;
+        if (IsListening)
+        {
+            // Lot 26: listening is not playing: nothing is judged, recorded or counted.
+            if (e.Type == GtEventType.Position)
+            {
+                clock.Update(e.PositionSeconds, e.TempoRatio, e.IsPlaying, Host.Elapsed.TotalSeconds);
+                IsPlaying = e.IsPlaying;
+                IsWaiting = false;
+            }
+            return;
+        }
         Contributor?.OnEngineEvent(e);
         if (e.Type == GtEventType.Pitch)
         {
@@ -1440,7 +1497,12 @@ public partial class SongViewModel : ViewModelBase
         if (Song is not { } song)
             return;
 
-        if (IsPlaying && position > song.DurationSeconds + 0.3 && !LoopEnabled)
+        if (IsListening && position > song.DurationSeconds + 0.3)
+        {
+            StopListening(); // the end of the song: the cursor goes back where the listening started
+            return;
+        }
+        if (IsPlaying && !IsListening && position > song.DurationSeconds + 0.3 && !LoopEnabled)
         {
             transport?.Pause();
             EndSession(); // the end of the song closes the session and shows its report

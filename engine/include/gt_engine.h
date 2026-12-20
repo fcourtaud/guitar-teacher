@@ -200,6 +200,10 @@ GT_API void gt_set_metronome(int on, float gain);
 
 // Guide voice: the song itself played by the engine (plucked strings on the expected events given
 // by gt_load_expected), following the transport, its tempo and its loop. Headphones only.
+// gain (lot 26): 0 to 1, relative to the player's guitar: at 1 the guide's notes have the attack level
+// of the notes the player picks (measured by the engine on every note it hears, smoothed in dB;
+// -20 dBFS until the first one). Off: what rings fades out within 10 ms. An instrument (lot 13) is
+// scaled by gain from its own level.
 GT_API void gt_set_guide(int on, float gain);
 
 // A recorded note of the user's guitar for the guide voice: mono samples starting at the attack.
@@ -211,7 +215,7 @@ typedef struct GtGuideSample
     double sample_rate;
 } GtGuideSample;
 
-// The guide plays these recorded notes (copied; each one's peak brought to 1), read faster or
+// The guide plays these recorded notes (copied; each one's attack level brought to 1), read faster or
 // slower for notes up to 7 semitones away; other notes keep the synthesized string. count 0:
 // synthesized strings only.
 GT_API int gt_set_guide_samples(const GtGuideSample* samples, int count);

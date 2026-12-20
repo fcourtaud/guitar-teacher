@@ -88,6 +88,7 @@ public partial class App : Application
             ExitTrace("close requested");
             if (mcp is not null)
                 await mcp.DisposeAsync();
+            viewModel.Song.OnClosing(); // lot 26: sleep allowed again, a listening stopped
             viewModel.Song.EndSession(); // a session still open is kept
 
             async Task ReleaseAsync()
@@ -243,6 +244,7 @@ public partial class App : Application
             var metronome = new NativeMetronome();
             var evaluator = new NativeEvaluator();
             var song = new SongViewModel(transport, () => audio.IsOpen, metronome, evaluator);
+            song.KeepAwake = new WindowsKeepAwake(); // lot 26: no sleep while a song runs
             var record = new RecordViewModel(audioEngine, transport, metronome, evaluator, () => audio.IsOpen,
                                              () => audio.CalibratedLatency ?? 0);
             audio.PropertyChanged += (_, e) =>

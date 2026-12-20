@@ -233,7 +233,9 @@ void AudioCallback::audioDeviceIOCallbackWithContext (const float* const* inputs
                        transport.tempoRatio(), transport.isPlaying(), transport.wrappedInLastBlock(),
                        transport.getLoopStart(), transport.getLoopEnd());
     // The instrument plays the guide's notes (MIDI), on every block: its notes ring on.
-    instrumentSlot.render (guide.midiBlock(), outputs, numOutputs, numSamples);
+    // Its level follows the guide's volume (lot 26), relative to the instrument's own: no reference
+    // ties a sampled instrument to the player's guitar.
+    instrumentSlot.render (guide.midiBlock(), outputs, numOutputs, numSamples, guide.isEnabled() ? guide.getGain() : 0.0f);
     if (numOutputs > 0)
         outputMeter.process (outputs[0], numSamples);
 
@@ -286,6 +288,9 @@ void AudioCallback::QueueSink::emit (const GtEvent& event) noexcept
     stamped.position_s = owner.transport.positionSecondsAgo (owner.blockEndTime - event.time_s + latency);
     stamped.tempo_ratio = (float) owner.transport.tempoRatio();
     owner.events.push (stamped);
+    // The player's attack level, for the guide's (lot 26), whenever a note is picked (tuning check included).
+    if (stamped.type == GT_EVENT_NOTE_ON && (stamped.flags & GT_NOTE_LEGATO) == 0)
+        owner.guide.observeAttack (stamped.level);
     if (stamped.type == GT_EVENT_NOTE_ON && owner.transport.isPlaying())
         owner.evaluator.onNoteOn (stamped, *this);
     if (stamped.type == GT_EVENT_ONSET && owner.transport.isPlaying())
