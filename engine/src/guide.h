@@ -31,6 +31,9 @@ public:
         double time;      // song seconds
         double duration;  // song seconds
         int midi;
+        // Lot 26: a chord of n strings is as loud as one note picked (1 / sqrt n each, set by strum):
+        // the player's attack level, the reference, is that of the whole chord.
+        float weight = 1.0f;
     };
 
     static constexpr int voiceCount = 24;
@@ -65,8 +68,8 @@ public:
     // picked. The guide follows it (smoothed in dB); before any, a typical guitar level.
     void observeAttack (float rms) noexcept;
     float referenceLevel() const noexcept { return reference; }
-    // Attack level of a synthesized string at a gain of 1 relative to the reference (measured: within
-    // 2 dB of it from E1 to C7, see the guide tests), and of a recorded note brought to it.
+    // Attack level of a synthesized string, its line at 0.7 of full scale (measured from E1 to C7: this
+    // value within 3 dB, see the guide tests). Recorded notes are brought to an attack level of 1.
     static constexpr float synthAttackRms = 0.224f;
     static constexpr float defaultReference = 0.1f; // -20 dBFS: a guitar on an interface's instrument input
     // A recorded note's attack level (largest 16 ms RMS of its first 100 ms): recorded notes are

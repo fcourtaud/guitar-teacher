@@ -164,13 +164,48 @@ public class Lot26Tests
 
         Assert.True(vm.HandleSpace());
         Assert.Equal(["Pause"], engine.Calls);
-        Engine(vm, 4.2, playing: false);
+        Engine(vm, 4.23, playing: false); // the engine stops a few blocks later
+        vm.UpdateFrame(4.23);
         Assert.True(vm.IsResumable);
         engine.Calls.Clear();
 
         Assert.True(vm.HandleSpace());
-        Assert.Equal("Seek 4.2", engine.Calls[^2]); // exactly there, no bar of count-in
+        Assert.Equal("Seek 4.23", engine.Calls[^2]); // where it stopped, no bar of count-in
         Assert.Equal("Play", engine.Calls[^1]);
+    }
+
+    [Fact]
+    public void Space_AfterAClickOnTheTablature_StartsThereWithTheCountIn()
+    {
+        var vm = Open();
+        vm.CountIn = true;
+        vm.PlayPauseCommand.Execute(null);
+        Engine(vm, 4.2, playing: true);
+        vm.HandleSpace();
+        Engine(vm, 4.2, playing: false);
+        vm.SeekToEvent(2);
+        double at = vm.Song!.Events[2].TimeSeconds;
+        vm.UpdateFrame(at);
+        engine.Calls.Clear();
+
+        vm.HandleSpace();
+        Assert.Equal(FormattableString.Invariant($"Seek {at - 3:0.###}"), engine.Calls[^2]);
+    }
+
+    [Fact]
+    public void Listen_IsNotChangedByTheSettingsBesideIt()
+    {
+        var vm = Open();
+        vm.ToggleListenCommand.Execute(null);
+        engine.Calls.Clear();
+        vm.WaitMode = true;
+        vm.MetronomeOn = !vm.MetronomeOn;
+        vm.LoopEnabled = true;
+        Assert.Empty(engine.Calls); // kept for after the listening
+
+        vm.ToggleListenCommand.Execute(null);
+        Assert.Contains("Wait True", engine.Calls);
+        Assert.Contains(engine.Calls, c => c.StartsWith("Loop 0-") && c != "Loop 0-0");
     }
 
     [Fact]

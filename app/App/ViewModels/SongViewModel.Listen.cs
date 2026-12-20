@@ -59,7 +59,7 @@ public partial class SongViewModel
         // Listening is a break from playing: the session so far is saved (as a rewind does), quietly.
         EndSession();
         Report = null;
-        pausedAt = null;
+        pausedByPlayer = false;
 
         double start = Position;
         if (start < 0 || start >= song.DurationSeconds - 0.05)
@@ -105,7 +105,7 @@ public partial class SongViewModel
     // --- Space: pause and go on -----------------------------------------------------------------
 
     /// <summary>A session paused by the player, waiting to go on where it stopped.</summary>
-    public bool IsResumable => sessionStart is not null && pausedAt is not null && !IsPlaying;
+    public bool IsResumable => sessionStart is not null && pausedByPlayer && !IsPlaying;
 
     /// <summary>
     /// The Space key on the song screen (lot 26): pauses and goes on, while playing (full screen or not)
@@ -125,7 +125,7 @@ public partial class SongViewModel
                 transport?.Play();
             return true;
         }
-        if (IsPlaying || IsFullScreen || IsResumable)
+        if (IsPlaying || IsFullScreen || sessionStart is not null) // running, or a session paused (moved or not)
         {
             if (PlayPauseCommand.CanExecute(null))
                 PlayPauseCommand.Execute(null);
@@ -200,7 +200,7 @@ public partial class SongViewModel
             Report = null; // starting again: the report would stand in the way
             ClearResults();
         }
-        pausedAt = null;
+        pausedByPlayer = false;
         Position = start;
         clock.Update(start, Math.Clamp(TempoPercent, 40, 150) / 100.0, false, Host.Elapsed.TotalSeconds);
         transport?.Seek(start);
@@ -233,7 +233,7 @@ public partial class SongViewModel
             else if (IsPlaying)
             {
                 transport?.Pause();
-                pausedAt = Position;
+                pausedByPlayer = true;
                 IsPlaying = false;
             }
         }

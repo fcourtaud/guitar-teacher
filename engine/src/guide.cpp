@@ -91,7 +91,7 @@ bool Guide::startSample (Voice& voice, const Note& note) noexcept
     voice.readPosition = 0.0;
     voice.step = best->rate / sampleRate * std::pow (2.0, (note.midi - best->midi) / 12.0);
     voice.envelope = 1.0f;
-    voice.velocity = 0.85f + 0.15f * (0.5f + 0.5f * noise());
+    voice.velocity = note.weight * (0.85f + 0.15f * (0.5f + 0.5f * noise()));
     return true;
 }
 
@@ -104,6 +104,8 @@ void Guide::strum (std::vector<Note>& notes, double perString)
         size_t end = first + 1;
         while (end < notes.size() && notes[end].time - notes[first].time < 1.0e-4)
             ++end;
+        for (size_t k = first; k < end; ++k)
+            notes[k].weight = 1.0f / std::sqrt ((float) (end - first));
         if (end - first > 1)
         {
             std::sort (notes.begin() + (std::ptrdiff_t) first, notes.begin() + (std::ptrdiff_t) end,
@@ -213,7 +215,7 @@ void Guide::start (const Note& note, int offset, double tempoRatio) noexcept
         peak = std::max (peak, std::abs (line[i]));
     const float velocity = 0.85f + 0.15f * (0.5f + 0.5f * noise());
     for (int i = 0; i < length; ++i)
-        line[i] *= 0.7f * velocity / peak;
+        line[i] *= 0.7f * note.weight * velocity / peak;
     voice->samplesLeft = std::max ((int64_t) (0.05 * sampleRate), (int64_t) (note.duration / tempoRatio * sampleRate));
     voice->delay = offset;
     voice->level = 1.0f;

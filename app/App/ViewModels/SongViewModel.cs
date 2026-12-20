@@ -486,7 +486,7 @@ public partial class SongViewModel : ViewModelBase
         if (IsListening)
             StopListening();
         EndSession();
-        pausedAt = null;
+        pausedByPlayer = false;
         keepSessionOnStart = false;
         IsAskingRestart = false;
         fileSong = loaded;
@@ -783,7 +783,7 @@ public partial class SongViewModel : ViewModelBase
         else if (IsPlaying)
         {
             transport.Pause();
-            pausedAt = Position;
+            pausedByPlayer = true;
             return;
         }
         double start = Position;
@@ -805,10 +805,10 @@ public partial class SongViewModel : ViewModelBase
         Error = null;
         IsCheckingTuning = false; // playing means the guitar is ready
 
-        // Lot 26: paused by the player and not moved since: it goes on exactly there, without a count-in
-        // (a count-in bar would play the notes before the pause again, and judge them twice).
-        bool resume = sessionStart is not null && pausedAt is { } paused && Math.Abs(paused - start) < 1e-3;
-        pausedAt = null;
+        // Lot 26: paused by the player and not moved since: it goes on where the engine stopped, without a
+        // count-in (a count-in bar would play the notes before the pause again, and judge them twice).
+        bool resume = sessionStart is not null && pausedByPlayer;
+        pausedByPlayer = false;
 
         // A run from the start (or the loop start) begins a new session, unless « Revenir au début »
         // was told to keep the session's statistics.
@@ -847,8 +847,11 @@ public partial class SongViewModel : ViewModelBase
 
     private bool startPending;
 
-    /// <summary>Lot 26: where the player paused (Space or the button), to go on from there without a count-in.</summary>
-    private double? pausedAt;
+    /// <summary>
+    /// Lot 26: the player paused (Space or the button) and has not moved the song since: it goes on where
+    /// the engine stopped, without a count-in. Any seek (a click on the tablature, the loop, a rewind) clears it.
+    /// </summary>
+    private bool pausedByPlayer;
 
     /// <summary>Lot 26: « Revenir au début » keeping the statistics: the next run goes on with the same session.</summary>
     private bool keepSessionOnStart;
@@ -869,7 +872,8 @@ public partial class SongViewModel : ViewModelBase
 
     partial void OnMetronomeOnChanged(bool value)
     {
-        metronome?.SetEnabled(value);
+        if (!IsListening) // listening follows « avec métronome »; StopListening applies this one again
+            metronome?.SetEnabled(value);
         SavePractice();
     }
 
@@ -1059,7 +1063,8 @@ public partial class SongViewModel : ViewModelBase
 
     partial void OnWaitModeChanged(bool value)
     {
-        evaluator?.SetWaitMode(value);
+        if (!IsListening) // listening never waits; StopListening applies it again
+            evaluator?.SetWaitMode(value);
         TellContributorOptions();
         SavePractice();
     }
@@ -1082,6 +1087,7 @@ public partial class SongViewModel : ViewModelBase
             transport?.Seek(Math.Max(0, Position));
             ApplyLoop();
         }
+        pausedByPlayer = false;
         ClearResults();
         EventLines.Clear();
         foreach (var e in played.Events)
@@ -1165,7 +1171,10 @@ public partial class SongViewModel : ViewModelBase
     public void SeekToEvent(int index)
     {
         if (Song is { } song && index >= 0 && index < song.Events.Count)
+        {
+            pausedByPlayer = false; // moved: the next run starts here, count-in included
             transport?.Seek(song.Events[index].TimeSeconds);
+        }
     }
 
     partial void OnTempoPercentChanged(int value)
@@ -1394,13 +1403,16 @@ public partial class SongViewModel : ViewModelBase
 
     private void ApplyLoop()
     {
-        if (transport is null)
+        if (transport is null || IsListening) // listening plays to the end; StopListening applies the loop again
             return;
         if (ActiveLoop is { } span)
         {
             transport.SetLoop(span.Start, span.End);
             if (Position < span.Start || Position >= span.End)
+            {
+                pausedByPlayer = false;
                 transport.Seek(span.Start);
+            }
         }
         else
         {
