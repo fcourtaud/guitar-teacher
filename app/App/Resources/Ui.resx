@@ -931,4 +931,40 @@
   <data name="Listen_Question" xml:space="preserve"><value>Tu as déjà joué une partie de la séance. Recommencer à zéro remet le score et les compteurs à zéro ; la partie jouée reste dans ton historique. Sinon, tu reviens simplement au début et la séance continue.</value></data>
   <data name="Listen_RecommencerZero" xml:space="preserve"><value>Recommencer à zéro</value></data>
   <data name="Listen_GarderStatistiques" xml:space="preserve"><value>Garder les statistiques</value></data>
+  <data name="Main_Rythme" xml:space="preserve"><value>Rythme</value></data>
+  <data name="Strum_Titre" xml:space="preserve"><value>Travailler le rythme</value></data>
+  <data name="Strum_Intro" xml:space="preserve"><value>Le motif de grattage du passage. Écoute-le, puis gratte-le cordes étouffées (main gauche posée sans appuyer) : seul le moment de chaque coup compte.</value></data>
+  <data name="Strum_TempoBpm" xml:space="preserve"><value>{0} BPM</value></data>
+  <data name="Strum_Tempo" xml:space="preserve"><value>Tempo</value></data>
+  <data name="Strum_Ralentir" xml:space="preserve"><value>Plus lent</value></data>
+  <data name="Strum_Accelerer" xml:space="preserve"><value>Plus rapide</value></data>
+  <data name="Strum_Metronome" xml:space="preserve"><value>Métronome</value></data>
+  <data name="Strum_EcouterMotif" xml:space="preserve"><value>Écouter le motif</value></data>
+  <data name="Strum_JouerCordesEtouffees" xml:space="preserve"><value>Jouer cordes étouffées</value></data>
+  <data name="Strum_Arreter" xml:space="preserve"><value>Arrêter</value></data>
+  <data name="Strum_RetourMorceau" xml:space="preserve"><value>Retour au morceau</value></data>
+  <data name="Strum_JouerTablature" xml:space="preserve"><value>Jouer sur la tablature</value></data>
+  <data name="Strum_Acquis" xml:space="preserve"><value>Rythme acquis : 3 tours d'affilée au bon moment. Tu peux le jouer sur la tablature.</value></data>
+  <data name="Strum_AucunGrattage" xml:space="preserve"><value>Aucun grattage écrit dans ce morceau (flèches ↓ ↑, coups ⊓ V ou cordes étouffées x).</value></data>
+  <data name="Strum_MotifUneMesure" xml:space="preserve"><value>Motif de la mesure {0} · {1}/{2}</value></data>
+  <data name="Strum_MotifMesures" xml:space="preserve"><value>Motif des mesures {0} à {1} · {2}/{3}</value></data>
+  <data name="Strum_OuvrirAudio" xml:space="preserve"><value>Ouvre d'abord l'audio (écran Audio) pour écouter ou jouer le motif.</value></data>
+  <data name="Strum_TourUnCoup" xml:space="preserve"><value>Dernier tour : {0} coup sur {1} au bon moment</value></data>
+  <data name="Strum_TourCoups" xml:space="preserve"><value>Dernier tour : {0} coups sur {1} au bon moment</value></data>
+  <data name="Strum_UnDecale" xml:space="preserve"><value>, {0} un peu décalé</value></data>
+  <data name="Strum_NDecales" xml:space="preserve"><value>, {0} un peu décalés</value></data>
+  <data name="Strum_UnEnTrop" xml:space="preserve"><value>, {0} coup en trop</value></data>
+  <data name="Strum_NEnTrop" xml:space="preserve"><value>, {0} coups en trop</value></data>
+  <data name="Strum_DerniersTours" xml:space="preserve"><value>Derniers tours : {0}</value></data>
+  <data name="Strum_Legende" xml:space="preserve"><value>Vert : au bon moment · orange : un peu en avance ou en retard · rouge : très décalé, oublié ou en trop</value></data>
+  <data name="Strum_SensNonVerifie" xml:space="preserve"><value>Le sens des coups (↓ vers le bas, ↑ vers le haut) est montré mais pas vérifié : l'appli ne l'entend pas de façon sûre.</value></data>
+  <data name="Strum_Etouffe" xml:space="preserve"><value>étouffé</value></data>
+  <data name="Strum_TravaillerRythme" xml:space="preserve"><value>Travailler le rythme</value></data>
+  <data name="Strum_TravaillerRythmeTip" xml:space="preserve"><value>Le motif de grattage du passage, à écouter puis à jouer cordes étouffées, avant de le jouer sur la tablature</value></data>
+  <data name="Strum_MauvaisAccord" xml:space="preserve"><value>mauvais accord</value></data>
+  <data name="Strum_CoupEtouffe" xml:space="preserve"><value>Coup étouffé</value></data>
+  <data name="Strum_CoupEtouffeOublie" xml:space="preserve"><value>coup étouffé oublié</value></data>
+  <data name="Strum_VersLeBas" xml:space="preserve"><value> · coup vers le bas</value></data>
+  <data name="Strum_VersLeHaut" xml:space="preserve"><value> · coup vers le haut</value></data>
+  <data name="Strum_TechniqueGratte" xml:space="preserve"><value>grattage</value></data>
 </root>

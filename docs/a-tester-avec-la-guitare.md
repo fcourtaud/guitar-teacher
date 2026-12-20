@@ -283,3 +283,16 @@ Vérifié par captures (sombre, clair, 1440 × 900 et 1100 × 700) et par les te
 - [ ] Espace en jeu (plein écran et écran Morceau) : pause, puis reprise exactement à l'endroit de la pause, sans décompte ; Espace pendant l'écoute : pause et reprise. Espace dans un numéro de mesure de la boucle ne lance pas le morceau.
 - [ ] Touche Début (ou ⏮) en jeu après quelques notes : la question s'affiche ; « Recommencer à zéro » repart du début de la boucle (ou du morceau) avec le décompte et des compteurs à zéro, la partie jouée est dans l'Historique ; « Garder les statistiques » garde le score.
 - [ ] Veille : pendant le jeu, `powercfg /requests` (invite de commandes administrateur) montre GuitarTeacher.App.exe sous DISPLAY et SYSTEM ; en pause, sur un autre écran ou après la fin du morceau, il n'y est plus.
+
+## 20/12 — lot 28 : le grattage
+
+- [ ] Ouvrir `assets/tabs/grattage.tex` : la tablature montre les ⊓ et V au-dessus des accords, les croix des coups étouffés et les noms G, C, D ; le bouton « Travailler le rythme » est là.
+- [ ] « Travailler le rythme » : le motif d'une mesure s'affiche (1, 2 &, 3 & avec un x sous le 3, 4 &). « Écouter le motif » : on entend le motif en boucle au casque (coups vers le haut égrenés de l'aigu au grave, coup étouffé en clic sec), le métronome suit la case cochée, la case jouée s'encadre au bon moment.
+- [ ] Changer le tempo pendant l'écoute (curseur et − / +) : le motif accélère ou ralentit tout de suite.
+- [ ] « Jouer cordes étouffées », main gauche posée sur les cordes : les flèches passent au vert quand le coup est à temps, à l'orange un peu à côté, au rouge très à côté ; un coup ajouté entre deux flèches compte « en trop ». Le bilan « Dernier tour : x coups sur y » correspond à ce que tu as joué.
+- [ ] Un coup étouffé joué fort puis doucement : il est entendu dans les deux cas ; un grattage aller-retour rapide n'est pas compté comme deux coups en trop.
+- [ ] Trois tours tout verts : l'encadré « Rythme acquis » propose « Jouer sur la tablature », qui ramène à l'écran Morceau.
+- [ ] Jouer le morceau pour de vrai : un accord gratté avec une corde ratée reste juste ; un accord dont la moitié des cordes ne sonne pas n'est pas juste (« accord incomplet », ou « mauvais accord » s'il en manque plus de la moitié) ; un tout autre accord (par exemple un ré à la place d'un mi mineur) est « mauvais accord » ; un accord voisin qui partage ses notes (un mi à la place d'un do) passe pour juste, c'est une limite connue ; les coups étouffés oubliés sont signalés.
+- [ ] Le sens n'est pas jugé : gratter tout vers le bas ne donne aucune faute de sens (c'est voulu).
+- [ ] *Sweet Home Alabama* : avec Claude, « Convertir » la partition (dossier privé `prive/strumming/`), puis comparer avec `sweet-home-alabama-intro.tex` (deux premières mesures transcrites à la main) ; les ⊓ V et les accords doivent être les mêmes.
+- [ ] En English, Deutsch et Español, en 1280 × 720 : l'écran Rythme se lit sans texte coupé (boutons, légende, bilan).

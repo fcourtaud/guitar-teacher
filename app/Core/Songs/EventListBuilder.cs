@@ -49,15 +49,19 @@ public static class EventListBuilder
                     if (beat.Voice.Bar.Staff.Track != track || beat.Voice.Index != 0)
                         continue;
                     var notes = PlayedNotes(beat, track);
-                    if (notes.Count == 0)
-                        continue; // rest, tied or dead notes only: nothing new to play
+                    var techniques = Techniques(beat);
+                    // Lot 28: dead notes only (x x x) is a muted strum, an attack without pitch.
+                    if (notes.Count == 0 && beat.Notes.Count > 0 && beat.Notes.All(n => n.IsDead))
+                        techniques |= Technique.MutedStrum;
+                    else if (notes.Count == 0)
+                        continue; // rest or tied notes only: nothing new to play
 
                     double start = masterBar.Start + lookup.Start;
                     double end = start + lookup.Duration;
                     double time = clock.Seconds(start);
                     events.Add(new ExpectedEvent(
                         events.Count, time, clock.Seconds(end) - time, notes,
-                        Techniques(beat), (int)masterBar.MasterBar.Index, beat.Id));
+                        techniques, (int)masterBar.MasterBar.Index, beat.Id));
                 }
             }
         }
@@ -93,6 +97,11 @@ public static class EventListBuilder
             if (note.IsPalmMute)
                 result |= Technique.PalmMute;
         }
+        // Lot 28: the stroke written on the beat: a brush (strum arrow) or a pick stroke (⊓ / V).
+        if (beat.BrushType == BrushType.BrushDown || beat.PickStroke == PickStroke.Down)
+            result |= Technique.StrumDown;
+        else if (beat.BrushType == BrushType.BrushUp || beat.PickStroke == PickStroke.Up)
+            result |= Technique.StrumUp;
         return result;
     }
 

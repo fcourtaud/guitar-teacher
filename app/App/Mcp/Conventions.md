@@ -48,6 +48,9 @@ L'éditeur de Guitar Teacher affiche une tablature en **alphaTex**. Les tools ag
 | `7.3{b (0 4)}` | bend d'un ton (4 = un ton, 2 = un demi-ton) |
 | `0.6{pm}` | palm mute (étouffé) |
 | `x.6` | note morte |
+| `(2.1 3.2 2.3 0.4).8{sd}` | accord gratté vers le bas (⊓) ; `{su}` vers le haut (V) |
+| `(0.1 0.2 0.3 2.4 3.5){bd}` | flèche de grattage vers le bas (↓, cordes graves d'abord) ; `{bu}` vers le haut |
+| `(x.4 x.5 x.6).8{sd}` | coup gratté étouffé (cordes bloquées par la main gauche) |
 | `5.2{v}` | vibrato |
 | `\ts 3 4` | changement de signature, en début de mesure |
 | `\tempo 100` | changement de tempo, en début de mesure |

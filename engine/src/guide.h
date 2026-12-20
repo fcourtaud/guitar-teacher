@@ -31,6 +31,8 @@ public:
         double time;      // song seconds
         double duration;  // song seconds
         int midi;
+        bool up = false;    // lot 28: an upstroke, highest string first (strum())
+        bool muted = false; // lot 28: a muted string, a short percussive click at this pitch
         // Lot 26: a chord of n strings is as loud as one note picked (1 / sqrt n each, set by strum):
         // the player's attack level, the reference, is that of the whole chord.
         float weight = 1.0f;
@@ -50,7 +52,8 @@ public:
     static constexpr int maxTranspose = 7; // a G2 recorded down to C2 (drop C)
 
     // Notes struck together (a chord) are spread like a downstroke: lowest string first, each next
-    // string `perString` seconds later. Keeps the list sorted by time. Control thread.
+    // string `perString` seconds later; an upstroke (first note `up`) from the highest string.
+    // Keeps the list sorted by time. Control thread.
     static void strum (std::vector<Note>& notes, double perString);
 
     void prepare (double sampleRate);

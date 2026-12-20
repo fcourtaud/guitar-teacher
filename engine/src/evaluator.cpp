@@ -32,6 +32,7 @@ void Evaluator::restartFrom (double position, double tempoRatio) noexcept
 {
     pendingChordCount = 0;
     bandFor = -1;
+    lastStroke = -1.0;
     Expected* events = list.load (std::memory_order_acquire);
     const int count = listCount.load (std::memory_order_acquire);
     seenList = events;
@@ -111,6 +112,8 @@ void Evaluator::onNoteOn (const GtEvent& note, EventSink& sink) noexcept
         lastCleanNote = note.time_s;
     if ((note.flags & GT_NOTE_LEGATO) == 0)
         playerActed = true;
+    if (rhythmOnly.load())
+        return; // lot 28: muted strings, only attacks count (onOnset)
     const double ratio = std::max (0.1, (double) note.tempo_ratio);
     const double window = timing.load() * ratio, late = lateWindow * ratio;
     // An approximate pitch (another note ringing, legato) is judged on the semitone alone.
@@ -119,8 +122,8 @@ void Evaluator::onNoteOn (const GtEvent& note, EventSink& sink) noexcept
     if (waitMode.load())
     {
         // Waiting on the first pending event: the right pitch releases it, a wrong one is counted.
-        if (first >= count || events[first].event.note_count > 1)
-            return; // a chord is released by its attack and spectrum (onOnset)
+        if (first >= count || events[first].event.note_count != 1)
+            return; // a chord is released by its attack and spectrum, a muted strum by its attack (onOnset)
         auto& waited = events[first];
         // A pitch change without an attack is only a played note where the score has a legato
         // note; elsewhere it is mostly a ringing string read as its neighbour semitone (or an
@@ -170,8 +173,8 @@ void Evaluator::onNoteOn (const GtEvent& note, EventSink& sink) noexcept
         const double offset = note.position_s - e.event.time_s;
         if (offset < -late)
             break; // sorted by time: the rest is further ahead
-        if (e.state != State::Pending || offset > late || e.event.note_count > 1)
-            continue;
+        if (e.state != State::Pending || offset > late || e.event.note_count != 1)
+            continue; // chords and muted strums are judged on their attack (onOnset)
         const float error = pitchError (e.event, note, e.event.note_count == 1);
         if (error <= tolerance && (bestPitch == nullptr || std::abs (offset) < std::abs (bestPitchOffset)))
         {
@@ -247,11 +250,12 @@ void Evaluator::followWaited() noexcept
 
 void Evaluator::onOnset (const GtEvent& onset, EventSink& sink) noexcept
 {
-    juce::ignoreUnused (sink);
     playerActed = true;
+    if (onStroke (onset, sink))
+        return;
     Expected* events = list.load (std::memory_order_acquire);
     const int count = listCount.load (std::memory_order_acquire);
-    if (events == nullptr || events != seenList || chordAnalyzer == nullptr || pendingChordCount >= 8)
+    if (events == nullptr || events != seenList || chordAnalyzer == nullptr || pendingChordCount >= 8 || rhythmOnly.load())
         return;
     const double ratio = std::max (0.1, (double) onset.tempo_ratio);
     const double late = lateWindow * ratio;
@@ -284,6 +288,65 @@ void Evaluator::onOnset (const GtEvent& onset, EventSink& sink) noexcept
         if (pendingChords[p].index == best && (! waitMode.load() || onset.time_s - pendingChords[p].onsetTime < 0.09))
             return;
     pendingChords[pendingChordCount++] = { best, onset.time_s, waitMode.load() ? 0.0 : bestOffset / ratio, onset };
+}
+
+bool Evaluator::onStroke (const GtEvent& onset, EventSink& sink) noexcept
+{
+    Expected* events = list.load (std::memory_order_acquire);
+    const int count = listCount.load (std::memory_order_acquire);
+    if (events == nullptr || events != seenList)
+        return false;
+    // The other strings of a strum just judged (a slow strum gives several attacks).
+    if (lastStroke >= 0.0 && onset.time_s - lastStroke < strumSpread && onset.time_s >= lastStroke)
+        return true;
+    const double ratio = std::max (0.1, (double) onset.tempo_ratio);
+    const double window = timing.load() * ratio, late = lateWindow * ratio;
+
+    // The nearest pending attack-only event within the late window; in wait mode, the waited event.
+    int best = -1;
+    double bestOffset = 0.0;
+    bool anyNear = false;
+    for (int i = waitMode.load() ? first : 0; i < count; ++i)
+    {
+        const auto& e = events[i];
+        const double offset = onset.position_s - e.event.time_s;
+        if (offset < -late && ! waitMode.load())
+            break;
+        if (waitMode.load() && i != first)
+            break;
+        if (std::abs (offset) < late && e.state != State::Skipped)
+            anyNear = true;
+        if (e.state != State::Pending || ! attackOnly (e.event) || (! waitMode.load() && offset > late))
+            continue;
+        if (best < 0 || std::abs (offset) < std::abs (bestOffset))
+        {
+            best = i;
+            bestOffset = offset;
+        }
+    }
+    if (best < 0)
+    {
+        // Rhythm only: a stroke where the pattern has none is an extra stroke.
+        if (rhythmOnly.load() && ! waitMode.load() && ! anyNear)
+        {
+            GtEvent played = onset;
+            played.midi = -1;
+            emit (nullptr, GT_RESULT_EXTRA, &played, 0.0, 0.0f, sink);
+            lastStroke = onset.time_s;
+            return true;
+        }
+        return rhythmOnly.load();
+    }
+    auto& e = events[best];
+    e.state = State::Resolved;
+    lastStroke = onset.time_s;
+    GtEvent played = onset;
+    played.midi = -1;
+    const bool onTime = waitMode.load() || std::abs (bestOffset) <= window;
+    emit (&e, onTime ? GT_RESULT_CORRECT : GT_RESULT_TIMING, &played, waitMode.load() ? 0.0 : bestOffset / ratio, 0.0f, sink);
+    while (first < count && events[first].state != State::Pending)
+        ++first;
+    return true;
 }
 
 void Evaluator::processChords (EventSink& sink) noexcept
@@ -331,11 +394,20 @@ void Evaluator::processChords (EventSink& sink) noexcept
         {
             auto& e = events[pending.index];
             const auto heard = chordAnalyzer->analyse (chordWindow.data(), e.event.midi, e.event.note_count);
-            const int missing = std::popcount (heard.missingMask);
+            int missing = std::popcount (heard.missingMask);
             const int verifiable = std::popcount (heard.verifiableMask);
             GtEvent played = pending.onset;
             played.midi = (int32_t) heard.missingMask; // Evaluation of a chord: bit i = note i missing
             int result;
+            // Lot 28: a written strum (down or up stroke) is right when most of its strings sound; a
+            // beginner's strum often misses one. Counted on the notes the analyser can check (a note
+            // whose partials all belong to others proves nothing). Strict for plucked chords.
+            const bool strummed = (e.event.techniques & (downStroke | upStroke)) != 0;
+            if (strummed && missing > 0 && missing * 2 < verifiable)
+            {
+                played.midi = 0;
+                missing = 0;
+            }
             if (missing == 0)
                 result = std::abs (pending.offsetSeconds) <= timing.load() ? GT_RESULT_CORRECT : GT_RESULT_TIMING;
             else if (missing * 2 > verifiable)
@@ -397,7 +469,7 @@ void Evaluator::trackWaitedBand (EventSink& sink) noexcept
 {
     Expected* events = list.load (std::memory_order_acquire);
     const int count = listCount.load (std::memory_order_acquire);
-    if (! waitMode.load() || events == nullptr || events != seenList || first >= count || chordSource == nullptr
+    if (! waitMode.load() || rhythmOnly.load() || events == nullptr || events != seenList || first >= count || chordSource == nullptr
         || chordAnalyzer == nullptr || events[first].state != State::Pending || events[first].event.note_count != 1)
     {
         bandFor = -1;
@@ -547,7 +619,7 @@ void Evaluator::expire (double position, double tempoRatio, EventSink& sink) noe
     {
         if (events[i].state != State::Pending)
             continue;
-        if (events[i].event.note_count > 1 && events[i].event.time_s >= chordDeadline)
+        if (events[i].event.note_count > 1 && ! rhythmOnly.load() && events[i].event.time_s >= chordDeadline)
             continue; // its analysis may still be on the way
         events[i].state = State::Resolved;
         emit (&events[i], GT_RESULT_MISSED, nullptr, 0.0, 0.0f, sink);

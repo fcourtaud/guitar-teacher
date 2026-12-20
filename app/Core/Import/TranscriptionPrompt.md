@@ -38,6 +38,12 @@ Header (metadata), then the bars. Bars are separated by `|`.
   - `{b (0 4)}` bend (values in quarter tones: `(0 4)` is a full-tone bend), `{v}` vibrato.
   - `{pm}` palm mute, `{lr}` let ring, `{nh}` natural harmonic, `{g}` ghost note.
   - Dead (muted) note: `x` as the fret: `x.3`.
+- Strumming (rhythm guitar), when the sheet writes it:
+  - Pick strokes above or below the staff, ⊓ (down) and V (up): `{sd}` and `{su}` on the beat: `(2.1 3.2 2.3 0.4).8{sd}`.
+  - Strum arrows drawn along the chord (↓ ↑): `{bd}` (downstroke, low strings first) and `{bu}` (upstroke).
+  - A muted strum (x on several strings of one beat, with or without a stroke): a dead note on each string struck: `(x.4 x.5 x.6).8{sd}`.
+  - Rhythm slashes with a chord name above and no frets: on each slash, write the chord's notes from its diagram, with the stroke written there.
+  - A strum and a chord name together: `(2.1 3.2 2.3 0.4).8{ch "D" sd}`.
 - Chord names above the staff: define the chord in the header, then reference it on the beat. A chord definition lists the frets from string 1 to string 6, `x` for a string not played:
   ```
   \chord ("Dm" 1 3 2 0 x x)

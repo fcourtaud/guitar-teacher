@@ -23,6 +23,7 @@ CHAPTERS = [
     ('Jouer un morceau', 'Ein Stück spielen'),
     ('Lire les fautes', 'Die Fehler lesen'),
     ('Le mode attente et la boucle', 'Wartemodus und Schleife'),
+    ('Travailler le rythme', 'Den Rhythmus üben'),
     ('Ta progression', 'Dein Fortschritt'),
     ('Le son de la guitare (Guitar Rig)', 'Der Gitarrenklang (Guitar Rig)'),
     ('Enregistrer une idée', 'Eine Idee aufnehmen'),
@@ -55,6 +56,28 @@ PAGES = {
         chapo='Ein Nadel-Stimmgerät und eine Stimmungsprüfung beim Öffnen jedes Stücks.',
         body='''<p>Bildschirm <b>Stimmgerät</b>: Wähl die Stimmung (Standard, Drop D, einen Halbton tiefer, Drop C#…) und spiel dann jede leere Saite. Note, Abweichung in Cent und nächstliegende Saite werden angezeigt; die Nadel steht in der Mitte, wenn die Saite stimmt.</p>
 <p>Beim Öffnen eines Stücks prüft die App die Stimmung, die es verlangt: Sie lässt dich die Saiten einzeln spielen, von der 6. bis zur 1. „Überspringen“ lässt diesen Schritt aus.</p>'''),
+    'rythme.html': dict(
+        title='Den Rhythmus üben' + T, fil='Spielen › Den Rhythmus üben', h1='Den Rhythmus üben',
+        chapo='Für ein geschlagenes Stück: das Muster anhören, es mit abgedämpften Saiten spielen, bis jeder Anschlag im Timing sitzt, und es dann auf der Tabulatur spielen.',
+        body='''<p>In geschlagenen Noten hat jeder Anschlag eine Richtung: ein Pfeil ↓ oder ↑ neben dem Akkord, oder die Zeichen ⊓ (abwärts) und V (aufwärts) über dem System. Ein x auf den Saiten bezeichnet einen gedämpften Anschlag: Die linke Hand liegt auf den Saiten, ohne zu drücken, und der Anschlag klickt ohne Ton. Die App zeigt diese Pfeile auf der Tabulatur, mit dem Akkordnamen.</p>
+<p>Enthält das Stück Anschläge, bietet der Bildschirm Stück <b>„Rhythmus üben“</b> an. Der Bildschirm, der sich öffnet, nimmt das Muster der Stelle: das der Schleife, wenn sie aktiv ist, sonst die ersten geschlagenen Takte. Wiederholen sich zwei oder vier Takte, behält er einen Durchgang davon.</p>
+
+<h2>1. Das Muster anhören</h2>
+<p>Die Pfeile erscheinen groß, auf den gezählten Schlägen „1 & 2 &“. Stell das Tempo mit dem Schieberegler ein, ohne das Stück zu ändern, dann <b>„Muster anhören“</b>: Die Führungsgitarre spielt es in einer Schleife im Kopfhörer, mit dem Metronom, wenn es angehakt bleibt. Das Feld des gespielten Anschlags leuchtet auf.</p>
+
+<h2>2. Abgedämpft spielen</h2>
+<p><b>„Abgedämpft spielen“</b>: Nach einem Takt Vorzähler schlägst du das Muster mit der linken Hand auf den Saiten. Nur der Zeitpunkt jedes Anschlags zählt, nicht die Töne. Jeder Pfeil färbt sich bei seinem Anschlag:</p>
+<table>
+<tr><th>Farbe</th><th>Bedeutung</th></tr>
+<tr><td>Grün</td><td>Im Timing, innerhalb der auf dem Bildschirm Stück gewählten Toleranz (80 ms bei Normal).</td></tr>
+<tr><td>Orange</td><td>Etwas zu früh oder zu spät: bis zum Doppelten der Toleranz (80 bis 160 ms bei Normal). Man hört, dass es schleppt oder eilt.</td></tr>
+<tr><td>Rot</td><td>Weit daneben, vergessen oder ein Anschlag zu viel.</td></tr>
+</table>
+<p>Nach jedem Durchgang zählt die App („7 von 8 Anschlägen im Timing“) und behält die letzten Durchgänge. Nach drei Durchgängen hintereinander ganz in Grün bietet sie <b>„Auf der Tabulatur spielen“</b> an. Ein anderes Tempo setzt die Zählung zurück.</p>
+
+<h2>3. Auf der Tabulatur spielen</h2>
+<p>Zurück auf dem Bildschirm Stück spielst du die Stelle richtig. Ein geschlagener Akkord ist richtig, wenn sein Anschlag im Timing liegt und die meisten seiner Saiten klingen; fehlen zu viele, ist es ein „unvollständiger Akkord“, und gehören die gehörten Töne zu einem anderen Akkord, ein „falscher Akkord“. Ein gedämpfter Anschlag hat keine Tonhöhe: Nur sein Anschlag wird bewertet.</p>
+<div class="encadre"><span><b>Die Anschlagrichtung wird nicht geprüft.</b> Die Pfeile sagen, wie man spielt, aber die App hört nicht zuverlässig, ob ein Anschlag ab- oder aufwärts geht: Die Saiten eines geschlagenen Akkords setzen wenige Millisekunden versetzt ein, zu wenig, um es auf einer echten Gitarre zu entscheiden.</span></div>'''),
     'attente-boucle.html': dict(
         title='Wartemodus und Schleife' + T, fil='Spielen › Wartemodus und Schleife', h1='Wartemodus und Schleife',
         chapo='Zwei Werkzeuge, um eine schwierige Stelle zu lernen: Noten, die auf dich warten, und die Schleife.',
@@ -140,7 +163,9 @@ PAGES = {
 <tr><td>Zu viel</td><td>Eine gehörte Note, die nicht notiert war.</td></tr>
 <tr><td>Unvollständiger Akkord</td><td>Eine Saite des Akkords hat nicht geklungen: Sie erscheint gestrichelt.</td></tr>
 </table>
-<p>Die App prüft nicht, auf welcher Saite die Note gespielt wird: Dieselbe Note an einer anderen Stelle des Griffbretts ist richtig.</p>'''),
+<p>Die App prüft nicht, auf welcher Saite die Note gespielt wird: Dieselbe Note an einer anderen Stelle des Griffbretts ist richtig.</p>
+<h2>Geschlagene Akkorde</h2>
+<p>Ein geschlagener Akkord (Pfeile ↓ ↑ oder Anschläge ⊓ V in den Noten) ist richtig, wenn sein Anschlag im Timing liegt und die meisten seiner Saiten klingen: Eine verfehlte Saite ist kein Fehler. „Falscher Akkord“: Die gehörten Töne sind nicht die des Akkords. Ein gedämpfter Anschlag (x) hat keine Tonhöhe: Nur sein Anschlag wird bewertet, und „gedämpfter Anschlag vergessen“ sagt, dass er nicht gehört wurde. Die Anschlagrichtung wird gezeigt, nicht geprüft. Für den Rhythmus allein siehe <a href="rythme.html">Den Rhythmus üben</a>.</p>'''),
     'installer.html': dict(
         title='Installieren' + T, fil='Erste Schritte › Installieren', h1='Installieren',
         chapo='Die Installation erfolgt in deinem Windows-Profil, ohne Administratorrechte, in wenigen Sekunden.',

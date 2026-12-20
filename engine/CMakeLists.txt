@@ -42,6 +42,7 @@ add_library(gt_core STATIC
     src/metronome.cpp
     src/evaluator.cpp
     src/chord_analyzer.cpp
+    src/strum_direction.cpp
     src/plugin_slot.cpp)
 
 target_include_directories(gt_core PUBLIC include src)
@@ -137,6 +138,7 @@ add_executable(gt_engine_tests
     tests/wait_mode_real_tests.cpp
     tests/first_note_tests.cpp
     tests/chord_tests.cpp
+    tests/strum_tests.cpp
     tests/plugin_tests.cpp)
 
 target_link_libraries(gt_engine_tests PRIVATE gt_engine gt_core Catch2::Catch2WithMain)

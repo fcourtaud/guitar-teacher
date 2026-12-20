@@ -348,6 +348,12 @@ void gt_set_wait_mode (int on)
         engine->setWaitMode (on != 0);
 }
 
+void gt_set_rhythm_only (int on)
+{
+    if (engine != nullptr)
+        engine->setRhythmOnly (on != 0);
+}
+
 void gt_set_lowest_frequency (float hz)
 {
     if (engine != nullptr)

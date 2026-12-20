@@ -104,7 +104,9 @@ typedef struct GtExpectedEvent
     double time_s;          // song seconds
     double duration_s;
     int32_t midi[6];        // expected pitches (any string is accepted: unison)
-    int32_t techniques;     // bit 0 bend, 1 slide, 2 hammer/pull, 3 palm mute
+    int32_t techniques;     // bit 0 bend, 1 slide, 2 hammer/pull, 3 palm mute; lot 28: bit 4 muted strum
+                            // (dead notes only, note_count 0: an attack, no pitch), bit 5 downstroke,
+                            // bit 6 upstroke (strummed chord: most strings are enough)
     int32_t reserved;
 } GtExpectedEvent;
 
@@ -234,6 +236,10 @@ GT_API void gt_set_lowest_frequency(float hz);
 GT_API int gt_load_expected(const GtExpectedEvent* events, int count);
 GT_API void gt_set_tolerances(float timing_ms, float pitch_cents);
 GT_API void gt_set_wait_mode(int on);
+
+// Lot 28, rhythm only (strings muted by the left hand): every expected event is judged on its attack
+// alone, on time or not, whatever pitch sounds; an attack with no event near is an extra stroke.
+GT_API void gt_set_rhythm_only(int on);
 
 // Effect plugin (lot 8): a VST3 such as Guitar Rig, on the headphone path only (detection keeps
 // reading the raw guitar). The editor opens in its own window. The state is an opaque block the

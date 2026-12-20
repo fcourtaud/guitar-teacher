@@ -23,6 +23,7 @@ CHAPTERS = [
     ('Jouer un morceau', 'Tocar una canción'),
     ('Lire les fautes', 'Leer los fallos'),
     ('Le mode attente et la boucle', 'El modo espera y el bucle'),
+    ('Travailler le rythme', 'Trabajar el ritmo'),
     ('Ta progression', 'Tu progreso'),
     ('Le son de la guitare (Guitar Rig)', 'El sonido de la guitarra (Guitar Rig)'),
     ('Enregistrer une idée', 'Grabar una idea'),
@@ -55,6 +56,28 @@ PAGES = {
         chapo='Un afinador de aguja, y una comprobación de la afinación al abrir cada canción.',
         body='''<p>Pantalla <b>Afinador</b>: elige la afinación (estándar, drop D, medio tono más baja, drop C#…) y toca cada cuerda al aire. Se muestran la nota, la desviación en cents y la cuerda más cercana; la aguja se queda en el centro cuando la cuerda está afinada.</p>
 <p>Al abrir una canción, la app comprueba la afinación que pide: te propone tocar las cuerdas una a una, de la 6.ª a la 1.ª. «Omitir» se salta este paso.</p>'''),
+    'rythme.html': dict(
+        title='Trabajar el ritmo' + T, fil='Tocar › Trabajar el ritmo', h1='Trabajar el ritmo',
+        chapo='Para una canción rasgueada: escuchar el patrón, tocarlo con las cuerdas apagadas hasta que cada golpe caiga a tiempo, y luego tocarlo en la tablatura.',
+        body='''<p>En una partitura rasgueada, cada golpe tiene un sentido: una flecha ↓ o ↑ junto al acorde, o los signos ⊓ (hacia abajo) y V (hacia arriba) sobre el pentagrama. Una x en las cuerdas marca un golpe apagado: la mano izquierda se apoya en las cuerdas sin apretar y el golpe chasquea sin nota. La app muestra estas flechas en la tablatura, con el nombre del acorde.</p>
+<p>Cuando la canción tiene rasgueo, la pantalla Canción propone <b>«Trabajar el ritmo»</b>. La pantalla que se abre toma el patrón del pasaje: el del bucle si está activo, si no los primeros compases rasgueados. Si se repiten dos o cuatro compases, guarda una sola vuelta.</p>
+
+<h2>1. Escuchar el patrón</h2>
+<p>Las flechas aparecen en grande, sobre los tiempos contados «1 & 2 &». Ajusta el tempo con el control deslizante, sin cambiar la canción, y luego <b>«Escuchar el patrón»</b>: la guitarra guía lo toca en bucle en los auriculares, con el metrónomo si lo dejas marcado. La casilla del golpe que suena se ilumina.</p>
+
+<h2>2. Tocar con cuerdas apagadas</h2>
+<p><b>«Tocar con cuerdas apagadas»</b>: tras un compás de cuenta atrás, rasguea el patrón con la mano izquierda apoyada en las cuerdas. Solo cuenta el momento de cada golpe, no las notas. Cada flecha se colorea en su golpe:</p>
+<table>
+<tr><th>Color</th><th>Significado</th></tr>
+<tr><td>Verde</td><td>A tiempo, dentro de la tolerancia elegida en la pantalla Canción (80 ms en Normal).</td></tr>
+<tr><td>Naranja</td><td>Un poco adelantado o atrasado: hasta el doble de la tolerancia (de 80 a 160 ms en Normal). Se oye que arrastra o que corre.</td></tr>
+<tr><td>Rojo</td><td>Muy desfasado, olvidado o un golpe de más.</td></tr>
+</table>
+<p>En cada vuelta, la app hace la cuenta («7 de 8 golpes a tiempo») y guarda las últimas vueltas. Tras tres vueltas seguidas todo en verde, propone <b>«Tocar en la tablatura»</b>. Cambiar el tempo pone la cuenta a cero.</p>
+
+<h2>3. Tocar en la tablatura</h2>
+<p>De vuelta en la pantalla Canción, toca el pasaje de verdad. Un acorde rasgueado es correcto cuando su ataque cae a tiempo y suenan la mayoría de sus cuerdas; si faltan demasiadas, es un «acorde incompleto», y si las notas oídas son las de otro acorde, un «acorde equivocado». Un golpe apagado no tiene altura: solo se juzga su ataque.</p>
+<div class="encadre"><span><b>El sentido de los golpes no se comprueba.</b> Las flechas dicen cómo tocar, pero la app no oye de forma fiable si un golpe va hacia abajo o hacia arriba: las cuerdas de un acorde rasgueado empiezan con pocos milisegundos de diferencia, demasiado poco para decidirlo en una guitarra real.</span></div>'''),
     'attente-boucle.html': dict(
         title='El modo espera y el bucle' + T, fil='Tocar › El modo espera y el bucle', h1='El modo espera y el bucle',
         chapo='Dos herramientas para aprender un pasaje difícil: la partitura que te espera y el bucle.',
@@ -140,7 +163,9 @@ PAGES = {
 <tr><td>De más</td><td>Una nota oída que no estaba escrita.</td></tr>
 <tr><td>Acorde incompleto</td><td>Una cuerda del acorde no sonó: aparece punteada.</td></tr>
 </table>
-<p>La app no comprueba en qué cuerda se toca la nota: la misma nota tocada en otro lugar del mástil es correcta.</p>'''),
+<p>La app no comprueba en qué cuerda se toca la nota: la misma nota tocada en otro lugar del mástil es correcta.</p>
+<h2>Los acordes rasgueados</h2>
+<p>Un acorde rasgueado (flechas ↓ ↑ o golpes ⊓ V en la partitura) es correcto cuando su ataque cae a tiempo y suenan la mayoría de sus cuerdas: una cuerda fallada no es un fallo. «Acorde equivocado»: las notas oídas no son las del acorde. Un golpe apagado (x) no tiene altura: solo se juzga su ataque, y «golpe apagado olvidado» indica que no se oyó. El sentido de los golpes se muestra, no se comprueba. Para el ritmo solo, ver <a href="rythme.html">Trabajar el ritmo</a>.</p>'''),
     'installer.html': dict(
         title='Instalar' + T, fil='Primeros pasos › Instalar', h1='Instalar',
         chapo='La instalación se hace en tu perfil de Windows, sin permisos de administrador, en pocos segundos.',

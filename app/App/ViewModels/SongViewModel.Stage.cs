@@ -191,6 +191,8 @@ public partial class SongViewModel
                 return Math.Abs(offsetMs) > OnTimeMs ? Lang.F(Ui.SongVm_JusteTiming, Timing(offsetMs)) : Ui.SongVm_JusteTemps;
             case FaultKind.Early or FaultKind.Late:
                 return Lang.F(Ui.SongVm_JusteMais, Timing(offsetMs));
+            case FaultKind.Missed when expected is { Notes.Count: 0 }:
+                return Ui.Strum_CoupEtouffeOublie; // lot 28
             case FaultKind.Missed:
                 return Ui.SongVm_Oubliee;
             case FaultKind.Extra:
@@ -204,6 +206,8 @@ public partial class SongViewModel
                 string strings = string.Join(", ", silent.Select(n => $"{n.String} ({NoteNames.Name(n.Midi)})"));
                 return silent.Count == 1 ? Lang.F(Ui.SongVm_CordeNonEntendue, strings) : Lang.F(Ui.SongVm_CordesNonEntendues, strings);
             }
+            case FaultKind.WrongNote when expected is { Notes.Count: > 1 }:
+                return Ui.Strum_MauvaisAccord; // lot 28: most strings not the expected ones
             case FaultKind.WrongNote when expected is { Notes.Count: 1 } && playedOrMask >= 0:
                 return Lang.F(Ui.SongVm_Lieu, NoteNames.Name(playedOrMask), NoteNames.Name(expected.Notes[0].Midi));
             default:
@@ -264,7 +268,7 @@ public partial class SongViewModel
         var notes = e.Notes.OrderByDescending(n => n.String).ToList();
         string text = notes.Count switch
         {
-            0 => "",
+            0 => e.Techniques.HasFlag(Technique.MutedStrum) ? Ui.Strum_CoupEtouffe : "",
             1 => $"{NoteNames.Name(notes[0].Midi)} · {Place(notes[0])}",
             <= 3 => $"{string.Join(" + ", notes.Select(n => NoteNames.Name(n.Midi)))} · {string.Join(", ", notes.Select(Place))}",
             _ => Lang.F(Ui.SongVm_AccordCordeGraveAigue, Shape(notes)),
@@ -279,6 +283,11 @@ public partial class SongViewModel
             text += Ui.SongVm_Glisse;
         else if (e.Techniques.HasFlag(Technique.Bend))
             text += Ui.SongVm_Tire;
+        // Lot 28: the written stroke.
+        if (e.Techniques.HasFlag(Technique.StrumDown))
+            text += Ui.Strum_VersLeBas;
+        else if (e.Techniques.HasFlag(Technique.StrumUp))
+            text += Ui.Strum_VersLeHaut;
         return text;
     }
 

@@ -11,6 +11,8 @@ public interface IEvaluator
     void SetTolerances(float timingMs, float pitchCents);
     /// <summary>The song waits on each note until it is played right.</summary>
     void SetWaitMode(bool on);
+    /// <summary>Lot 28: strings muted, every event judged on its attack alone (the rhythm of a strum pattern).</summary>
+    void SetRhythmOnly(bool on) { }
 }
 
 /// <summary><see cref="IEvaluator"/> backed by gt_engine.dll.</summary>
@@ -37,4 +39,6 @@ public sealed class NativeEvaluator : IEvaluator
     public void SetTolerances(float timingMs, float pitchCents) => NativeMethods.GtSetTolerances(timingMs, pitchCents);
 
     public void SetWaitMode(bool on) => NativeMethods.GtSetWaitMode(on ? 1 : 0);
+
+    public void SetRhythmOnly(bool on) => NativeMethods.GtSetRhythmOnly(on ? 1 : 0);
 }
