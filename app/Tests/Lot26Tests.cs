@@ -209,6 +209,21 @@ public class Lot26Tests
     }
 
     [Fact]
+    public void Space_PausedInTheCountIn_StartsAgainWithTheCountIn()
+    {
+        var vm = Open();
+        vm.CountIn = true;
+        vm.PlayPauseCommand.Execute(null);
+        Engine(vm, -2, playing: true);
+        vm.HandleSpace();
+        Engine(vm, -2, playing: false);
+        vm.UpdateFrame(-2);
+        engine.Calls.Clear();
+        vm.HandleSpace();
+        Assert.Equal("Seek -3", engine.Calls[^2]);
+    }
+
+    [Fact]
     public void Space_PausesAndResumesTheListening()
     {
         var vm = Open();

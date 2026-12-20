@@ -788,7 +788,10 @@ public partial class SongViewModel : ViewModelBase
         }
         double start = Position;
         if (start >= Song.DurationSeconds - 0.05 || start < 0)
+        {
             start = ActiveLoop is { } span ? span.Start : 0;
+            pausedByPlayer = false; // paused in the count-in or at the end: a fresh start, count-in included
+        }
         StartRun(start);
     }
 
@@ -981,6 +984,7 @@ public partial class SongViewModel : ViewModelBase
     {
         var started = sessionStart;
         sessionStart = null;
+        keepSessionOnStart = false; // « Garder les statistiques » belongs to the session that ends here
         if (Song is not { } song || started is null || Results.Judged + Results.Extras.Count == 0)
         {
             Contributor?.SessionEnded(null);

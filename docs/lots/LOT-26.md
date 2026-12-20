@@ -165,12 +165,14 @@ Le défaut signalé : le guide était bien trop fort, l'utilisateur devait jouer
   - courbe du volume en dB, 0 % qui éteint ;
   - réglage « avec métronome » gardé.
 - Tests existants adaptés : retour au début avec question, volume par défaut et courbe, libellés « Accompagnement : … ».
-- **Captures** : l'appli installée de l'utilisateur tournait. Lancer la mienne aurait touché son instance : verrou d'instance unique, puis mise au premier plan de sa fenêtre. L'écran Morceau a donc été rendu hors écran (Avalonia headless), avec un dossier de données isolé, sans moteur, dans un projet jetable hors dépôt. Captures en FR, EN, DE et ES :
+- **Captures** : l'appli installée de l'utilisateur tournait. Lancer la mienne aurait touché son instance : verrou d'instance unique, puis mise au premier plan de sa fenêtre. L'écran Morceau seul (`SongView`) a donc été rendu hors écran (Avalonia headless), sans moteur, dans un projet jetable hors dépôt. Le ViewModel n'avait ni magasin de réglages ni historique : rien n'a été écrit dans les données de l'utilisateur. Vérifié en lecture : son `settings.json` ne contient ni `AccompanimentVolume` ni `ListenWithMetronome`. La tablature n'est pas dessinée sur ces captures (« Rendu de la tablature… »). Captures en FR, EN, DE et ES :
   - réglages ;
   - écoute en cours ;
   - question « Revenir au début ».
 
 ## Reste à faire
+- **Verdicts en retard après une écoute** (risque relevé en relecture, non corrigé) : le moteur juge encore les notes pendant l'écoute ; les verdicts émis juste avant que la pause soit prise en compte peuvent arriver après `StopListening` et être comptés, notamment dans la séance lancée par « Jouer » pendant l'écoute. Effet attendu : un ou deux MANQUÉS au plus. Correction envisagée : ignorer les verdicts jusqu'à un événement de position qui montre que le moteur a obéi.
+- La touche Début agit sur tout l'écran Morceau, même quand un curseur a le focus (hors zone de texte).
 - À la guitare et au casque : voir `docs/a-tester-avec-la-guitare.md`, section du 20/12.
 - La touche Espace et la touche Début n'ont pas été essayées dans la vraie fenêtre : les captures sont hors écran et les tests portent sur le ViewModel.
 - Un instrument VST3 n'a pas de référence de niveau liée à la guitare : son 100 % est son propre niveau.

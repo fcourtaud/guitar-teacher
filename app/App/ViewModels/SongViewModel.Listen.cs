@@ -152,7 +152,7 @@ public partial class SongViewModel
     /// </summary>
     public void RequestRestart()
     {
-        if (Song is null)
+        if (Song is null || IsAskingRestart) // Home twice: the question already waits
             return;
         if (IsListening)
             StopListening();
