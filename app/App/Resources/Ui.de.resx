@@ -963,6 +963,7 @@
   <data name="Strum_Etouffe" xml:space="preserve"><value>gedämpft</value></data>
   <data name="Strum_TravaillerRythme" xml:space="preserve"><value>Rhythmus üben</value></data>
   <data name="Strum_TravaillerRythmeTip" xml:space="preserve"><value>Das Anschlagmuster der Stelle, erst anhören, dann abgedämpft spielen, bevor du es auf der Tabulatur spielst</value></data>
+  <data name="Strum_AucunGrattage" xml:space="preserve"><value>Dieses Stück enthält keinen notierten Anschlag (Pfeile ↓ ↑, Zeichen ⊓ V oder gedämpfte Schläge x). Öffne ein geschlagenes Stück oder füge die Zeichen im Editor hinzu.</value></data>
   <data name="Strum_MauvaisAccord" xml:space="preserve"><value>falscher Akkord</value></data>
   <data name="Strum_CoupEtouffe" xml:space="preserve"><value>Gedämpfter Anschlag</value></data>
   <data name="Strum_CoupEtouffeOublie" xml:space="preserve"><value>gedämpfter Anschlag vergessen</value></data>

@@ -963,6 +963,7 @@
   <data name="Strum_Etouffe" xml:space="preserve"><value>étouffé</value></data>
   <data name="Strum_TravaillerRythme" xml:space="preserve"><value>Travailler le rythme</value></data>
   <data name="Strum_TravaillerRythmeTip" xml:space="preserve"><value>Le motif de grattage du passage, à écouter puis à jouer cordes étouffées, avant de le jouer sur la tablature</value></data>
+  <data name="Strum_AucunGrattage" xml:space="preserve"><value>Ce morceau n'a pas de grattage écrit (flèches ↓ ↑, signes ⊓ V ou coups étouffés x). Ouvre un morceau gratté, ou ajoute ces signes dans l'Éditeur.</value></data>
   <data name="Strum_MauvaisAccord" xml:space="preserve"><value>mauvais accord</value></data>
   <data name="Strum_CoupEtouffe" xml:space="preserve"><value>Coup étouffé</value></data>
   <data name="Strum_CoupEtouffeOublie" xml:space="preserve"><value>coup étouffé oublié</value></data>

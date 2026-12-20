@@ -99,7 +99,7 @@ public partial class SongViewModel : ViewModelBase
     public const double FeedbackSeconds = 1.0;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSong), nameof(ShowRenderingHint), nameof(FretboardVisible), nameof(IsEditable), nameof(PlayFretboardVisible), nameof(HasStrumming))]
+    [NotifyPropertyChangedFor(nameof(HasSong), nameof(ShowRenderingHint), nameof(FretboardVisible), nameof(IsEditable), nameof(PlayFretboardVisible), nameof(HasStrumming), nameof(WorkRhythmTip))]
     [NotifyCanExecuteChangedFor(nameof(EditTabCommand))]
     private Song? song;
 

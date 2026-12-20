@@ -963,6 +963,7 @@
   <data name="Strum_Etouffe" xml:space="preserve"><value>apagado</value></data>
   <data name="Strum_TravaillerRythme" xml:space="preserve"><value>Trabajar el ritmo</value></data>
   <data name="Strum_TravaillerRythmeTip" xml:space="preserve"><value>El patrón de rasgueo del pasaje, para escucharlo y tocarlo con cuerdas apagadas antes de tocarlo en la tablatura</value></data>
+  <data name="Strum_AucunGrattage" xml:space="preserve"><value>Esta canción no tiene rasgueo escrito (flechas ↓ ↑, signos ⊓ V o golpes apagados x). Abre una canción rasgueada o añade esos signos en el Editor.</value></data>
   <data name="Strum_MauvaisAccord" xml:space="preserve"><value>acorde equivocado</value></data>
   <data name="Strum_CoupEtouffe" xml:space="preserve"><value>Golpe apagado</value></data>
   <data name="Strum_CoupEtouffeOublie" xml:space="preserve"><value>golpe apagado olvidado</value></data>

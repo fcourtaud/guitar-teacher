@@ -195,8 +195,9 @@
                         </StackPanel>
                     </Button>
                     <!-- Lot 28: the strum pattern of the passage, worked strings muted before playing it. -->
-                    <Button Classes="ghost" MinHeight="44" Command="{Binding WorkRhythmCommand}" IsVisible="{Binding HasStrumming}"
-                            Content="{x:Static r:Ui.Strum_TravaillerRythme}" ToolTip.Tip="{x:Static r:Ui.Strum_TravaillerRythmeTip}"/>
+                    <Button Classes="ghost" MinHeight="44" Command="{Binding WorkRhythmCommand}" IsVisible="{Binding HasSong}"
+                            IsEnabled="{Binding HasStrumming}" ToolTip.ShowOnDisabled="True"
+                            Content="{x:Static r:Ui.Strum_TravaillerRythme}" ToolTip.Tip="{Binding WorkRhythmTip}"/>
                     <Button Classes="principal" MinHeight="48" Padding="22,0" Command="{Binding StartPlayingCommand}" IsEnabled="{Binding HasSong}"
                             ToolTip.Tip="{x:Static r:Ui.Song_JouerPleinEcranSeulementPartition}">
                         <StackPanel Orientation="Horizontal" Spacing="10">

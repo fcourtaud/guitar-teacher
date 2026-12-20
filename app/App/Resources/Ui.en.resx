@@ -963,6 +963,7 @@
   <data name="Strum_Etouffe" xml:space="preserve"><value>muted</value></data>
   <data name="Strum_TravaillerRythme" xml:space="preserve"><value>Work on the rhythm</value></data>
   <data name="Strum_TravaillerRythmeTip" xml:space="preserve"><value>The strum pattern of the passage, to listen to and then play with muted strings, before playing it on the tablature</value></data>
+  <data name="Strum_AucunGrattage" xml:space="preserve"><value>This song has no strumming written (↓ ↑ arrows, ⊓ V strokes or muted x strums). Open a strummed song, or add these marks in the Editor.</value></data>
   <data name="Strum_MauvaisAccord" xml:space="preserve"><value>wrong chord</value></data>
   <data name="Strum_CoupEtouffe" xml:space="preserve"><value>Muted stroke</value></data>
   <data name="Strum_CoupEtouffeOublie" xml:space="preserve"><value>muted stroke missed</value></data>
