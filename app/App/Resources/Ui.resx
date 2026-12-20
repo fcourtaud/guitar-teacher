@@ -1000,4 +1000,6 @@
   <data name="Laps_SeanceTours" xml:space="preserve"><value> · tours : {0}</value></data>
   <data name="Laps_Reglages" xml:space="preserve"><value>Réglages de l'accélération</value></data>
   <data name="Laps_Legende" xml:space="preserve"><value>Sous chaque barre : le numéro du tour et son tempo (bpm). Gris : tour interrompu, hors de la courbe.</value></data>
+  <data name="UpdatesVm_Nouveautes" xml:space="preserve"><value>Guitar Teacher est passé à la version {0}. Découvre ce qui change.</value></data>
+  <data name="Main_VoirNouveautes" xml:space="preserve"><value>Voir les nouveautés</value></data>
 </root>

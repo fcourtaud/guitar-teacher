@@ -257,7 +257,8 @@ public partial class App : Application
             var metronome = new NativeMetronome();
             var evaluator = new NativeEvaluator();
             var song = new SongViewModel(transport, () => audio.IsOpen, metronome, evaluator);
-            song.KeepAwake = new WindowsKeepAwake(); // lot 26: no sleep while a song runs
+            var keepAwake = new SharedKeepAwake(new WindowsKeepAwake()); // lot 26: no sleep while a song runs
+            song.KeepAwake = keepAwake.For(song);
             song.AnnouncementVoice = new WindowsAnnouncementVoice(); // lot 27: « Plus vite : 88 » in the headphones
             var record = new RecordViewModel(audioEngine, transport, metronome, evaluator, () => audio.IsOpen,
                                              () => audio.CalibratedLatency ?? 0);
@@ -293,6 +294,7 @@ public partial class App : Application
             pump.Subscribe(record.OnEngineEvent);
             // Lot 28: the rhythm screen, on the same engine.
             var rhythm = new RhythmViewModel(transport, metronome, evaluator, () => audio.IsOpen);
+            rhythm.KeepAwake = keepAwake.For(rhythm); // nor while its pattern is listened to or played
             pump.Subscribe(rhythm.OnEngineEvent);
             var historyView = new HistoryViewModel(history);
             var library = new LibraryViewModel(history);

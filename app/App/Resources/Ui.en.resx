@@ -1000,4 +1000,6 @@
   <data name="Laps_SeanceTours" xml:space="preserve"><value> · laps: {0}</value></data>
   <data name="Laps_Reglages" xml:space="preserve"><value>Speed-up settings</value></data>
   <data name="Laps_Legende" xml:space="preserve"><value>Under each bar: the lap number and its tempo (bpm). Grey: an interrupted lap, left out of the curve.</value></data>
+  <data name="UpdatesVm_Nouveautes" xml:space="preserve"><value>Guitar Teacher has been updated to version {0}. See what has changed.</value></data>
+  <data name="Main_VoirNouveautes" xml:space="preserve"><value>See what's new</value></data>
 </root>

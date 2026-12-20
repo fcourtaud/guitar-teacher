@@ -201,4 +201,8 @@ public sealed record UpdateSettings
 
     /// <summary>The privacy notice (shown at the first start) has been read.</summary>
     public bool NoticeSeen { get; init; }
+
+    /// <summary>The version of the last start of the installed copy: another one means an update,
+    /// so « Nouveautés » is offered once.</summary>
+    public string? LastVersion { get; init; }
 }

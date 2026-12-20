@@ -27,7 +27,40 @@ public sealed partial class UpdatesViewModel : ViewModelBase
         checkForUpdates = saved.CheckForUpdates;
         // The notice concerns the installed app only: a development build never asks anything.
         noticeVisible = service.IsInstalled && !saved.NoticeSeen;
+        // « Nouveautés », once after an update: an installed copy started before (the notice was
+        // answered then) under another version. Not at the first start, never for a development build.
+        if (service.IsInstalled && saved.LastVersion != service.CurrentVersion)
+        {
+            whatsNewVisible = saved.NoticeSeen;
+            Save(s => s with { LastVersion = service.CurrentVersion });
+        }
     }
+
+    /// <summary>The banner that offers the « Nouveautés » page after an update.</summary>
+    [ObservableProperty] private bool whatsNewVisible;
+
+    public string WhatsNewText => Lang.F(Ui.UpdatesVm_Nouveautes, service.CurrentVersion);
+
+    /// <summary>Opens a web page (the browser in the app, a fake in the tests).</summary>
+    public Action<string> OpenUrl { get; set; } = url =>
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true });
+
+    [RelayCommand]
+    private void OpenWhatsNew()
+    {
+        WhatsNewVisible = false;
+        try
+        {
+            OpenUrl(HelpLinks.WhatsNew(Lang.Current));
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            // No browser: nothing else to do, the page stays in the help.
+        }
+    }
+
+    [RelayCommand]
+    private void DismissWhatsNew() => WhatsNewVisible = false;
 
     public string VersionText => Lang.F(Ui.UpdatesVm_Version, service.CurrentVersion);
 

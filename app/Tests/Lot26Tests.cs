@@ -384,4 +384,24 @@ public class Lot26Tests
         vm.ToggleListenCommand.Execute(null);
         Assert.False(keepAwake.Awake);
     }
+
+    [Fact]
+    public void TwoScreensAskingToStayAwake_OneGoingIdleNeverLetsTheComputerSleepUnderTheOther()
+    {
+        var windows = new FakeKeepAwake();
+        var shared = new SharedKeepAwake(windows);
+        var song = shared.For("song");
+        var rhythm = shared.For("rhythm");
+
+        rhythm.Set(true);
+        song.Set(false); // the song lends its engine to the rhythm screen
+        Assert.True(windows.Awake);
+
+        song.Set(true);
+        rhythm.Set(false);
+        Assert.True(windows.Awake);
+
+        song.Set(false);
+        Assert.False(windows.Awake);
+    }
 }

@@ -97,6 +97,11 @@ public partial class RhythmViewModel : ViewModelBase
 
     [ObservableProperty] private string roundText = "";
     [ObservableProperty] private string trendText = "";
+    /// <summary>Lot 26 on this screen too: no sleep while the pattern is listened to or played.</summary>
+    public GuitarTeacher.App.Services.IKeepAwake KeepAwake { get; set; } = new GuitarTeacher.App.Services.NoKeepAwake();
+
+    partial void OnModeChanged(RhythmMode value) => KeepAwake.Set(value != RhythmMode.Idle);
+
     [ObservableProperty] private bool masteredVisible;
     [ObservableProperty] private string? error;
 

@@ -263,6 +263,7 @@ PAGES = {
 <li><b>At start-up</b>, the app asks the server <code>guitar-teacher.cheapbutsmart.com</code> whether a newer version exists. If so, it installs it before opening; the question never delays it by more than 5 seconds, and without a network it opens normally.</li>
 <li><b>During a session</b>, it asks again every hour. A new version brings up an “Update X.Y.Z” button at the bottom of the left-hand column: it installs when you click it, never on its own.</li>
 <li>Updates only download the differences: a few hundred KB most of the time.</li>
+<li><b>After an update</b>, a banner offers “See what's new” once: it opens the <a href="/aide/nouveautes.html">What's new</a> page, which says what has changed.</li>
 </ul>
 <h2>Turning the check off</h2>
 <p>Click the logo at the top left, then turn off “Check for updates”. The app then sends nothing at all. You can still download a new version from the website.</p>

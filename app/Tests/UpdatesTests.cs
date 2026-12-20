@@ -19,11 +19,11 @@ public class UpdatesTests : IDisposable
         return store;
     }
 
-    private sealed class FakeUpdates(bool installed, UpdateCheck answer, TimeSpan? delay = null) : IUpdateService
+    private sealed class FakeUpdates(bool installed, UpdateCheck answer, TimeSpan? delay = null, string version = "0.20.0") : IUpdateService
     {
         public int Checks, Downloads, Restarts;
         public bool IsInstalled => installed;
-        public string CurrentVersion => "0.20.0";
+        public string CurrentVersion => version;
 
         public async Task<UpdateCheck> CheckAsync(CancellationToken cancellation = default)
         {
@@ -140,5 +140,45 @@ public class UpdatesTests : IDisposable
         await vm.CheckNowAsync();
         Assert.False(vm.IsAvailable);
         Assert.Equal("hors ligne", vm.Error);
+    }
+
+    [Theory]
+    [InlineData("0.19.0", true)]   // updated since the last start
+    [InlineData(null, true)]       // updated from a version that did not keep the last one
+    [InlineData("0.20.0", false)]  // the same version again
+    public void WhatsNew_IsOfferedOnceAfterAnUpdate(string? lastVersion, bool expected)
+    {
+        var vm = new UpdatesViewModel(new FakeUpdates(true, Newer), Store(new UpdateSettings { NoticeSeen = true, LastVersion = lastVersion }));
+
+        Assert.Equal(expected, vm.WhatsNewVisible);
+        Assert.Equal("0.20.0", Store().Load().Updates.LastVersion);
+        Assert.False(new UpdatesViewModel(new FakeUpdates(true, Newer), Store()).WhatsNewVisible); // once only
+    }
+
+    [Fact]
+    public void WhatsNew_IsNotOfferedAtTheFirstStart_NorForADevelopmentBuild()
+    {
+        var first = new UpdatesViewModel(new FakeUpdates(true, Newer), Store());
+        Assert.False(first.WhatsNewVisible);
+        Assert.Equal("0.20.0", Store().Load().Updates.LastVersion);
+
+        File.Delete(Path.Combine(folder, "settings.json"));
+        var dev = new UpdatesViewModel(new FakeUpdates(false, Newer), Store(new UpdateSettings { NoticeSeen = true, LastVersion = "0.19.0" }));
+        Assert.False(dev.WhatsNewVisible);
+        Assert.Equal("0.19.0", Store().Load().Updates.LastVersion);
+    }
+
+    [Fact]
+    public void WhatsNew_OpensTheNewsPage_AndGoesAway()
+    {
+        var vm = new UpdatesViewModel(new FakeUpdates(true, Newer, version: "0.23.0"), Store(new UpdateSettings { NoticeSeen = true, LastVersion = "0.22.0" }));
+        var opened = new List<string>();
+        vm.OpenUrl = opened.Add;
+
+        Assert.Equal("Guitar Teacher est passé à la version 0.23.0. Découvre ce qui change.", vm.WhatsNewText);
+        vm.OpenWhatsNewCommand.Execute(null);
+
+        Assert.False(vm.WhatsNewVisible);
+        Assert.Equal(["https://guitar-teacher.cheapbutsmart.com/aide/nouveautes.html"], opened);
     }
 }

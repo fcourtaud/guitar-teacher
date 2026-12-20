@@ -12,6 +12,32 @@ public interface IKeepAwake
     void Set(bool awake);
 }
 
+/// <summary>
+/// Several screens asking for the same thing (the song, the rhythm screen): awake as soon as one of
+/// them asks, so that one screen going idle never lets the computer sleep under the other.
+/// </summary>
+public sealed class SharedKeepAwake(IKeepAwake target)
+{
+    private readonly HashSet<object> asking = [];
+
+    /// <summary>The handle of one screen.</summary>
+    public IKeepAwake For(object owner) => new Client(this, owner);
+
+    private void Set(object owner, bool awake)
+    {
+        if (awake)
+            asking.Add(owner);
+        else
+            asking.Remove(owner);
+        target.Set(asking.Count > 0);
+    }
+
+    private sealed class Client(SharedKeepAwake shared, object owner) : IKeepAwake
+    {
+        public void Set(bool awake) => shared.Set(owner, awake);
+    }
+}
+
 /// <summary>Does nothing (tests, the XAML previewer).</summary>
 public sealed class NoKeepAwake : IKeepAwake
 {

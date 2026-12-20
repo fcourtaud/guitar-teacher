@@ -263,6 +263,7 @@ PAGES = {
 <li><b>Al iniciarse</b>, la app pregunta al servidor <code>guitar-teacher.cheapbutsmart.com</code> si hay una versión más reciente. Si la hay, la instala antes de abrirse; la pregunta nunca la retrasa más de 5 segundos, y sin red se abre con normalidad.</li>
 <li><b>Durante una sesión</b>, vuelve a preguntar cada hora. Una nueva versión hace aparecer un botón «Actualización X.Y.Z» abajo en la columna de la izquierda: se instala cuando haces clic en él, nunca por su cuenta.</li>
 <li>Las actualizaciones solo descargan las diferencias: unos cientos de KB casi siempre.</li>
+<li><b>Tras una actualización</b>, un aviso propone una vez «Ver las novedades»: abre la página <a href="/aide/nouveautes.html">Novedades</a>, que dice qué ha cambiado.</li>
 </ul>
 <h2>Desactivar la comprobación</h2>
 <p>Haz clic en el logo arriba a la izquierda y desactiva «Buscar actualizaciones». La app ya no envía nada. Siempre puedes descargar una nueva versión desde el sitio.</p>

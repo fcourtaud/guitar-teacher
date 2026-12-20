@@ -25,4 +25,7 @@ public static class HelpLinks
     public static string Prefix(string language) => language is "en" or "de" or "es" ? $"/{language}/" : "/";
 
     public static string Url(string tabName, string language) => $"{Site}{Prefix(language)}aide/{Page(tabName)}";
+
+    /// <summary>The « Nouveautés » page: what changed in each version.</summary>
+    public static string WhatsNew(string language) => $"{Site}{Prefix(language)}aide/nouveautes.html";
 }

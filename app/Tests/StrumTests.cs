@@ -374,4 +374,28 @@ public sealed class StrumTests : IDisposable
         vm.OnEngineEvent(new GtEvent { Type = GtEventType.Position, Midi = 1, PositionSeconds = -0.5 });
         Assert.DoesNotContain(vm.Slots, s => s.IsCurrent);
     }
+
+    private sealed class AwakeFlag : GuitarTeacher.App.Services.IKeepAwake
+    {
+        public bool Awake;
+        public void Set(bool awake) => Awake = awake;
+    }
+
+    [Fact]
+    public void RhythmScreen_KeepsTheComputerAwake_WhileThePatternIsListenedToOrPlayed()
+    {
+        var (vm, _, _) = NewScreen();
+        var awake = new AwakeFlag();
+        vm.KeepAwake = awake;
+
+        vm.ListenCommand.Execute(null);
+        Assert.True(awake.Awake);
+        vm.Stop();
+        Assert.False(awake.Awake);
+
+        vm.PlayCommand.Execute(null);
+        Assert.True(awake.Awake);
+        vm.PlayCommand.Execute(null); // stop
+        Assert.False(awake.Awake);
+    }
 }

@@ -1000,4 +1000,6 @@
   <data name="Laps_SeanceTours" xml:space="preserve"><value> · Runden: {0}</value></data>
   <data name="Laps_Reglages" xml:space="preserve"><value>Einstellungen der Beschleunigung</value></data>
   <data name="Laps_Legende" xml:space="preserve"><value>Unter jedem Balken: die Nummer der Runde und ihr Tempo (bpm). Grau: unterbrochene Runde, nicht in der Kurve.</value></data>
+  <data name="UpdatesVm_Nouveautes" xml:space="preserve"><value>Guitar Teacher wurde auf Version {0} aktualisiert. Sieh dir an, was sich geändert hat.</value></data>
+  <data name="Main_VoirNouveautes" xml:space="preserve"><value>Neuigkeiten ansehen</value></data>
 </root>
