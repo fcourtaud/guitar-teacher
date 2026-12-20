@@ -61,7 +61,16 @@ PAGES = {
         body='''<h2>El modo espera</h2>
 <p>La partitura avanza hasta la nota siguiente y se detiene en ella. Vuelve a avanzar en cuanto la tocas bien. Una nota falsa antes de la buena cuenta en el resumen: la puntuación refleja tus intentos, no solo la nota que al final encontraste.</p>
 <h2>El bucle</h2>
-<p>Activa «Bucle» y elige los compases. Para un bucle más preciso: <kbd>Mayús</kbd> + clic en una nota de la partitura y luego <kbd>Mayús</kbd> + clic en otra. El bucle también funciona en modo espera.</p>'''),
+<p>Activa «Bucle» y elige los compases. Para un bucle más preciso: <kbd>Mayús</kbd> + clic en una nota de la partitura y luego <kbd>Mayús</kbd> + clic en otra. El bucle también funciona en modo espera.</p>
+<h2>Las vueltas del bucle</h2>
+<p>Cada pasada completa del bucle, de su inicio a su final, es una <b>vuelta</b>. Mientras tocas, la franja de arriba muestra la vuelta en curso y la anterior, por ejemplo «Vuelta 7 — 80 % (vuelta 6: 70 %)». El porcentaje se calcula como la puntuación de la sesión: notas correctas sobre notas juzgadas, y las notas de más cuentan como fallos.</p>
+<p>Una vuelta cortada se guarda pero queda fuera de la curva: volver al inicio, un clic en la partitura, el bucle o el tempo cambiados a mitad de vuelta, una pausa de más de 10 segundos. Una pausa corta con <kbd>Espacio</kbd>, retomada antes de 10 segundos, conserva la vuelta: sigue donde la dejaste.</p>
+<p>En modo espera, una vuelta sale bien cuando cada nota es correcta al primer intento: una nota falsa antes de la buena sigue siendo un fallo de la vuelta, aunque la partitura acabe avanzando.</p>
+<p>Al final de la sesión, el balance muestra las vueltas en una pequeña curva: una barra por vuelta, su puntuación encima, su número y su tempo debajo. Las vueltas interrumpidas aparecen en gris.</p>
+<h2>Acelerar cuando sale bien</h2>
+<p>La opción «Acelerar cuando sale bien» está en los ajustes, apagada al principio. El tempo sube tras <b>2 vueltas seguidas sin ningún fallo</b>, nunca mientras quede un fallo. La subida sigue a tu acierto: cuantas más de tus últimas 4 vueltas a ese tempo salen sin fallos, mayor es, de 2 a 5 puntos. Se detiene en el tempo de la canción (100 %).</p>
+<p>La subida se anuncia hacia el final de la vuelta, en pantalla («La próxima vuelta será más rápida: 84 → 88») y con una voz en los auriculares («Más rápido: 88»). La vuelta siguiente empieza al nuevo tempo. Si Windows no tiene voz para el idioma de la aplicación, la sustituye una señal breve de dos notas. La casilla «Aviso por voz» quita la voz.</p>
+<p>«Volver al tempo anterior» anula la última subida. Tras <b>3 vueltas seguidas por debajo del 60 %</b>, la aplicación vuelve sola al tempo anterior, nunca por debajo del que elegiste. Cambiar el tempo a mano empieza de cero. El pequeño botón de ajustes junto a la opción cambia el número de vueltas sin fallos, la mayor subida y el tempo máximo.</p>'''),
     'audio.html': dict(
         title='Configurar el audio' + T, fil='Primeros pasos › Configurar el audio', h1='Configurar el audio',
         chapo='Imprescindible en el primer inicio: la app tiene que oír tu guitarra y devolvértela a los auriculares. El ajuste se guarda y la interfaz se vuelve a abrir sola.',
@@ -313,7 +322,10 @@ PAGES = {
         title='Tu progreso' + T, fil='Tocar › Tu progreso', h1='Tu progreso',
         chapo='Cada sesión se guarda en tu PC: puntuación, tempo, duración y pasajes que se resisten.',
         body='''<p>La pantalla <b>Historial</b> muestra tu progreso por canción: puntuación y tempo sesión tras sesión, los pasajes que vuelven una y otra vez en los fallos, y el detalle de cada sesión. Las pausas no cuentan en el tiempo tocado.</p>
-<p>Estos datos se quedan en <code>%APPDATA%\\GuitarTeacher</code>: no se envían a ninguna parte.</p>'''),
+<p>Estos datos se quedan en <code>%APPDATA%\\GuitarTeacher</code>: no se envían a ninguna parte.</p>
+<h2>Tus bucles, día tras día</h2>
+<p>Las vueltas de cada bucle se guardan con su sesión. En la pantalla Historial, «Tus bucles» muestra, para los bucles practicados en la canción, la media de las vueltas completas día a día, con el número de vueltas y el tempo, y el cambio desde el primer día. El detalle de cada sesión también da la puntuación de sus vueltas.</p>
+<p>Borrar una canción de la biblioteca borra también sus vueltas. La exportación de la biblioteca no se las lleva.</p>'''),
     'son.html': dict(
         title='El sonido de la guitarra (Guitar Rig)' + T, fil='Más funciones › El sonido de la guitarra (Guitar Rig)', h1='El sonido de la guitarra (Guitar Rig)',
         chapo='Sin nada más, la guitarra se oye con su sonido directo. Guitar Rig 7 Player, gratuito, añade sonidos de amplificador.',

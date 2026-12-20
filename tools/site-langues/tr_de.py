@@ -61,7 +61,16 @@ PAGES = {
         body='''<h2>Der Wartemodus</h2>
 <p>Die Noten laufen bis zur nächsten Note und halten dort an. Sie laufen weiter, sobald du sie richtig spielst. Eine falsche Note vor der richtigen zählt in der Auswertung: Das Ergebnis spiegelt deine Versuche wider, nicht nur die schließlich gefundene Note.</p>
 <h2>Die Schleife</h2>
-<p>Schalte „Schleife“ ein und wähl die Takte. Für eine feinere Schleife: <kbd>Umschalt</kbd> + Klick auf eine Note in den Noten, dann <kbd>Umschalt</kbd> + Klick auf eine andere. Die Schleife funktioniert auch im Wartemodus.</p>'''),
+<p>Schalte „Schleife“ ein und wähl die Takte. Für eine feinere Schleife: <kbd>Umschalt</kbd> + Klick auf eine Note in den Noten, dann <kbd>Umschalt</kbd> + Klick auf eine andere. Die Schleife funktioniert auch im Wartemodus.</p>
+<h2>Die Runden der Schleife</h2>
+<p>Jeder vollständige Durchgang der Schleife, von ihrem Anfang bis zu ihrem Ende, ist eine <b>Runde</b>. Während du spielst, zeigt die obere Leiste die laufende und die vorige Runde, zum Beispiel „Runde 7 – 80 % (Runde 6: 70 %)“. Der Prozentsatz wird wie das Ergebnis der Session berechnet: richtige Noten geteilt durch bewertete Noten, überzählige Noten zählen als Fehler.</p>
+<p>Eine abgebrochene Runde wird behalten, aber nicht in die Kurve aufgenommen: zurück zum Anfang, Klick in die Noten, Schleife oder Tempo mitten in der Runde geändert, Pause über 10 Sekunden. Eine kurze Pause mit der <kbd>Leertaste</kbd>, innerhalb von 10 Sekunden fortgesetzt, behält die Runde: Sie geht dort weiter, wo du aufgehört hast.</p>
+<p>Im Wartemodus gelingt eine Runde, wenn jede Note beim ersten Versuch richtig ist: Eine falsche Note vor der richtigen bleibt ein Fehler der Runde, auch wenn die Noten am Ende weiterlaufen.</p>
+<p>Am Ende der Session zeigt die Bilanz die Runden als kleine Kurve: ein Balken pro Runde, darüber das Ergebnis, darunter Nummer und Tempo. Unterbrochene Runden sind grau.</p>
+<h2>Schneller, wenn es sitzt</h2>
+<p>Die Option „Schneller, wenn es sitzt“ findest du in den Einstellungen, anfangs ausgeschaltet. Das Tempo steigt nach <b>2 Runden hintereinander ganz ohne Fehler</b>, nie solange noch ein Fehler bleibt. Die Erhöhung folgt deinem Erfolg: Je mehr deiner letzten 4 Runden bei diesem Tempo fehlerfrei sind, desto größer ist sie, von 2 bis 5 Punkten. Sie endet beim Tempo des Stücks (100 %).</p>
+<p>Die Erhöhung wird gegen Ende der Runde angekündigt, auf dem Bildschirm („Die nächste Schleife wird schneller: 84 → 88“) und von einer Stimme im Kopfhörer („Schneller: 88“). Die nächste Runde beginnt im neuen Tempo. Hat Windows keine Stimme für die Sprache der App, ersetzt sie ein kurzes Signal aus zwei Tönen. Das Kästchen „Ansage per Stimme“ schaltet die Stimme aus.</p>
+<p>„Zurück zum vorigen Tempo“ macht die letzte Erhöhung rückgängig. Nach <b>3 Runden hintereinander unter 60 %</b> geht die App von selbst auf das vorige Tempo zurück, nie unter das von dir gewählte. Wenn du das Tempo von Hand änderst, beginnt alles von vorn. Der kleine Einstellungsknopf neben der Option ändert die Zahl der fehlerfreien Runden, die größte Erhöhung und das Höchsttempo.</p>'''),
     'audio.html': dict(
         title='Audio einrichten' + T, fil='Erste Schritte › Audio einrichten', h1='Audio einrichten',
         chapo='Beim ersten Start unverzichtbar: Die App muss deine Gitarre hören und sie dir in den Kopfhörer zurückschicken. Die Einstellung bleibt danach erhalten, das Interface öffnet sich von selbst wieder.',
@@ -313,7 +322,10 @@ PAGES = {
         title='Dein Fortschritt' + T, fil='Spielen › Dein Fortschritt', h1='Dein Fortschritt',
         chapo='Jede Session bleibt auf deinem PC: Ergebnis, Tempo, Dauer und hartnäckige Stellen.',
         body='''<p>Der Bildschirm <b>Verlauf</b> zeigt deinen Fortschritt pro Stück: Ergebnis und Tempo Session für Session, die Stellen, die immer wieder in den Fehlern auftauchen, und die Details jeder Session. Pausen zählen nicht zur Spielzeit.</p>
-<p>Diese Daten bleiben in <code>%APPDATA%\\GuitarTeacher</code>: Sie werden nirgendwohin gesendet.</p>'''),
+<p>Diese Daten bleiben in <code>%APPDATA%\\GuitarTeacher</code>: Sie werden nirgendwohin gesendet.</p>
+<h2>Deine Schleifen, Tag für Tag</h2>
+<p>Die Runden jeder Schleife werden mit ihrer Session gespeichert. Im Bildschirm Verlauf zeigt „Deine Schleifen“ für die am Stück geübten Schleifen den Durchschnitt der vollständigen Runden Tag für Tag, mit der Zahl der Runden und dem Tempo, und die Veränderung seit dem ersten Tag. Die Details jeder Session nennen auch das Ergebnis ihrer Runden.</p>
+<p>Wenn du ein Stück aus der Bibliothek löschst, werden auch seine Runden gelöscht. Der Export der Bibliothek nimmt sie nicht mit.</p>'''),
     'son.html': dict(
         title='Der Gitarrenklang (Guitar Rig)' + T, fil='Weitere Funktionen › Der Gitarrenklang (Guitar Rig)', h1='Der Gitarrenklang (Guitar Rig)',
         chapo='Ohne weiteres hörst du die Gitarre direkt. Guitar Rig 7 Player, kostenlos, fügt Verstärkerklänge hinzu.',

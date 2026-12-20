@@ -960,4 +960,6 @@
   <data name="Laps_JourBoucleUn" xml:space="preserve"><value>{0}: {1:0} % (1 Runde, {3} %)</value></data>
   <data name="Laps_Progression" xml:space="preserve"><value>{0:+0;-0;0} Punkte seit dem ersten Tag</value></data>
   <data name="Laps_SeanceTours" xml:space="preserve"><value> · Runden: {0}</value></data>
+  <data name="Laps_Reglages" xml:space="preserve"><value>Einstellungen der Beschleunigung</value></data>
+  <data name="Laps_Legende" xml:space="preserve"><value>Unter jedem Balken: die Nummer der Runde und ihr Tempo (bpm). Grau: unterbrochene Runde, nicht in der Kurve.</value></data>
 </root>

@@ -56,6 +56,15 @@
 <p>La partition avance jusqu'à la note suivante et s'arrête dessus. Elle repart dès que tu la joues juste. Une fausse note avant la bonne est comptée dans le bilan : le score reflète les essais, pas seulement la note finalement trouvée.</p>
 <h2>La boucle</h2>
 <p>Active « Boucle » et choisis les mesures. Pour une boucle plus fine : <kbd>Maj</kbd> + clic sur une note de la partition, puis <kbd>Maj</kbd> + clic sur une autre. La boucle marche aussi en mode attente.</p>
+<h2>Les tours de la boucle</h2>
+<p>Chaque passage complet de la boucle, de son début à sa fin, est un <b>tour</b>. Pendant que tu joues, le bandeau du haut affiche le tour en cours et le précédent, par exemple « Tour 7 — 80 % (tour 6 : 70 %) ». Le pourcentage se calcule comme le score de la séance : les notes justes sur les notes jugées, les notes en trop comptées comme des fautes.</p>
+<p>Un tour coupé est gardé mais reste hors de la courbe : retour au début, clic sur la partition, boucle ou tempo changés en cours de tour, pause de plus de 10 secondes. Une courte pause à la touche <kbd>Espace</kbd>, reprise dans les 10 secondes, garde le tour : il continue là où tu l'as laissé.</p>
+<p>En mode attente, un tour est réussi quand chaque note est juste au premier essai : une fausse note avant la bonne reste une faute du tour, même si la partition a fini par repartir.</p>
+<p>À la fin de la séance, le bilan montre les tours en une petite courbe : une barre par tour, son score au-dessus, son numéro et son tempo dessous. Les tours interrompus sont en gris.</p>
+<h2>Accélérer quand c'est réussi</h2>
+<p>L'option « Accélérer quand c'est réussi » est dans les réglages, éteinte au départ. Le tempo monte après <b>2 tours de suite sans aucune faute</b>, jamais tant qu'il reste une faute. La hausse suit ta réussite : plus les 4 derniers tours à ce tempo sont sans faute, plus elle est grande, de 2 à 5 points. Elle s'arrête au tempo du morceau (100 %).</p>
+<p>La hausse est annoncée sur la fin du tour, à l'écran (« La prochaine boucle sera plus rapide : 84 → 88 ») et par une voix au casque (« Plus vite : 88 »). Le tour suivant part au nouveau tempo. Si Windows n'a pas de voix pour la langue de l'appli, un petit signal de deux notes la remplace. La case « Annonce vocale » coupe la voix.</p>
+<p>« Revenir au tempo précédent » annule la dernière hausse. Après <b>3 tours de suite sous 60 %</b>, l'appli redescend d'elle-même au tempo d'avant, jamais sous celui que tu avais choisi. Changer le tempo à la main repart de zéro. Le petit bouton de réglages à côté de l'option change le nombre de tours sans faute, la plus grande hausse et le tempo maximal.</p>
 
       <div class="suite"><a href="/aide/fautes.html">← Lire les fautes</a><a href="/aide/progression.html">Ta progression →</a></div>
     </article>

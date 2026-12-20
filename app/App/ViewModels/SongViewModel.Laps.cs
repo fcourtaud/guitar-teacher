@@ -53,7 +53,7 @@ public partial class SongViewModel
 
     /// <summary>« Revenir au tempo précédent » is possible (the ramp raised the tempo).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(BackTempoText))]
+    [NotifyPropertyChangedFor(nameof(BackTempoText), nameof(CanGoBackTempo))]
     private int? previousTempo;
 
     public bool CanGoBackTempo => PreviousTempo is not null;
@@ -170,8 +170,7 @@ public partial class SongViewModel
         // still being played (its last note just judged), the one after when it already ended.
         int playing = LapTracker.Current?.Number ?? lap.Number;
         applyAtLap = Math.Max(playing, lap.Number) + 1;
-        pendingTempo = change.To;
-        PreviousTempo = Ramp.Previous;
+        pendingTempo = change.To; // « Revenir au tempo précédent » once it is applied
         Announce(change);
     }
 

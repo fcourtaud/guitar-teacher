@@ -61,7 +61,16 @@ PAGES = {
         body='''<h2>Wait mode</h2>
 <p>The score moves on to the next note and stops there. It starts again as soon as you play it right. A wrong note before the right one counts in the summary: the score reflects your attempts, not only the note you finally found.</p>
 <h2>The loop</h2>
-<p>Turn on “Loop” and choose the bars. For a finer loop: <kbd>Shift</kbd> + click on a note of the score, then <kbd>Shift</kbd> + click on another one. The loop also works in wait mode.</p>'''),
+<p>Turn on “Loop” and choose the bars. For a finer loop: <kbd>Shift</kbd> + click on a note of the score, then <kbd>Shift</kbd> + click on another one. The loop also works in wait mode.</p>
+<h2>Laps of the loop</h2>
+<p>Each full pass of the loop, from its start to its end, is a <b>lap</b>. While you play, the top strip shows the lap being played and the one before, for example “Lap 7 — 80% (lap 6: 70%)”. The percentage is worked out like the session score: right notes over judged notes, extra notes counted as mistakes.</p>
+<p>A cut lap is kept but left out of the curve: back to the start, a click on the score, the loop or the tempo changed during the lap, a pause over 10 seconds. A short pause with <kbd>Space</kbd>, resumed within 10 seconds, keeps the lap: it goes on where you left it.</p>
+<p>In wait mode, a lap is right when each note is right at the first try: a wrong note before the right one stays a mistake of the lap, even though the score moved on in the end.</p>
+<p>At the end of the session, the summary shows the laps as a small curve: one bar per lap, its score above, its number and tempo below. Interrupted laps are grey.</p>
+<h2>Speed up when it's right</h2>
+<p>The “Speed up when it's right” option is in the settings, off at first. The tempo goes up after <b>2 laps in a row without a single mistake</b>, never while a mistake remains. The rise follows your success: the more of your last 4 laps at this tempo are faultless, the larger it is, from 2 to 5 points. It stops at the song's tempo (100%).</p>
+<p>The rise is announced near the end of the lap, on screen (“The next loop will be faster: 84 → 88”) and by a voice in the headphones (“Faster: 88”). The next lap starts at the new tempo. If Windows has no voice for the app's language, a short two-note chime replaces it. The “Spoken announcement” box turns the voice off.</p>
+<p>“Back to the previous tempo” cancels the last rise. After <b>3 laps in a row under 60%</b>, the app goes back to the previous tempo by itself, never below the one you chose. Changing the tempo by hand starts over. The small settings button next to the option changes the number of faultless laps, the largest rise and the highest tempo.</p>'''),
     'audio.html': dict(
         title='Setting up the audio' + T, fil='Getting started › Setting up the audio', h1='Setting up the audio',
         chapo='A must on the first start: the app has to hear your guitar and send it back to your headphones. The setting is kept afterwards, and the interface opens again by itself.',
@@ -313,7 +322,10 @@ PAGES = {
         title='Your progress' + T, fil='Playing › Your progress', h1='Your progress',
         chapo='Each session is kept on your PC: score, tempo, duration and the passages that resist.',
         body='''<p>The <b>History</b> screen shows your progress song by song: score and tempo session after session, the passages that keep coming back in the mistakes, and the details of each session. Pauses do not count in the time played.</p>
-<p>This data stays in <code>%APPDATA%\\GuitarTeacher</code>: it is sent nowhere.</p>'''),
+<p>This data stays in <code>%APPDATA%\\GuitarTeacher</code>: it is sent nowhere.</p>
+<h2>Your loops, day after day</h2>
+<p>The laps of each loop are kept with their session. On the History screen, “Your loops” shows, for the loops practised on the song, the mean score of the complete laps day by day, with the number of laps and the tempo, and the change since the first day. The details of each session also give the score of its laps.</p>
+<p>Deleting a song from the library also deletes its laps. The library export does not take them along.</p>'''),
     'son.html': dict(
         title='The guitar sound (Guitar Rig)' + T, fil='Going further › The guitar sound (Guitar Rig)', h1='The guitar sound (Guitar Rig)',
         chapo='With nothing more, you hear the guitar\'s direct sound. Guitar Rig 7 Player, free, adds amp sounds.',

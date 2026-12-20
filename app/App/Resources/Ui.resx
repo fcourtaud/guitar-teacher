@@ -960,4 +960,6 @@
   <data name="Laps_JourBoucleUn" xml:space="preserve"><value>{0} : {1:0} % (1 tour, {3} %)</value></data>
   <data name="Laps_Progression" xml:space="preserve"><value>{0:+0;-0;0} points depuis le premier jour</value></data>
   <data name="Laps_SeanceTours" xml:space="preserve"><value> · tours : {0}</value></data>
+  <data name="Laps_Reglages" xml:space="preserve"><value>Réglages de l'accélération</value></data>
+  <data name="Laps_Legende" xml:space="preserve"><value>Sous chaque barre : le numéro du tour et son tempo (bpm). Gris : tour interrompu, hors de la courbe.</value></data>
 </root>

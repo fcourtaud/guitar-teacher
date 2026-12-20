@@ -128,6 +128,21 @@ public class LoopLapTrackerTests
     }
 
     [Fact]
+    public void ATempoChangedOnceAllTheNotesAreJudged_LeavesTheLapComplete()
+    {
+        var t = Playing();
+        double clock = 0;
+        t.SetTempo(80);
+        Pass(t, ref clock, Right(0), Right(1), Right(2), Right(3));
+        t.SetTempo(85); // between its last note and the jump back
+        t.OnPosition(0.01, true, clock += 0.1);
+        var lap = Assert.Single(t.Laps);
+        Assert.True(lap.Complete);
+        Assert.Equal(80, lap.TempoPercent);
+        Assert.Equal(85, t.Current!.TempoPercent);
+    }
+
+    [Fact]
     public void InWaitMode_ALapIsRightWhenEachNoteIsRightAtTheFirstTry()
     {
         var t = Playing();
@@ -533,6 +548,19 @@ public class AnnouncementTests
         Assert.Equal(22050, rate);
         Assert.Equal([0f, 0.25f], data);
         Assert.Null(Wave.Read([1, 2, 3]));
+    }
+
+    [Fact]
+    public void TheSilenceAroundThePhrase_IsCut()
+    {
+        var data = new float[1000];
+        data[300] = 0.5f;
+        data[600] = -0.4f;
+        var trimmed = Wave.TrimSilence(data, 1000); // 20 samples kept each side
+        Assert.Equal(600 - 300 + 1 + 40, trimmed.Length);
+        Assert.Equal(0.5f, trimmed[20]);
+        var silent = new float[10];
+        Assert.Same(silent, Wave.TrimSilence(silent, 1000));
     }
 
     [Fact]

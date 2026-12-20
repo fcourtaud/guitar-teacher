@@ -960,4 +960,6 @@
   <data name="Laps_JourBoucleUn" xml:space="preserve"><value>{0}: {1:0} % (1 vuelta, {3} %)</value></data>
   <data name="Laps_Progression" xml:space="preserve"><value>{0:+0;-0;0} puntos desde el primer día</value></data>
   <data name="Laps_SeanceTours" xml:space="preserve"><value> · vueltas: {0}</value></data>
+  <data name="Laps_Reglages" xml:space="preserve"><value>Ajustes de la aceleración</value></data>
+  <data name="Laps_Legende" xml:space="preserve"><value>Bajo cada barra: el número de la vuelta y su tempo (bpm). Gris: vuelta interrumpida, fuera de la curva.</value></data>
 </root>

@@ -960,4 +960,6 @@
   <data name="Laps_JourBoucleUn" xml:space="preserve"><value>{0}: {1:0}% (1 lap, {3}%)</value></data>
   <data name="Laps_Progression" xml:space="preserve"><value>{0:+0;-0;0} points since the first day</value></data>
   <data name="Laps_SeanceTours" xml:space="preserve"><value> · laps: {0}</value></data>
+  <data name="Laps_Reglages" xml:space="preserve"><value>Speed-up settings</value></data>
+  <data name="Laps_Legende" xml:space="preserve"><value>Under each bar: the lap number and its tempo (bpm). Grey: an interrupted lap, left out of the curve.</value></data>
 </root>

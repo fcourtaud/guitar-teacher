@@ -38,7 +38,7 @@ public sealed class WindowsAnnouncementVoice : IAnnouncementVoice
                     await reader.LoadAsync((uint)stream.Size);
                     reader.ReadBytes(bytes);
                 }
-                result = Wave.Read(bytes);
+                result = Wave.Read(bytes) is { } wave ? (wave.Rate, Wave.TrimSilence(wave.Data, wave.Rate)) : null;
             }
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
@@ -54,6 +54,18 @@ public sealed class WindowsAnnouncementVoice : IAnnouncementVoice
 /// <summary>Reads the PCM WAV a speech synthesizer gives (16-bit or 32-bit float, any channels) into mono samples.</summary>
 public static class Wave
 {
+    /// <summary>Without the silence the synthesizer puts around the phrase (20 ms kept each side): the voice starts at once.</summary>
+    public static float[] TrimSilence(float[] data, int rate, float threshold = 0.01f)
+    {
+        int first = Array.FindIndex(data, v => Math.Abs(v) > threshold);
+        if (first < 0)
+            return data;
+        int last = Array.FindLastIndex(data, v => Math.Abs(v) > threshold);
+        int margin = rate / 50;
+        int from = Math.Max(0, first - margin), to = Math.Min(data.Length, last + 1 + margin);
+        return data[from..to];
+    }
+
     public static (int Rate, float[] Data)? Read(byte[] wav)
     {
         if (wav.Length < 44 || System.Text.Encoding.ASCII.GetString(wav, 0, 4) != "RIFF" || System.Text.Encoding.ASCII.GetString(wav, 8, 4) != "WAVE")

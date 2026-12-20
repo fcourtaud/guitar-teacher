@@ -135,17 +135,21 @@ public sealed class LoopLapTracker
 
     public void SetWaitMode(bool on)
     {
-        if (on != waitMode && current is { Judged.Count: > 0 })
+        if (on != waitMode && current is { Judged.Count: > 0, Settled: false })
             current.Interrupted = true;
         waitMode = on;
     }
 
-    /// <summary>The tempo changed: a lap that already has judged notes becomes incomplete; one just started takes it.</summary>
+    /// <summary>The tempo changed: a lap that already has judged notes becomes incomplete (unless all are); one just started takes it.</summary>
     public void SetTempo(int percent)
     {
         if (current is not null && percent != current.Tempo)
         {
-            if (current.Judged.Count > 0)
+            if (current.Settled)
+            {
+                // All its notes are judged: the change belongs to the next lap.
+            }
+            else if (current.Judged.Count > 0)
                 current.Interrupted = true;
             else
                 current.Tempo = percent;
