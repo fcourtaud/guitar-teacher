@@ -123,7 +123,7 @@
   <data name="AudioSetupVm_Reecoute" xml:space="preserve"><value>Volviendo a escuchar: {0}</value></data>
   <data name="AudioSetupVm_ReecouteEcouteCasqueEstCoupee" xml:space="preserve"><value>Volviendo a escuchar: {0} («Oírte en los auriculares» está desactivado: no se oye nada)</value></data>
   <data name="AudioSetupVm_SansLuiAppliPeutTe" xml:space="preserve"><value>sin ella, la app puede decirte «retrasada» aunque toques a tiempo.</value></data>
-  <data name="AudioSetupVm_SonsPartitionNonCharges" xml:space="preserve"><value>Sonidos de la partitura no cargados: {0}</value></data>
+  <data name="AudioSetupVm_SonsPartitionNonCharges" xml:space="preserve"><value>Sonidos del acompañamiento no cargados: {0}</value></data>
   <data name="AudioSetupVm_TropFortCaSatureBaisse" xml:space="preserve"><value>Demasiado alto: satura ({0}). Baja la ganancia de la interfaz.</value></data>
   <data name="Audio_0Db" xml:space="preserve"><value>0 dB</value></data>
   <data name="Audio_60Db" xml:space="preserve"><value>−60 dB</value></data>
@@ -162,7 +162,7 @@
   <data name="Audio_FichierRemplaceGuitareUtileVerifier" xml:space="preserve"><value>El archivo sustituye a la guitarra: útil para comprobar la detección con una grabación</value></data>
   <data name="Audio_Frequence" xml:space="preserve"><value>Frecuencia</value></data>
   <data name="Audio_Guitare" xml:space="preserve"><value>GUITARRA</value></data>
-  <data name="Audio_InstrumentPartition" xml:space="preserve"><value>Instrumento de la partitura</value></data>
+  <data name="Audio_InstrumentPartition" xml:space="preserve"><value>Instrumento del acompañamiento</value></data>
   <data name="Audio_InterfaceAudio" xml:space="preserve"><value>Interfaz de audio</value></data>
   <data name="Audio_ModeContributeur" xml:space="preserve"><value>Modo colaborador</value></data>
   <data name="Audio_NiveauCasque" xml:space="preserve"><value>Nivel de los auriculares</value></data>
@@ -175,7 +175,7 @@
   <data name="Audio_OuvreInterfaceAvecCesReglages" xml:space="preserve"><value>Abre la interfaz con estos ajustes</value></data>
   <data name="Audio_OuvrirDossier" xml:space="preserve"><value>Abrir la carpeta</value></data>
   <data name="Audio_OuvrirEditeur" xml:space="preserve"><value>Abrir el editor</value></data>
-  <data name="Audio_PartitionEstAlorsJoueeNotes" xml:space="preserve"><value>La partitura se toca entonces con las notas de FreePats</value></data>
+  <data name="Audio_PartitionEstAlorsJoueeNotes" xml:space="preserve"><value>El acompañamiento se toca entonces con las notas de FreePats</value></data>
   <data name="Audio_PluginVst3Effet" xml:space="preserve"><value>Plugin VST3 del efecto</value></data>
   <data name="Audio_PluginVst3Effet2" xml:space="preserve"><value>El plugin VST3 del efecto</value></data>
   <data name="Audio_Rafraichir" xml:space="preserve"><value>Actualizar</value></data>
@@ -253,7 +253,7 @@
   <data name="Editor_CorrigerBrouillon" xml:space="preserve"><value>Corregir el borrador</value></data>
   <data name="Editor_Defaire" xml:space="preserve"><value>Deshacer</value></data>
   <data name="Editor_DefaitDerniereModificationMainOu" xml:space="preserve"><value>Deshace el último cambio (a mano o de Claude)</value></data>
-  <data name="Editor_EcouterJouerMorceauPuisCocher" xml:space="preserve"><value>Para escucharla: «Tocar esta canción» y luego marca «Oír la partitura» en la pantalla Canción. El texto sigue editable aquí, y «Tocar esta canción» actualiza la biblioteca.</value></data>
+  <data name="Editor_EcouterJouerMorceauPuisCocher" xml:space="preserve"><value>Para escucharla: «Tocar esta canción» y luego «Escuchar la canción» en la pantalla Canción. El texto sigue editable aquí, y «Tocar esta canción» actualiza la biblioteca.</value></data>
   <data name="Editor_Editeur" xml:space="preserve"><value>Editor</value></data>
   <data name="Editor_EnregistrePuisOuvreMorceauDans" xml:space="preserve"><value>Guarda y luego abre la canción en la pantalla «Canción»</value></data>
   <data name="Editor_EnregistreTexteDans" xml:space="preserve"><value>Guarda el texto en {0}</value></data>
@@ -395,15 +395,15 @@
   <data name="ImportVm_TexteChangePendantModificationSaisie" xml:space="preserve"><value>El texto cambió durante la modificación (escritura en el editor): no se aplicó nada, vuelve a leer los compases y reinténtalo.</value></data>
   <data name="ImportVm_TextePrecedentEstGardeDans" xml:space="preserve"><value> El texto anterior se guarda en {0}.</value></data>
   <data name="ImportVm_TranscriptionDejaEnregistreeRechargeeCon" xml:space="preserve"><value>Transcripción guardada recargada ({0}). «Convertir» la rehace (nueva llamada de pago; el texto actual se guarda aparte).</value></data>
-  <data name="InstrumentVm_AucunInstrumentPartitionEstJouee" xml:space="preserve"><value>Ningún instrumento: la partitura se toca con las notas de FreePats.</value></data>
+  <data name="InstrumentVm_AucunInstrumentPartitionEstJouee" xml:space="preserve"><value>Ningún instrumento: el acompañamiento se toca con las notas de FreePats.</value></data>
   <data name="InstrumentVm_ChargeSansSonChoisirSon" xml:space="preserve"><value>{0} cargado, sin sonido: «Elegir el sonido…» para cargar una guitarra.</value></data>
   <data name="InstrumentVm_ChargementSonSon" xml:space="preserve"><value>Cargando {0} y su sonido…</value></data>
   <data name="InstrumentVm_ChoisisSonDansFenetreIl" xml:space="preserve"><value>Elige el sonido en la ventana de {0}; se guardará al cerrarla.</value></data>
   <data name="InstrumentVm_InstrumentNonCharge" xml:space="preserve"><value>Instrumento no cargado: {0}</value></data>
-  <data name="InstrumentVm_JouePartitionAvecSonMemorise" xml:space="preserve"><value>{0} toca la partitura, con el sonido guardado.</value></data>
-  <data name="InstrumentVm_PartitionNotesFreepats" xml:space="preserve"><value>Partitura: notas de FreePats</value></data>
-  <data name="InstrumentVm_PartitionPlugin" xml:space="preserve"><value>Partitura: {0}</value></data>
-  <data name="InstrumentVm_SonMemoriseIlJouePartition" xml:space="preserve"><value>Sonido de {0} guardado; toca la partitura.</value></data>
+  <data name="InstrumentVm_JouePartitionAvecSonMemorise" xml:space="preserve"><value>{0} toca el acompañamiento, con el sonido guardado.</value></data>
+  <data name="InstrumentVm_PartitionNotesFreepats" xml:space="preserve"><value>Acompañamiento: notas de FreePats</value></data>
+  <data name="InstrumentVm_PartitionPlugin" xml:space="preserve"><value>Acompañamiento: {0}</value></data>
+  <data name="InstrumentVm_SonMemoriseIlJouePartition" xml:space="preserve"><value>Sonido de {0} guardado; toca el acompañamiento.</value></data>
   <data name="LibraryViewCs_AjouterMorceauxBibliotheque" xml:space="preserve"><value>Añadir canciones a la biblioteca</value></data>
   <data name="LibraryViewCs_Tablatures" xml:space="preserve"><value>Tablaturas</value></data>
   <data name="LibraryVm_AjoutImpossible" xml:space="preserve"><value>No se pudo añadir: {0}</value></data>
@@ -666,7 +666,7 @@
   <data name="Song_AfficherOuMasquerMancheM" xml:space="preserve"><value>Mostrar u ocultar el mástil (M)</value></data>
   <data name="Song_Annuler" xml:space="preserve"><value>Cancelar</value></data>
   <data name="Song_AppliEntendu" xml:space="preserve"><value>Lo que oyó la app</value></data>
-  <data name="Song_AppliJoueMorceauTempoChoisi" xml:space="preserve"><value>La app toca la canción al tempo elegido, en los auriculares, a través de Guitar Rig si está cargado</value></data>
+  <data name="Song_AppliJoueMorceauTempoChoisi" xml:space="preserve"><value>Mientras tocas, la app toca la canción contigo, al tempo elegido, en los auriculares (a través de Guitar Rig si está cargado)</value></data>
   <data name="Song_Arreter" xml:space="preserve"><value>Detener</value></data>
   <data name="Song_ArreterEnregistrement" xml:space="preserve"><value>Detener la grabación</value></data>
   <data name="Song_BilanSeance" xml:space="preserve"><value>Resumen de la sesión</value></data>
@@ -684,8 +684,8 @@
   <data name="Song_EnregistreTaGuitareBrutePendant2" xml:space="preserve"><value>Graba tu guitarra sin procesar mientras tocas</value></data>
   <data name="Song_Enregistrer" xml:space="preserve"><value>Grabarme</value></data>
   <data name="Song_Ensuite" xml:space="preserve"><value>DESPUÉS</value></data>
-  <data name="Song_EntendrePartition" xml:space="preserve"><value>Oír la partitura</value></data>
-  <data name="Song_EspacePauseMMancheEchap" xml:space="preserve"><value>Espacio: pausa · M: mástil · Esc: salir</value></data>
+  <data name="Song_EntendrePartition" xml:space="preserve"><value>Tocar acompañado: la app toca la canción contigo</value></data>
+  <data name="Song_EspacePauseMMancheEchap" xml:space="preserve"><value>Espacio: pausa · Inicio: volver al principio · M: mástil · Esc: salir</value></data>
   <data name="Song_EvenementsAttendus" xml:space="preserve"><value>Eventos esperados</value></data>
   <data name="Song_Exigeant" xml:space="preserve"><value>Exigente</value></data>
   <data name="Song_Fausses" xml:space="preserve"><value>falsas</value></data>
@@ -717,7 +717,7 @@
   <data name="Song_OuvreAccordeurAccordageMorceau" xml:space="preserve"><value>Abre el afinador con la afinación de esta canción</value></data>
   <data name="Song_OuvreMorceauAfficherSaPartition" xml:space="preserve"><value>Abre una canción para ver su partitura.</value></data>
   <data name="Song_OuvrirMorceau" xml:space="preserve"><value>Abrir una canción…</value></data>
-  <data name="Song_Partition" xml:space="preserve"><value>Partitura</value></data>
+  <data name="Song_Partition" xml:space="preserve"><value>Tocar acompañado</value></data>
   <data name="Song_PartitionNoteNote" xml:space="preserve"><value>La partitura, nota a nota</value></data>
   <data name="Song_Passer" xml:space="preserve"><value>Omitir</value></data>
   <data name="Song_PrecisionDemandee" xml:space="preserve"><value>Precisión exigida</value></data>
@@ -731,7 +731,7 @@
   <data name="Song_RenduTablature" xml:space="preserve"><value>Mostrando la tablatura…</value></data>
   <data name="Song_Reprendre" xml:space="preserve"><value>Por repasar</value></data>
   <data name="Song_RetourDebut" xml:space="preserve"><value>Volver al principio</value></data>
-  <data name="Song_RetourDebutOuDebutBoucle" xml:space="preserve"><value>Volver al principio (o al principio del bucle)</value></data>
+  <data name="Song_RetourDebutOuDebutBoucle" xml:space="preserve"><value>Volver al principio del bucle o de la canción (tecla Inicio)</value></data>
   <data name="Song_RevenirBoucleMesures" xml:space="preserve"><value>Volver a un bucle de compases</value></data>
   <data name="Song_RevenirMesures" xml:space="preserve"><value>Volver a los compases</value></data>
   <data name="Song_Reverifier" xml:space="preserve"><value>Volver a comprobar</value></data>
@@ -743,8 +743,8 @@
   <data name="Song_TerminerSeanceEnregistrerDansHistorique" xml:space="preserve"><value>Terminar la sesión, guardarla en el historial y ver los pasajes que hay que repasar</value></data>
   <data name="Song_TerminerSeanceVoirBilan" xml:space="preserve"><value>Terminar la sesión y ver el resumen</value></data>
   <data name="Song_TravaillerBoucle" xml:space="preserve"><value>Trabajar en bucle</value></data>
-  <data name="Song_VolumeMorceauJoueAppliAvec" xml:space="preserve"><value>Volumen de la canción que toca la app (con un ampli saturado, también regula la saturación)</value></data>
-  <data name="Song_VolumePartition" xml:space="preserve"><value>Volumen de la partitura</value></data>
+  <data name="Song_VolumeMorceauJoueAppliAvec" xml:space="preserve"><value>100 %: tan fuerte como tu guitarra; 0 %: apagado. También para «Escuchar la canción». Con un ampli saturado, también regula la saturación.</value></data>
+  <data name="Song_VolumePartition" xml:space="preserve"><value>Volumen del acompañamiento</value></data>
   <data name="Swatch_Ambre" xml:space="preserve"><value>Ámbar</value></data>
   <data name="Swatch_Bleu" xml:space="preserve"><value>Azul</value></data>
   <data name="Swatch_Cuivre" xml:space="preserve"><value>Cobre</value></data>
@@ -924,4 +924,11 @@
   <data name="Collection_Renomme" xml:space="preserve"><value>Colección renombrada a «{0}».</value></data>
   <data name="Collection_NomPris" xml:space="preserve"><value>Otra colección ya se llama «{0}».</value></data>
   <data name="Collection_Supprime" xml:space="preserve"><value>La colección «{0}» se ha eliminado; sus canciones siguen en la biblioteca.</value></data>
+  <data name="Listen_Ecouter" xml:space="preserve"><value>Escuchar la canción</value></data>
+  <data name="Listen_Arreter" xml:space="preserve"><value>Dejar de escuchar</value></data>
+  <data name="Listen_AvecMetronome" xml:space="preserve"><value>con metrónomo</value></data>
+  <data name="Listen_Infobulle" xml:space="preserve"><value>La app toca la canción tal como debe tocarse, desde donde estás hasta el final, al tempo elegido. No se evalúa nada. Espacio: pausa.</value></data>
+  <data name="Listen_Question" xml:space="preserve"><value>Ya has tocado parte de la sesión. Empezar de cero pone a cero la puntuación y los contadores; lo tocado queda en tu historial. Si no, simplemente vuelves al principio y la sesión continúa.</value></data>
+  <data name="Listen_RecommencerZero" xml:space="preserve"><value>Empezar de cero</value></data>
+  <data name="Listen_GarderStatistiques" xml:space="preserve"><value>Conservar las estadísticas</value></data>
 </root>

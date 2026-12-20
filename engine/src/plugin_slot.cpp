@@ -62,7 +62,7 @@ bool PluginSlot::process (const float* guitar, float* const* outputs, int numOut
             juce::FloatVectorOperations::copy (outputs[ch], block.getReadPointer (ch % effectOutputs), numSamples);
     return true;
 }
-bool PluginSlot::render (juce::MidiBuffer& notes, float* const* outputs, int numOutputs, int numSamples) noexcept
+bool PluginSlot::render (juce::MidiBuffer& notes, float* const* outputs, int numOutputs, int numSamples, float gain) noexcept
 {
     auto* processor = active.load (std::memory_order_acquire);
     if (processor == nullptr || numSamples > buffer.getNumSamples())
@@ -75,7 +75,7 @@ bool PluginSlot::render (juce::MidiBuffer& notes, float* const* outputs, int num
     const int instrumentOutputs = juce::jmax (1, processor->getTotalNumOutputChannels());
     for (int ch = 0; ch < numOutputs; ++ch)
         if (outputs[ch] != nullptr)
-            juce::FloatVectorOperations::add (outputs[ch], block.getReadPointer (ch % instrumentOutputs), numSamples);
+            juce::FloatVectorOperations::addWithMultiply (outputs[ch], block.getReadPointer (ch % instrumentOutputs), gain, numSamples);
     return true;
 }
 } // namespace gt

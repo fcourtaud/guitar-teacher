@@ -142,8 +142,20 @@ void AudioCallback::audioDeviceIOCallbackWithContext (const float* const* inputs
     const double blockStartTime = (double) samplesProcessed.load (std::memory_order_relaxed) / rate;
     const auto processed = samplesProcessed.fetch_add (numSamples, std::memory_order_relaxed) + numSamples;
     blockEndTime = (double) processed / rate;
+    // Commands first (a Seek, then Play), then the evaluator opens the notes from the position they
+    // gave, and only then the wait-mode barrier is set and the song moves (lot 26: before, the
+    // barrier of the old position let the song run past the first note of the new one).
+    const bool commanded = transport.applyCommands();
+    for (int i = 0; i < transport.appliedCount(); ++i)
+        if (const auto c = transport.appliedCommand (i).command; c == Transport::Command::Play || c == Transport::Command::Seek)
+            evaluator.transportStarted();
+    if (std::abs (transport.position() - lastBlockEndPosition) > 1e-6)
+        evaluator.restartFrom (transport.position(), transport.tempoRatio());
+    else
+        evaluator.followList (transport.position(), transport.tempoRatio()); // a song loaded since
     transport.setBarrier (evaluator.barrier());
-    const bool transportChanged = transport.advance (numSamples / rate);
+    transport.setWrapToLoopStart (evaluator.isWaitMode());
+    const bool transportChanged = transport.move (numSamples / rate) || commanded;
 
     // Lot 17: each command applied, at this block's start, so a session can be replayed exactly.
     for (int i = 0; i < transport.appliedCount(); ++i)
@@ -159,10 +171,8 @@ void AudioCallback::audioDeviceIOCallbackWithContext (const float* const* inputs
         events.push (event); // as is: no song position stamped on it
     }
 
-    // A seek or a loop wrap opens the expected events again from the new position.
-    if (std::abs (transport.blockStartPosition() - lastBlockEndPosition) > 1e-6)
-        evaluator.restartFrom (transport.blockStartPosition(), transport.tempoRatio());
-    else if (transport.wrappedInLastBlock())
+    // A loop wrap opens the expected events again from the loop start (a seek did it above).
+    if (transport.wrappedInLastBlock())
         evaluator.restartFrom (transport.getLoopStart(), transport.tempoRatio());
     lastBlockEndPosition = transport.position();
 
@@ -223,7 +233,9 @@ void AudioCallback::audioDeviceIOCallbackWithContext (const float* const* inputs
                        transport.tempoRatio(), transport.isPlaying(), transport.wrappedInLastBlock(),
                        transport.getLoopStart(), transport.getLoopEnd());
     // The instrument plays the guide's notes (MIDI), on every block: its notes ring on.
-    instrumentSlot.render (guide.midiBlock(), outputs, numOutputs, numSamples);
+    // Its level follows the guide's volume (lot 26), relative to the instrument's own: no reference
+    // ties a sampled instrument to the player's guitar.
+    instrumentSlot.render (guide.midiBlock(), outputs, numOutputs, numSamples, guide.isEnabled() ? guide.getGain() : 0.0f);
     if (numOutputs > 0)
         outputMeter.process (outputs[0], numSamples);
 
@@ -276,6 +288,9 @@ void AudioCallback::QueueSink::emit (const GtEvent& event) noexcept
     stamped.position_s = owner.transport.positionSecondsAgo (owner.blockEndTime - event.time_s + latency);
     stamped.tempo_ratio = (float) owner.transport.tempoRatio();
     owner.events.push (stamped);
+    // The player's attack level, for the guide's (lot 26), whenever a note is picked (tuning check included).
+    if (stamped.type == GT_EVENT_NOTE_ON && (stamped.flags & GT_NOTE_LEGATO) == 0)
+        owner.guide.observeAttack (stamped.level);
     if (stamped.type == GT_EVENT_NOTE_ON && owner.transport.isPlaying())
         owner.evaluator.onNoteOn (stamped, *this);
     if (stamped.type == GT_EVENT_ONSET && owner.transport.isPlaying())

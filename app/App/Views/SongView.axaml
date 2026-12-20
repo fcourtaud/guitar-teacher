@@ -238,6 +238,10 @@
                     </StackPanel>
                 </Button>
                 <Button Classes="ghost" Content="{x:Static r:Ui.Song_Manche}" Command="{Binding ToggleFretboardCommand}" ToolTip.Tip="{x:Static r:Ui.Song_AfficherOuMasquerMancheM}"/>
+                <Button Classes="ghost carre" Command="{Binding RewindCommand}" Width="40" Height="40"
+                        ToolTip.Tip="{x:Static r:Ui.Song_RetourDebutOuDebutBoucle}" AutomationProperties.Name="{x:Static r:Ui.Song_RetourDebut}">
+                    <Path Classes="icone" Data="{StaticResource IconDebut}" Width="16" Height="16"/>
+                </Button>
                 <Button Classes="principal rond" Command="{Binding PlayPauseCommand}" ToolTip.Tip="{x:Static r:Ui.Song_LecturePauseEspace}"
                         AutomationProperties.Name="{Binding PlayWord}">
                     <Panel>
@@ -417,10 +421,6 @@
                                     <TextBlock Text="{x:Static r:Ui.Song_Metronome}"/>
                                     <ToggleSwitch Grid.Column="1" Classes="interrupteur" IsChecked="{Binding MetronomeOn}" AutomationProperties.Name="{x:Static r:Ui.Song_Metronome}"/>
                                 </Grid>
-                                <Grid Classes="ligne-option" ColumnDefinitions="*,Auto" ToolTip.Tip="{x:Static r:Ui.Song_AppliJoueMorceauTempoChoisi}">
-                                    <TextBlock Text="{x:Static r:Ui.Song_Partition}"/>
-                                    <ToggleSwitch Grid.Column="1" Classes="interrupteur" IsChecked="{Binding GuideOn}" AutomationProperties.Name="{x:Static r:Ui.Song_EntendrePartition}"/>
-                                </Grid>
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <Grid Classes="ligne-option" ColumnDefinitions="*,Auto"
@@ -463,12 +463,28 @@
                                 </Button>
                             </StackPanel>
                         </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding GuideOn}"
+                        <!-- Lot 26: « Jouer accompagné » on a whole line (its name is longer than the others). -->
+                        <Grid Classes="ligne-option" ColumnDefinitions="*,Auto" ToolTip.Tip="{x:Static r:Ui.Song_AppliJoueMorceauTempoChoisi}">
+                            <TextBlock Text="{x:Static r:Ui.Song_Partition}"/>
+                            <ToggleSwitch Grid.Column="1" Classes="interrupteur" IsChecked="{Binding GuideOn}" AutomationProperties.Name="{x:Static r:Ui.Song_EntendrePartition}"/>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="8"
                                     ToolTip.Tip="{x:Static r:Ui.Song_VolumeMorceauJoueAppliAvec}">
                             <TextBlock Classes="meta" Text="{x:Static r:Ui.Song_VolumePartition}" VerticalAlignment="Center"/>
-                            <Slider Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Width="120"
+                            <Slider Minimum="0" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" Width="104"
                                     Value="{Binding GuideVolume}" VerticalAlignment="Center" AutomationProperties.Name="{x:Static r:Ui.Song_VolumePartition}"/>
                             <TextBlock Classes="mono meta" Text="{Binding GuideVolume, StringFormat='{}{0} %'}" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <!-- Lot 26: the song as it must be played, nothing judged. -->
+                        <StackPanel Orientation="Horizontal" Spacing="12" ToolTip.Tip="{x:Static r:Ui.Listen_Infobulle}">
+                            <Button Classes="ghost" Command="{Binding ToggleListenCommand}" AutomationProperties.Name="{Binding ListenButtonText}">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Path Classes="icone plein" Data="{StaticResource IconLecture}" Width="12" Height="12" IsVisible="{Binding !IsListening}" VerticalAlignment="Center"/>
+                                    <Path Classes="icone plein" Data="{StaticResource IconStop}" Width="11" Height="11" IsVisible="{Binding IsListening}" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding ListenButtonText}"/>
+                                </StackPanel>
+                            </Button>
+                            <CheckBox Content="{x:Static r:Ui.Listen_AvecMetronome}" IsChecked="{Binding ListenWithMetronome}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>
@@ -607,6 +623,22 @@
                     </Border>
                 </StackPanel>
             </DockPanel>
+        </Border>
+    </Border>
+
+    <!-- Lot 26: « Revenir au début » with statistics in the session. -->
+    <Border IsVisible="{Binding IsAskingRestart}" Background="#B30A0806">
+        <Border Background="{StaticResource GtCarte}" CornerRadius="20" Width="520" BorderBrush="{StaticResource GtDividerFort}" BorderThickness="1"
+                HorizontalAlignment="Center" VerticalAlignment="Center" BoxShadow="0 16 48 0 #99000000" Padding="24,18">
+            <StackPanel Spacing="14">
+                <TextBlock Text="{x:Static r:Ui.Song_RetourDebut}" FontFamily="{StaticResource GtFontDisplay}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource GtTitle}"/>
+                <TextBlock Text="{x:Static r:Ui.Listen_Question}" TextWrapping="Wrap"/>
+                <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right">
+                    <Button Classes="ghost" Content="{x:Static r:Ui.Song_Annuler}" Command="{Binding CancelRestartCommand}"/>
+                    <Button Classes="ghost" Content="{x:Static r:Ui.Listen_GarderStatistiques}" Command="{Binding RestartKeepingStatisticsCommand}"/>
+                    <Button Classes="principal" Content="{x:Static r:Ui.Listen_RecommencerZero}" Command="{Binding RestartFromZeroCommand}"/>
+                </StackPanel>
+            </StackPanel>
         </Border>
     </Border>
     </Panel>

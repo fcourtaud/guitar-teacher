@@ -112,6 +112,7 @@ public class StageScreenTests
             vm.OnEngineEvent(Evaluation(vm.Song!.Events[i].Id, GtResult.Correct));
         Assert.Equal(3, vm.RecentVerdicts.Count);
         vm.RewindCommand.Execute(null);
+        vm.RestartFromZeroCommand.Execute(null);
         Assert.Empty(vm.RecentVerdicts);
         Assert.False(vm.HasResults);
     }

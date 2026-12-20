@@ -22,6 +22,7 @@ public class PracticeSettingsTests
             song.GuideOn = true;
             song.GuideVolume = 35;
             song.ShowFretboard = false;
+            song.ListenWithMetronome = true;
 
             var next = new SongViewModel { PracticeStore = new SettingsStore(path) };
             Assert.Equal(70, next.TempoPercent);
@@ -32,6 +33,7 @@ public class PracticeSettingsTests
             Assert.True(next.GuideOn);
             Assert.Equal(35, next.GuideVolume);
             Assert.False(next.ShowFretboard);
+            Assert.True(next.ListenWithMetronome);
             Assert.Equal("standard", new SettingsStore(path).Load().Tuner.Tuning); // the rest of the settings untouched
         }
         finally

@@ -31,11 +31,14 @@ public:
         double time;      // song seconds
         double duration;  // song seconds
         int midi;
+        // Lot 26: a chord of n strings is as loud as one note picked (1 / sqrt n each, set by strum):
+        // the player's attack level, the reference, is that of the whole chord.
+        float weight = 1.0f;
     };
 
     static constexpr int voiceCount = 24;
 
-    // A recorded note: mono, its peak at 1, starting at the attack.
+    // A recorded note: mono, its attack level at 1 (attackRms), starting at the attack.
     struct Sample
     {
         int midi = 0;
@@ -58,8 +61,22 @@ public:
     // Control thread, same hand-over rule as setNotes. Sorted or not; nullptr: synthesized strings only.
     void setSamples (const Sample* samples, int count) noexcept;
     void setEnabled (bool on) noexcept { enabled.store (on); }
+    // Lot 26: the gain is relative to the player's own guitar: at 1 the guide's notes have the
+    // attack level of the notes the player picks (observeAttack), at 0 it is silent.
     void setGain (float newGain) noexcept { gain.store (newGain); }
+    // Audio thread: the attack level (linear RMS over 16 ms, the NoteOn level) of a note the player
+    // picked. The guide follows it (smoothed in dB); before any, a typical guitar level.
+    void observeAttack (float rms) noexcept;
+    float referenceLevel() const noexcept { return reference; }
+    // Attack level of a synthesized string, its line at 0.7 of full scale (measured from E1 to C7: this
+    // value within 3 dB, see the guide tests). Recorded notes are brought to an attack level of 1.
+    static constexpr float synthAttackRms = 0.224f;
+    static constexpr float defaultReference = 0.1f; // -20 dBFS: a guitar on an interface's instrument input
+    // A recorded note's attack level (largest 16 ms RMS of its first 100 ms): recorded notes are
+    // brought to 1 by the engine before setSamples.
+    static float attackRms (const float* data, int length, double sampleRate) noexcept;
     bool isEnabled() const noexcept { return enabled.load(); }
+    float getGain() const noexcept { return gain.load (std::memory_order_relaxed); }
     // Control thread: the notes go to an instrument as MIDI (on), or to the guide's own voices.
     void setMidiOutput (bool on) noexcept { midiOutput.store (on); }
     bool hasMidiOutput() const noexcept { return midiOutput.load(); }
@@ -115,6 +132,9 @@ private:
     float sampleRelease = 0.9996f; // per sample once a recorded note ends: about 60 ms
     std::atomic<bool> enabled { false };
     std::atomic<float> gain { 0.6f };
+    float reference = defaultReference; // audio thread
+    float fade = 1.0f; // audio thread: 1, or falling to 0 once switched off
+    bool heardAttack = false;
 
     // MIDI to an instrument: the block's events, and the notes waiting for their note-off.
     struct Held

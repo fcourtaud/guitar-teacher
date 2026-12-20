@@ -52,6 +52,13 @@ public:
 
     // Audio thread.
     void restartFrom (double position, double tempoRatio) noexcept; // after a seek or a loop wrap
+    // A list loaded since the last restart: opened from this position (audio thread, before the barrier).
+    void followList (double position, double tempoRatio) noexcept;
+    bool isWaitMode() const noexcept { return waitMode.load(); }
+    // Play or a seek (lot 26): the player has done nothing yet. Until an attack, the waited note is
+    // never found on the spectrum alone (strings still ringing from the tuning check beat, and their
+    // partials looked like the note played again).
+    void transportStarted() noexcept;
     void onNoteOn (const GtEvent& note, EventSink& sink) noexcept;
     void onOnset (const GtEvent& onset, EventSink& sink) noexcept;
     // Runs the chord analyses whose window is complete.
@@ -125,6 +132,7 @@ private:
 
     // The waited note's band (see bandHop): the last 400 ms.
     void trackWaitedBand (EventSink& sink) noexcept;
+    bool playerActed = false; // an attack since the last Play or seek (audio thread)
     static constexpr int bandHistory = 40;
     float bandDb[bandHistory] {};
     // Same hops: the waited note's 2nd partial, the octave below's fundamental and 3rd partial.

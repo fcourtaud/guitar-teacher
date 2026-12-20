@@ -20,7 +20,16 @@ public:
 
     // Audio thread: applies pending commands, then advances by `seconds` of real time.
     // Returns true when the state changed in a way the UI must hear about at once (command, loop wrap).
-    bool advance (double seconds) noexcept;
+    bool advance (double seconds) noexcept
+    {
+        const bool commanded = applyCommands();
+        const bool moved = move (seconds);
+        return commanded || moved;
+    }
+    // The same in two steps, so the wait-mode barrier can be set between them from the position
+    // the commands gave (lot 26: a Seek then Play in one block waited on the old position's note).
+    bool applyCommands() noexcept;
+    bool move (double seconds) noexcept;
 
     double position() const noexcept { return currentPosition; }
     // Position before the last advance(), and whether the A-B loop jumped back during it.
@@ -46,6 +55,9 @@ public:
 
     // Wait mode: the song does not move past this position (+infinity: no barrier).
     void setBarrier (double position) noexcept { barrier = position; }
+    // Wait mode (lot 26): a loop wrap lands exactly on the loop start, where the loop's first note is
+    // waited on, instead of a fraction of a block past it (where the guide played it unasked).
+    void setWrapToLoopStart (bool on) noexcept { wrapToLoopStart = on; }
     bool isHeld() const noexcept { return held; }
 
     // Thread-safe snapshot for state queries from the control thread.
@@ -62,7 +74,7 @@ private:
     Applied appliedList[maxApplied] {};
     int applied = 0;
     double currentPosition = 0.0, startPosition = 0.0, ratio = 1.0, loopStart = 0.0, loopEnd = 0.0;
-    bool wrapped = false, held = false;
+    bool wrapped = false, held = false, wrapToLoopStart = false;
     double barrier = 1e300;
     bool playing = false;
     std::atomic<double> published { 0.0 };

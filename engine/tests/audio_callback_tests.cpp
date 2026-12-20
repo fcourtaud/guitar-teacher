@@ -1,8 +1,13 @@
 #include "audio_callback.h"
+#include "guide.h"
+#include "wav_io.h"
 
 #include <catch2/catch_approx.hpp>
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
+#include <cmath>
+#include <filesystem>
 #include <vector>
 
 namespace
@@ -209,4 +214,60 @@ TEST_CASE("Each transport command applied gives a Transport event at its block's
     while (h.events.pop (&e, 1) == 1)
         more = more || e.type == GT_EVENT_TRANSPORT;
     CHECK_FALSE(more);
+}
+
+TEST_CASE("The guide's reference is the attack level of the notes the player picks", "[callback][guide][level]")
+{
+    // Lot 26: a real take (raw guitar). The guide at 100 % is as loud as these attacks.
+    gt::EngineEventQueue queue;
+    gt::AudioCallback callback (queue);
+    callback.prepare (48000.0);
+    const auto audio = gt::wav::read (std::filesystem::path (GT_TEST_AUDIO_DIR) / "real" / "accord-re-repete.wav");
+    std::vector<float> out (128);
+    std::vector<GtEvent> batch (1024);
+    double sumDb = 0.0;
+    int notes = 0;
+    for (size_t at = 0; at + 128 <= audio.samples.size(); at += 128)
+    {
+        const float* in[] { audio.samples.data() + at };
+        float* outs[] { out.data() };
+        callback.audioDeviceIOCallbackWithContext (in, 1, outs, 1, 128, {});
+        const int n = queue.pop (batch.data(), (int) batch.size());
+        for (int i = 0; i < n; ++i)
+            if (batch[(size_t) i].type == GT_EVENT_NOTE_ON && (batch[(size_t) i].flags & GT_NOTE_LEGATO) == 0)
+            {
+                sumDb += 20.0 * std::log10 (batch[(size_t) i].level);
+                ++notes;
+            }
+    }
+    REQUIRE(notes >= 10);
+    const double reference = 20.0 * std::log10 (callback.getGuide().referenceLevel());
+    CHECK(std::abs (reference - sumDb / notes) < 3.0);
+
+    // The same chord (open D) played by the guide at 100 %: as loud as the player's, and no clipping.
+    gt::Guide guide;
+    guide.prepare (48000.0);
+    guide.observeAttack (callback.getGuide().referenceLevel());
+    std::vector<gt::Guide::Note> chord { { 0.1, 1.5, 50 }, { 0.1, 1.5, 57 }, { 0.1, 1.5, 62 }, { 0.1, 1.5, 66 } };
+    gt::Guide::strum (chord, 0.009);
+    guide.setNotes (chord.data(), (int) chord.size());
+    guide.setEnabled (true);
+    guide.setGain (1.0f);
+    std::vector<float> played;
+    std::vector<float> block (128);
+    for (double t = 0.0; t < 0.6; t += 128 / 48000.0)
+    {
+        std::fill (block.begin(), block.end(), 0.0f);
+        float* outs[] { block.data() };
+        guide.process (outs, 1, 128, t, t + 128 / 48000.0, 1.0, true, false, 0.0, 0.0);
+        played.insert (played.end(), block.begin(), block.end());
+    }
+    const auto from = (size_t) (0.1 * 48000.0);
+    const double guideDb = 20.0 * std::log10 (gt::Guide::attackRms (played.data() + from, (int) (played.size() - from), 48000.0));
+    INFO("player " << sumDb / notes << " dB, guide " << guideDb << " dB");
+    CHECK(std::abs (guideDb - sumDb / notes) < 3.0);
+    float peak = 0.0f;
+    for (float v : played)
+        peak = std::max (peak, std::abs (v));
+    CHECK(peak < 1.0f);
 }

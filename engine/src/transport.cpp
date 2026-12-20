@@ -10,7 +10,7 @@ bool Transport::send (Command command, double a, double b) noexcept
     return commands.push ({ command, a, b });
 }
 
-bool Transport::advance (double seconds) noexcept
+bool Transport::applyCommands() noexcept
 {
     bool changed = false;
     applied = 0;
@@ -35,6 +35,14 @@ bool Transport::advance (double seconds) noexcept
     }
 
     startPosition = currentPosition;
+    published.store (currentPosition, std::memory_order_release);
+    return changed;
+}
+
+bool Transport::move (double seconds) noexcept
+{
+    bool changed = false;
+    startPosition = currentPosition;
     wrapped = false;
     const bool wasHeld = held;
     held = false;
@@ -51,7 +59,7 @@ bool Transport::advance (double seconds) noexcept
         const bool looping = loopEnd > loopStart;
         if (looping && currentPosition >= loopEnd)
         {
-            currentPosition = loopStart + std::fmod (currentPosition - loopEnd, loopEnd - loopStart);
+            currentPosition = wrapToLoopStart ? loopStart : loopStart + std::fmod (currentPosition - loopEnd, loopEnd - loopStart);
             wrapped = true;
             changed = true;
         }

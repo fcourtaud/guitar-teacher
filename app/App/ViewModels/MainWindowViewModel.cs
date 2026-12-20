@@ -144,6 +144,8 @@ public partial class MainWindowViewModel : ViewModelBase
         // Full screen belongs to the song: leaving it leaves full screen.
         if (value != 0)
             Song.IsFullScreen = false;
+        // Lot 26: a song runs on its screen only; elsewhere it pauses and sleep is allowed again.
+        Song.OnSongScreenShown(value == 0);
     }
 
     /// <summary>Parameterless constructor for the XAML previewer.</summary>

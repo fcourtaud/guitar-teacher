@@ -46,7 +46,8 @@ public partial class MainWindow : Window
         }
     }
 
-    // Space, M and Escape only act in full screen: elsewhere they belong to the focused control.
+    // Space and Home act on the song screen while a song runs or waits to go on (lot 26), M and Escape in
+    // full screen; never while typing in a text box (Home and Space belong to it then).
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.F1 && viewModel is not null)
@@ -63,6 +64,23 @@ public partial class MainWindow : Window
             e.Handled = true;
             return;
         }
+        if (!viewModel.IsSongScreen || IsTyping())
+            return;
+        switch (e.Key)
+        {
+            case Key.Space when e.KeyModifiers == KeyModifiers.None:
+                // Handled here, in the tunnel: a focused button does not get it as a click as well.
+                e.Handled = song.HandleSpace();
+                return;
+            case Key.Home when e.KeyModifiers == KeyModifiers.None && song.HasSong:
+                song.RequestRestart();
+                e.Handled = true;
+                return;
+            case Key.Escape when song.IsAskingRestart:
+                song.CancelRestartCommand.Execute(null);
+                e.Handled = true;
+                return;
+        }
         if (!song.IsFullScreen)
             return;
         switch (e.Key)
@@ -71,15 +89,13 @@ public partial class MainWindow : Window
                 song.IsFullScreen = false;
                 e.Handled = true;
                 break;
-            case Key.Space:
-                if (song.PlayPauseCommand.CanExecute(null))
-                    song.PlayPauseCommand.Execute(null);
-                e.Handled = true;
-                break;
             case Key.M:
                 song.ShowFretboard = !song.ShowFretboard;
                 e.Handled = true;
                 break;
         }
     }
+
+    /// <summary>The keyboard focus is in a field that takes text (a text box, a number box).</summary>
+    private bool IsTyping() => FocusManager?.GetFocusedElement() is TextBox;
 }

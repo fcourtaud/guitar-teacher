@@ -31,6 +31,39 @@ void Guide::prepare (double rate)
     heldCount = 0;
 }
 
+void Guide::observeAttack (float rms) noexcept
+{
+    if (! (rms > 1.0e-4f) || rms > 2.0f)
+        return; // below -80 dBFS: not a note anyone heard
+    if (! heardAttack)
+    {
+        reference = rms;
+        heardAttack = true;
+        return;
+    }
+    // Smoothed in dB: one loud or soft note moves it a little, a session's playing sets it.
+    const float db = 20.0f * std::log10 (reference) + 0.1f * (20.0f * std::log10 (rms) - 20.0f * std::log10 (reference));
+    reference = std::pow (10.0f, db / 20.0f);
+}
+
+float Guide::attackRms (const float* data, int length, double sampleRate) noexcept
+{
+    const int window = std::max (1, (int) (0.016 * sampleRate));
+    const int span = std::min (length, (int) (0.1 * sampleRate) + window);
+    double power = 0.0, best = 0.0;
+    for (int i = 0; i < span; ++i)
+    {
+        power += (double) data[i] * data[i];
+        if (i >= window)
+            power -= (double) data[i - window] * data[i - window];
+        if (i >= window - 1)
+            best = std::max (best, power / window);
+    }
+    if (span < window)
+        best = power / std::max (1, span);
+    return (float) std::sqrt (std::max (best, 0.0));
+}
+
 void Guide::setSamples (const Sample* newSamples, int count) noexcept
 {
     samples.store (nullptr, std::memory_order_release);
@@ -58,7 +91,7 @@ bool Guide::startSample (Voice& voice, const Note& note) noexcept
     voice.readPosition = 0.0;
     voice.step = best->rate / sampleRate * std::pow (2.0, (note.midi - best->midi) / 12.0);
     voice.envelope = 1.0f;
-    voice.velocity = 0.85f + 0.15f * (0.5f + 0.5f * noise());
+    voice.velocity = note.weight * (0.85f + 0.15f * (0.5f + 0.5f * noise()));
     return true;
 }
 
@@ -71,6 +104,8 @@ void Guide::strum (std::vector<Note>& notes, double perString)
         size_t end = first + 1;
         while (end < notes.size() && notes[end].time - notes[first].time < 1.0e-4)
             ++end;
+        for (size_t k = first; k < end; ++k)
+            notes[k].weight = 1.0f / std::sqrt ((float) (end - first));
         if (end - first > 1)
         {
             std::sort (notes.begin() + (std::ptrdiff_t) first, notes.begin() + (std::ptrdiff_t) end,
@@ -180,7 +215,7 @@ void Guide::start (const Note& note, int offset, double tempoRatio) noexcept
         peak = std::max (peak, std::abs (line[i]));
     const float velocity = 0.85f + 0.15f * (0.5f + 0.5f * noise());
     for (int i = 0; i < length; ++i)
-        line[i] *= 0.7f * velocity / peak;
+        line[i] *= 0.7f * note.weight * velocity / peak;
     voice->samplesLeft = std::max ((int64_t) (0.05 * sampleRate), (int64_t) (note.duration / tempoRatio * sampleRate));
     voice->delay = offset;
     voice->level = 1.0f;
@@ -271,8 +306,8 @@ void Guide::process (float* const* outputs, int numOutputs, int numSamples, doub
         seenNotes = list;
         nextNote = firstNoteAtOrAfter (positionStart);
     }
-    if (wasPlaying && ! playing)
-        releaseAll();
+    if ((wasPlaying && ! playing) || ! enabled.load (std::memory_order_relaxed))
+        releaseAll(); // stopped, or switched off: what rings is damped within tens of milliseconds
     wasPlaying = playing;
 
     if (playing && tempoRatio > 0.0)
@@ -304,7 +339,16 @@ void Guide::process (float* const* outputs, int numOutputs, int numSamples, doub
     // The strings: each one is a delay line fed back through a low-pass (the string's loss of
     // high frequencies) and an allpass (exact tuning). Heard through a pickup: the difference of
     // two points of the loop, then the pickup's own roll-off and a DC blocker.
-    const float g = 0.25f * gain.load (std::memory_order_relaxed);
+    // Relative to the player's guitar (lot 26): a gain of 1 gives the guide's notes the attack level of
+    // the notes the player picks. Recorded notes come at an attack level of 1, the strings at synthAttackRms.
+    const float target = gain.load (std::memory_order_relaxed) * reference;
+    const float sampleGain = target;
+    const float g = target / synthAttackRms;
+    // Switched off (0 %): what rings fades out within 10 ms, then the voices stop (a real silence).
+    const float fadeFrom = fade;
+    const float fadeTo = enabled.load (std::memory_order_relaxed) ? 1.0f
+                         : std::max (0.0f, fade - (float) (numSamples / (0.01 * sampleRate)));
+    const float fadeStep = (fadeTo - fadeFrom) / (float) std::max (1, numSamples);
     for (auto& v : voices)
     {
         if (! v.active)
@@ -331,7 +375,7 @@ void Guide::process (float* const* outputs, int numOutputs, int numSamples, doub
                     --v.samplesLeft;
                 else
                     v.envelope *= sampleRelease;
-                const float sample = g * v.velocity * v.envelope * out;
+                const float sample = sampleGain * v.velocity * v.envelope * out * (fadeFrom + fadeStep * (float) i);
                 for (int ch = 0; ch < numOutputs; ++ch)
                     if (outputs[ch] != nullptr)
                         outputs[ch][i] += sample;
@@ -370,7 +414,7 @@ void Guide::process (float* const* outputs, int numOutputs, int numSamples, doub
             const float blocked = v.toneState - v.dcIn + 0.995f * v.dcOut;
             v.dcIn = v.toneState;
             v.dcOut = blocked;
-            const float sample = g * blocked;
+            const float sample = g * blocked * (fadeFrom + fadeStep * (float) i);
             for (int ch = 0; ch < numOutputs; ++ch)
                 if (outputs[ch] != nullptr)
                     outputs[ch][i] += sample;
@@ -381,5 +425,12 @@ void Guide::process (float* const* outputs, int numOutputs, int numSamples, doub
         if (peak < silence)
             v.active = false;
     }
+    fade = fadeTo;
+    if (fade <= 0.0f)
+        for (auto& v : voices)
+        {
+            v.active = false;
+            v.sample = nullptr;
+        }
 }
 } // namespace gt
