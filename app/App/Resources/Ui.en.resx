@@ -869,6 +869,8 @@
   <data name="Tags_Libelle" xml:space="preserve"><value>Tags</value></data>
   <data name="Tags_Tout" xml:space="preserve"><value>All</value></data>
   <data name="Tags_ToutTip" xml:space="preserve"><value>Show the songs of every tag</value></data>
+  <data name="Tags_SansEtiquette" xml:space="preserve"><value>Untagged</value></data>
+  <data name="Tags_SansEtiquetteTip" xml:space="preserve"><value>Show only the songs without any tag</value></data>
   <data name="Tags_ChipTip" xml:space="preserve"><value>Show only the songs with this tag (several: they must have them all)</value></data>
   <data name="Tags_Gerer" xml:space="preserve"><value>Manage…</value></data>
   <data name="Tags_GererTip" xml:space="preserve"><value>Rename or delete tags and collections</value></data>

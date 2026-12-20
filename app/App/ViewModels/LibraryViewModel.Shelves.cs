@@ -82,7 +82,18 @@ public partial class LibraryViewModel
     public bool ShowsSecondRow => HasTagChips || IsCollectionShown;
 
     /// <summary>No tag chosen: the « Tout » chip is lit.</summary>
-    public bool NoTagChosen => chosenTags.Count == 0;
+    public bool NoTagChosen => chosenTags.Count == 0 && !untaggedOnly;
+
+    // Only the songs without any tag: the « Sans étiquette » chip, never together with tags chosen.
+    private bool untaggedOnly;
+
+    /// <summary>The « Sans étiquette » chip is lit.</summary>
+    public bool UntaggedChosen => untaggedOnly;
+
+    /// <summary>How many songs in scope have no tag (the « Sans étiquette » chip shows when some do, or when chosen).</summary>
+    [ObservableProperty] private int untaggedCount;
+
+    [ObservableProperty] private bool hasUntaggedChip;
 
     public ObservableCollection<CollectionChoice> CollectionChoices { get; } = [];
 
@@ -170,7 +181,8 @@ public partial class LibraryViewModel
     }
 
     private bool HasChosenTags(LibrarySong song) =>
-        chosenTags.Count == 0 || chosenTags.All(k => song.Tags.Any(t => ShelfNames.Key(t) == k));
+        untaggedOnly ? song.Tags.Count == 0
+                     : chosenTags.Count == 0 || chosenTags.All(k => song.Tags.Any(t => ShelfNames.Key(t) == k));
 
     // The chips: every tag of the songs in scope, with how many of them carry it; a chosen tag stays shown.
     private void ShowTagChips(IReadOnlyList<LibrarySong> inScope)
@@ -184,8 +196,11 @@ public partial class LibraryViewModel
             if (count > 0 || chosen)
                 TagChips.Add(new TagChip(tag.Name, count, chosen));
         }
+        UntaggedCount = inScope.Count(s => s.Tags.Count == 0);
+        HasUntaggedChip = TagChips.Count > 0 && (UntaggedCount > 0 || untaggedOnly);
         HasTagChips = TagChips.Count > 0;
         OnPropertyChanged(nameof(NoTagChosen));
+        OnPropertyChanged(nameof(UntaggedChosen));
     }
 
     private void ShowCollectionText()
@@ -211,6 +226,7 @@ public partial class LibraryViewModel
             return;
         if (!chosenTags.Add(key))
             chosenTags.Remove(key);
+        untaggedOnly = false;
         Show();
         SaveFilter();
     }
@@ -219,6 +235,17 @@ public partial class LibraryViewModel
     [RelayCommand]
     private void ClearTags()
     {
+        chosenTags.Clear();
+        untaggedOnly = false;
+        Show();
+        SaveFilter();
+    }
+
+    /// <summary>The « Sans étiquette » chip: only the songs without any tag, or let go.</summary>
+    [RelayCommand]
+    private void ToggleUntagged()
+    {
+        untaggedOnly = !untaggedOnly;
         chosenTags.Clear();
         Show();
         SaveFilter();
@@ -233,6 +260,7 @@ public partial class LibraryViewModel
         foreach (string tag in saved.Tags)
             if (ShelfNames.Key(tag) is { Length: > 0 } key)
                 chosenTags.Add(key);
+        untaggedOnly = saved.Untagged && chosenTags.Count == 0;
         var choice = CollectionChoices.FirstOrDefault(c => c.Id is not null && ShelfNames.Key(c.Name) == ShelfNames.Key(saved.Collection));
         loadingChoices = true;
         try
@@ -254,7 +282,12 @@ public partial class LibraryViewModel
         var names = tagInfos.Where(t => chosenTags.Contains(ShelfNames.Key(t.Name))).Select(t => t.Name).ToList();
         filterStore.Save(settings with
         {
-            Library = new LibraryViewSettings { Tags = names, Collection = SelectedCollection?.Id is null ? null : SelectedCollection.Name },
+            Library = new LibraryViewSettings
+            {
+                Tags = names,
+                Collection = SelectedCollection?.Id is null ? null : SelectedCollection.Name,
+                Untagged = untaggedOnly,
+            },
         });
     }
 

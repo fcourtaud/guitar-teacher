@@ -869,6 +869,8 @@
   <data name="Tags_Libelle" xml:space="preserve"><value>Étiquettes</value></data>
   <data name="Tags_Tout" xml:space="preserve"><value>Tout</value></data>
   <data name="Tags_ToutTip" xml:space="preserve"><value>Montrer les morceaux de toutes les étiquettes</value></data>
+  <data name="Tags_SansEtiquette" xml:space="preserve"><value>Sans étiquette</value></data>
+  <data name="Tags_SansEtiquetteTip" xml:space="preserve"><value>Montrer seulement les morceaux qui n'ont aucune étiquette</value></data>
   <data name="Tags_ChipTip" xml:space="preserve"><value>Montrer seulement les morceaux qui ont cette étiquette (plusieurs : ils doivent les avoir toutes)</value></data>
   <data name="Tags_Gerer" xml:space="preserve"><value>Gérer…</value></data>
   <data name="Tags_GererTip" xml:space="preserve"><value>Renommer ou supprimer des étiquettes et des recueils</value></data>

@@ -222,6 +222,13 @@
             <TextBlock Classes="muted" FontSize="13" Text="{x:Static r:Ui.Tags_Libelle}" VerticalAlignment="Center" Margin="0,0,4,0"/>
             <Button Classes="filtre" Classes.choisi="{Binding NoTagChosen}" Command="{Binding ClearTagsCommand}"
                     Content="{x:Static r:Ui.Tags_Tout}" ToolTip.Tip="{x:Static r:Ui.Tags_ToutTip}"/>
+            <Button Classes="filtre" Classes.choisi="{Binding UntaggedChosen}" Command="{Binding ToggleUntaggedCommand}"
+                    IsVisible="{Binding HasUntaggedChip}" ToolTip.Tip="{x:Static r:Ui.Tags_SansEtiquetteTip}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{x:Static r:Ui.Tags_SansEtiquette}"/>
+                    <TextBlock Classes="chiffre" FontSize="12" Opacity="0.7" Text="{Binding UntaggedCount}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
             <ItemsControl ItemsSource="{Binding TagChips}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="6"/></ItemsPanelTemplate>

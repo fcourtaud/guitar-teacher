@@ -131,6 +131,9 @@ public sealed record LibraryViewSettings
 
     /// <summary>The collection shown, by name; null: every song.</summary>
     public string? Collection { get; init; }
+
+    /// <summary>Only the songs without any tag (« Sans étiquette »), instead of tags chosen.</summary>
+    public bool Untagged { get; init; }
 }
 
 /// <summary>

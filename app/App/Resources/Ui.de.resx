@@ -869,6 +869,8 @@
   <data name="Tags_Libelle" xml:space="preserve"><value>Schlagwörter</value></data>
   <data name="Tags_Tout" xml:space="preserve"><value>Alle</value></data>
   <data name="Tags_ToutTip" xml:space="preserve"><value>Stücke aller Schlagwörter zeigen</value></data>
+  <data name="Tags_SansEtiquette" xml:space="preserve"><value>Ohne Schlagwort</value></data>
+  <data name="Tags_SansEtiquetteTip" xml:space="preserve"><value>Nur Stücke ohne Schlagwort zeigen</value></data>
   <data name="Tags_ChipTip" xml:space="preserve"><value>Nur Stücke mit diesem Schlagwort zeigen (mehrere: Sie müssen alle haben)</value></data>
   <data name="Tags_Gerer" xml:space="preserve"><value>Verwalten…</value></data>
   <data name="Tags_GererTip" xml:space="preserve"><value>Schlagwörter und Sammlungen umbenennen oder löschen</value></data>

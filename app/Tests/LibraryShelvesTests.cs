@@ -271,6 +271,38 @@ public sealed class LibraryShelvesTests : IDisposable
     }
 
     [Fact]
+    public void UntaggedChip_ShowsOnlySongsWithoutTags_AndLetsTagsGo()
+    {
+        var (store, exercice, accords, _) = ThreeSongs();
+        store.AddTags([exercice], ["prof"]);
+        var settings = new SettingsStore(Path.Combine(dir, "settings.json"));
+        var vm = new LibraryViewModel(store, importRoot: ImportRoot) { FilterStore = settings };
+
+        Assert.True(vm.HasUntaggedChip);
+        Assert.Equal(2, vm.UntaggedCount);
+
+        vm.ToggleTagCommand.Execute("prof");
+        vm.ToggleUntaggedCommand.Execute(null); // replaces the tags chosen
+        Assert.True(vm.UntaggedChosen);
+        Assert.False(vm.NoTagChosen);
+        Assert.Equal(["Accords", "Notes"], vm.Songs.Select(s => s.Title).Order());
+        Assert.DoesNotContain(vm.TagChips, c => c.IsSelected);
+
+        var next = new LibraryViewModel(store, importRoot: ImportRoot) { FilterStore = settings };
+        Assert.True(next.UntaggedChosen);
+        Assert.Equal(2, next.Songs.Count);
+
+        next.ToggleTagCommand.Execute("prof"); // a tag lets « Sans étiquette » go
+        Assert.False(next.UntaggedChosen);
+        Assert.Equal(["Exercice"], next.Songs.Select(s => s.Title));
+
+        next.ToggleUntaggedCommand.Execute(null);
+        next.ClearTagsCommand.Execute(null); // « Tout »
+        Assert.True(next.NoTagChosen);
+        Assert.Equal(3, next.Songs.Count);
+    }
+
+    [Fact]
     public void TheFilter_IsKeptFromOneStartToTheNext()
     {
         var (store, exercice, accords, _) = ThreeSongs();

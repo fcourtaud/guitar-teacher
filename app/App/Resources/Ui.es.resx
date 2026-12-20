@@ -869,6 +869,8 @@
   <data name="Tags_Libelle" xml:space="preserve"><value>Etiquetas</value></data>
   <data name="Tags_Tout" xml:space="preserve"><value>Todo</value></data>
   <data name="Tags_ToutTip" xml:space="preserve"><value>Mostrar las canciones de todas las etiquetas</value></data>
+  <data name="Tags_SansEtiquette" xml:space="preserve"><value>Sin etiqueta</value></data>
+  <data name="Tags_SansEtiquetteTip" xml:space="preserve"><value>Mostrar solo las canciones sin ninguna etiqueta</value></data>
   <data name="Tags_ChipTip" xml:space="preserve"><value>Mostrar solo las canciones con esta etiqueta (varias: deben tenerlas todas)</value></data>
   <data name="Tags_Gerer" xml:space="preserve"><value>Gestionar…</value></data>
   <data name="Tags_GererTip" xml:space="preserve"><value>Cambiar el nombre o eliminar etiquetas y colecciones</value></data>
