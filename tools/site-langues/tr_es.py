@@ -146,12 +146,12 @@ PAGES = {
         chapo='La instalación se hace en tu perfil de Windows, sin permisos de administrador, en pocos segundos.',
         body='''<ol class="pas">
 <li><span><b>Descarga</b> <code>GuitarTeacher-win-Setup.exe</code> desde la <a href="/#telecharger">página de inicio</a>.</span></li>
-<li><span><b>Ábrelo.</b> Si Windows muestra «Windows protegió su PC», haz clic en «Más información» y luego en «Ejecutar de todas formas». Este mensaje desaparecerá cuando el instalador esté firmado. Con Microsoft Edge, ver <a href="#edge">más abajo</a>.</span></li>
+<li><span><b>Ábrelo.</b> Si Windows muestra «Windows protegió su PC», haz clic en «Más información» y luego en «Ejecutar de todas formas». Con Microsoft Edge, ver <a href="#edge">más abajo</a>.</span></li>
 <li><span><b>Eso es todo:</b> la app se instala en <code>%LOCALAPPDATA%\\GuitarTeacher</code>, crea un acceso directo en el Escritorio y en el menú Inicio, y se inicia.</span></li>
 </ol>
 <!-- EDGE:BEGIN (textos de Microsoft Edge en español: no comprobados en pantalla; quitar cuando el instalador esté firmado) -->
 <h2 id="edge">Descargar con Microsoft Edge</h2>
-<p>Edge puede presentar el instalador como un archivo poco habitual, incluso peligroso, y proponer eliminarlo. Es porque aún no está firmado («Editor: Desconocido») y es reciente, así que se descarga poco. Viene de este sitio, y su código es público en <a href="https://github.com/fcourtaud/guitar-teacher">GitHub</a>.</p>
+<p>Edge puede presentar el instalador como un archivo poco habitual, incluso peligroso, y proponer eliminarlo. Es porque no está firmado («Editor: Desconocido») y es reciente, así que se descarga poco. Viene de este sitio, y su código es público en <a href="https://github.com/fcourtaud/guitar-teacher">GitHub</a>.</p>
 <ol class="pas">
 <li><span><b>El panel de descargas indica</b> que GuitarTeacher-win-Setup.exe no se descarga con frecuencia y que te asegures de que confías en él antes de abrirlo.</span></li>
 <li><span><b>Conserva el archivo:</b> pasa el ratón por la descarga, haz clic en «…» (junto a la papelera) y luego en «Conservar». No hagas clic en «Eliminar».</span></li>
@@ -159,7 +159,7 @@ PAGES = {
 <li><span><b>Haz clic en la flechita ⌄ del botón «Eliminar»</b> y luego en «Conservar de todos modos». Cuidado: el botón azul grande «Eliminar» borra el archivo; solo la flecha da acceso a «Conservar de todos modos».</span></li>
 <li><span><b>Abre el archivo.</b> Si Windows muestra «Windows protegió su PC»: «Más información» y luego «Ejecutar de todas formas».</span></li>
 </ol>
-<p>Estos avisos desaparecerán cuando el instalador esté firmado (SignPath). Solo afectan a la primera instalación: las actualizaciones automáticas no pasan por el navegador.</p>
+<p>Estos avisos solo afectan a la primera instalación: las actualizaciones automáticas no pasan por el navegador.</p>
 <!-- EDGE:END -->
 <h2>Primer inicio</h2>
 <p>La app busca los dispositivos de audio, lo que puede tardar unos segundos. Guarda en su biblioteca los ejercicios que trae, y los sonidos de guitarra con los que toca la partitura.</p>
@@ -315,7 +315,7 @@ HEADER = '''<header class="top">
 FOOTER = '''<footer>
   <div class="wrap">
     <span>Guitar Teacher {{VERSION}} · proyecto personal, software libre (AGPLv3)</span>
-    <nav aria-label="Enlaces"><a href="/aide/">Ayuda</a><a href="/confidentialite.html">Privacidad</a><a href="/#code-signing-policy">Code signing policy</a><a href="https://github.com/fcourtaud/guitar-teacher">Código fuente</a></nav>
+    <nav aria-label="Enlaces"><a href="/aide/">Ayuda</a><a href="/confidentialite.html">Privacidad</a><a href="https://github.com/fcourtaud/guitar-teacher">Código fuente</a></nav>
   </div>
 </footer>'''
 
@@ -376,26 +376,13 @@ HOME = '''<div class="wrap">
 <!-- EDGE:BEGIN (textos de Microsoft Edge en español: no comprobados en pantalla; quitar cuando el instalador esté firmado) -->
     <details class="edge">
       <summary>Descargar con Microsoft Edge</summary>
-      <p>Edge puede decir que el archivo no se descarga con frecuencia y proponer eliminarlo: el instalador es reciente y aún no está firmado. Para conservarlo: «…» en la descarga, «Conservar», luego la flechita ⌄ del botón «Eliminar» y «Conservar de todos modos» (el botón azul grande borra el archivo). El aviso desaparecerá con la firma de SignPath. <a href="/aide/installer.html#edge">Paso a paso</a>.</p>
+      <p>Edge puede decir que el archivo no se descarga con frecuencia y proponer eliminarlo: el instalador es reciente y no está firmado. Para conservarlo: «…» en la descarga, «Conservar», luego la flechita ⌄ del botón «Eliminar» y «Conservar de todos modos» (el botón azul grande borra el archivo). <a href="/aide/installer.html#edge">Paso a paso</a>.</p>
     </details>
 <!-- EDGE:END -->
     <a href="/aide/installer.html" style="text-align:center">Instalación paso a paso</a>
   </div>
 </section>
 
-<section class="politique" id="code-signing-policy">
-  <h2>Code signing policy</h2>
-  <p>Free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
-  <p>Los binarios publicados (la aplicación, su motor de audio y el instalador) los compila automáticamente GitHub Actions a partir del <a href="https://github.com/fcourtaud/guitar-teacher">código fuente público</a> y luego se firman. Cada firma se aprueba a mano.</p>
-  <h3>Roles</h3>
-  <ul>
-    <li><b>Autor (committer)</b>: <a href="https://github.com/fcourtaud">Fabrice Courtaud</a>.</li>
-    <li><b>Revisor (reviewer)</b>: <a href="https://github.com/fcourtaud">Fabrice Courtaud</a>. Toda contribución externa (pull request) se revisa antes de integrarla.</li>
-    <li><b>Aprobador (approver)</b>: <a href="https://github.com/fcourtaud">Fabrice Courtaud</a>, propietario del repositorio.</li>
-  </ul>
-  <h3>Privacidad</h3>
-  <p>Este programa no transmite ninguna información a otros sistemas en red sin que el usuario o la persona que lo instala lo haya pedido, con una excepción, anunciada en el primer inicio y que se puede desactivar: la búsqueda de actualizaciones. Detalles en la <a href="/confidentialite.html">política de privacidad</a>.</p>
-</section>
 </div>
 ''' + FOOTER
 

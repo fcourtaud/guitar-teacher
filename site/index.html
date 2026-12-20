@@ -76,31 +76,18 @@
 <!-- EDGE:BEGIN (libellés de Microsoft Edge, relevés à l'écran en français ; à retirer quand l'installateur sera signé) -->
     <details class="edge">
       <summary>Télécharger avec Microsoft Edge</summary>
-      <p>Edge peut dire que le fichier « n'est pas fréquemment téléchargé » et proposer de le supprimer : l'installateur est récent et pas encore signé. Pour le garder : « … » sur le téléchargement, « Conserver », puis la petite flèche ⌄ du bouton « Supprimer » et « Conserver quand même » (le gros bouton bleu, lui, supprime le fichier). L'avertissement disparaîtra avec la signature SignPath. <a href="/aide/installer.html#edge">Le détail pas à pas</a>.</p>
+      <p>Edge peut dire que le fichier « n'est pas fréquemment téléchargé » et proposer de le supprimer : l'installateur est récent et n'est pas signé. Pour le garder : « … » sur le téléchargement, « Conserver », puis la petite flèche ⌄ du bouton « Supprimer » et « Conserver quand même » (le gros bouton bleu, lui, supprime le fichier). <a href="/aide/installer.html#edge">Le détail pas à pas</a>.</p>
     </details>
 <!-- EDGE:END -->
     <a href="/aide/installer.html" style="text-align:center">Installation pas à pas</a>
   </div>
 </section>
 
-<section class="politique" id="code-signing-policy">
-  <h2>Code signing policy</h2>
-  <p>Free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
-  <p>Les binaires publiés (l'application, son moteur audio et l'installateur) sont construits automatiquement par GitHub Actions à partir du <a href="https://github.com/fcourtaud/guitar-teacher">code source public</a>, puis signés. Chaque signature est approuvée à la main.</p>
-  <h3>Rôles</h3>
-  <ul>
-    <li><b>Auteur (committer)</b> : <a href="https://github.com/fcourtaud">Fabrice Courtaud</a>.</li>
-    <li><b>Relecteur (reviewer)</b> : <a href="https://github.com/fcourtaud">Fabrice Courtaud</a>. Toute contribution extérieure (pull request) est relue avant d'être intégrée.</li>
-    <li><b>Approbateur (approver)</b> : <a href="https://github.com/fcourtaud">Fabrice Courtaud</a>, propriétaire du dépôt.</li>
-  </ul>
-  <h3>Confidentialité</h3>
-  <p>Ce programme ne transmet aucune information à d'autres systèmes en réseau sans que l'utilisateur ou la personne qui l'installe ne l'ait demandé, à une exception près, annoncée au premier lancement et désactivable : la vérification des mises à jour. Détails dans la <a href="/confidentialite.html">politique de confidentialité</a>.</p>
-</section>
 </div>
 <footer>
   <div class="wrap">
     <span>Guitar Teacher {{VERSION}} · projet personnel, libre (AGPLv3)</span>
-    <nav aria-label="Liens"><a href="/aide/">Aide</a><a href="/confidentialite.html">Confidentialité</a><a href="/#code-signing-policy">Code signing policy</a><a href="https://github.com/fcourtaud/guitar-teacher">Code source</a></nav>
+    <nav aria-label="Liens"><a href="/aide/">Aide</a><a href="/confidentialite.html">Confidentialité</a><a href="https://github.com/fcourtaud/guitar-teacher">Code source</a></nav>
   </div>
 </footer>
 </body>

@@ -58,3 +58,12 @@ Demande du 19/12 : une présentation, l'aide et un bouton de téléchargement. M
 3. Sources publiques sur GitHub sous AGPLv3 (licence imposée par JUCE sans licence commerciale, compatible avec la GPLv3 du SDK ASIO). Dépôt neuf, sans l'historique privé. Aucune tablature de chanson du commerce n'est livrée (voir LOT-15, complément du 19/12).
 4. Signature par SignPath Foundation, gratuite pour les projets open source, dès l'accord de leur part.
 5. Le prof a la version Inno Setup du lot 15 : une désinstallation puis l'installation Velopack, une seule fois ; ses données dans `%APPDATA%` sont conservées.
+
+## Signature : refus de SignPath Foundation (20/12/2026)
+
+SignPath Foundation a refusé la demande : son programme gratuit est réservé aux projets déjà visibles (étoiles, forks, contributeurs, articles, discussions publiques). Une nouvelle demande reste possible plus tard ; sinon, abonnement payant.
+
+- Les versions restent non signées. Le site ne mentionne plus SignPath ni de « Code signing policy », et ne promet plus de signature.
+- Les étapes SignPath de `release.yml` restent en place, coupées tant que `vars.SIGNPATH_ENABLED` n'est pas `true`.
+- Pistes si le cercle d'utilisateurs s'élargit : certificat « open source » pour développeur individuel, ou service de signature de Microsoft dans Azure (à vérifier pour un particulier en France). Une signature n'efface pas l'avertissement de SmartScreen tout de suite : la réputation s'acquiert avec les téléchargements.
+

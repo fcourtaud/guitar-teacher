@@ -146,12 +146,12 @@ PAGES = {
         chapo='Die Installation erfolgt in deinem Windows-Profil, ohne Administratorrechte, in wenigen Sekunden.',
         body='''<ol class="pas">
 <li><span><b>Lade</b> <code>GuitarTeacher-win-Setup.exe</code> von der <a href="/#telecharger">Startseite</a> herunter.</span></li>
-<li><span><b>Starte die Datei.</b> Zeigt Windows „Der Computer wurde durch Windows geschützt“, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“. Diese Meldung verschwindet, sobald das Installationsprogramm signiert ist. Mit Microsoft Edge: siehe <a href="#edge">weiter unten</a>.</span></li>
+<li><span><b>Starte die Datei.</b> Zeigt Windows „Der Computer wurde durch Windows geschützt“, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“. Mit Microsoft Edge: siehe <a href="#edge">weiter unten</a>.</span></li>
 <li><span><b>Das war's:</b> Die App installiert sich in <code>%LOCALAPPDATA%\\GuitarTeacher</code>, legt eine Verknüpfung auf dem Desktop und im Startmenü an und startet.</span></li>
 </ol>
 <!-- EDGE:BEGIN (Microsoft-Edge-Beschriftungen auf Deutsch: nicht am Bildschirm geprüft; entfernen, sobald das Installationsprogramm signiert ist) -->
 <h2 id="edge">Mit Microsoft Edge herunterladen</h2>
-<p>Edge kann das Installationsprogramm als seltene oder sogar gefährliche Datei darstellen und anbieten, sie zu löschen. Das liegt daran, dass es noch nicht signiert ist („Herausgeber: Unbekannt“) und neu ist, also selten heruntergeladen wird. Es stammt wirklich von dieser Website, und sein Code ist öffentlich auf <a href="https://github.com/fcourtaud/guitar-teacher">GitHub</a>.</p>
+<p>Edge kann das Installationsprogramm als seltene oder sogar gefährliche Datei darstellen und anbieten, sie zu löschen. Das liegt daran, dass es nicht signiert ist („Herausgeber: Unbekannt“) und neu ist, also selten heruntergeladen wird. Es stammt wirklich von dieser Website, und sein Code ist öffentlich auf <a href="https://github.com/fcourtaud/guitar-teacher">GitHub</a>.</p>
 <ol class="pas">
 <li><span><b>Der Downloadbereich zeigt</b> „GuitarTeacher-win-Setup.exe wird nicht häufig heruntergeladen. Stellen Sie sicher, dass Sie GuitarTeacher-win-Setup.exe vertrauen, bevor Sie die Datei öffnen.“</span></li>
 <li><span><b>Behalte die Datei:</b> Fahr mit der Maus über den Download, klick auf „…“ (neben dem Papierkorb) und dann auf „Beibehalten“. Klick nicht auf „Löschen“.</span></li>
@@ -159,7 +159,7 @@ PAGES = {
 <li><span><b>Klick auf den kleinen Pfeil ⌄ der Schaltfläche „Löschen“</b> und dann auf „Trotzdem beibehalten“. Achtung: Die große blaue Schaltfläche „Löschen“ entfernt die Datei; nur der Pfeil führt zu „Trotzdem beibehalten“.</span></li>
 <li><span><b>Starte die Datei.</b> Zeigt Windows „Der Computer wurde durch Windows geschützt“: „Weitere Informationen“, dann „Trotzdem ausführen“.</span></li>
 </ol>
-<p>Diese Warnungen verschwinden, sobald das Installationsprogramm signiert ist (SignPath). Sie betreffen nur die erste Installation: Automatische Updates laufen nicht über den Browser.</p>
+<p>Diese Warnungen betreffen nur die erste Installation: Automatische Updates laufen nicht über den Browser.</p>
 <!-- EDGE:END -->
 <h2>Erster Start</h2>
 <p>Die App ermittelt die Audiogeräte, was einige Sekunden dauern kann. Sie legt die mitgelieferten Übungen in ihre Bibliothek, dazu die Gitarrenklänge, mit denen sie die Noten spielt.</p>
@@ -315,7 +315,7 @@ HEADER = '''<header class="top">
 FOOTER = '''<footer>
   <div class="wrap">
     <span>Guitar Teacher {{VERSION}} · privates Projekt, freie Software (AGPLv3)</span>
-    <nav aria-label="Links"><a href="/aide/">Hilfe</a><a href="/confidentialite.html">Datenschutz</a><a href="/#code-signing-policy">Code signing policy</a><a href="https://github.com/fcourtaud/guitar-teacher">Quellcode</a></nav>
+    <nav aria-label="Links"><a href="/aide/">Hilfe</a><a href="/confidentialite.html">Datenschutz</a><a href="https://github.com/fcourtaud/guitar-teacher">Quellcode</a></nav>
   </div>
 </footer>'''
 
@@ -376,26 +376,13 @@ HOME = '''<div class="wrap">
 <!-- EDGE:BEGIN (Microsoft-Edge-Beschriftungen auf Deutsch: nicht am Bildschirm geprüft; entfernen, sobald das Installationsprogramm signiert ist) -->
     <details class="edge">
       <summary>Mit Microsoft Edge herunterladen</summary>
-      <p>Edge kann melden, dass die Datei „nicht häufig heruntergeladen“ wird, und anbieten, sie zu löschen: Das Installationsprogramm ist neu und noch nicht signiert. Zum Behalten: „…“ beim Download, „Beibehalten“, dann der kleine Pfeil ⌄ der Schaltfläche „Löschen“ und „Trotzdem beibehalten“ (die große blaue Schaltfläche löscht die Datei). Die Warnung verschwindet mit der SignPath-Signatur. <a href="/aide/installer.html#edge">Schritt für Schritt</a>.</p>
+      <p>Edge kann melden, dass die Datei „nicht häufig heruntergeladen“ wird, und anbieten, sie zu löschen: Das Installationsprogramm ist neu und nicht signiert. Zum Behalten: „…“ beim Download, „Beibehalten“, dann der kleine Pfeil ⌄ der Schaltfläche „Löschen“ und „Trotzdem beibehalten“ (die große blaue Schaltfläche löscht die Datei). <a href="/aide/installer.html#edge">Schritt für Schritt</a>.</p>
     </details>
 <!-- EDGE:END -->
     <a href="/aide/installer.html" style="text-align:center">Installation Schritt für Schritt</a>
   </div>
 </section>
 
-<section class="politique" id="code-signing-policy">
-  <h2>Code signing policy</h2>
-  <p>Free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
-  <p>Die veröffentlichten Binärdateien (die Anwendung, ihre Audio-Engine und das Installationsprogramm) werden automatisch von GitHub Actions aus dem <a href="https://github.com/fcourtaud/guitar-teacher">öffentlichen Quellcode</a> gebaut und dann signiert. Jede Signatur wird von Hand freigegeben.</p>
-  <h3>Rollen</h3>
-  <ul>
-    <li><b>Autor (Committer)</b>: <a href="https://github.com/fcourtaud">Fabrice Courtaud</a>.</li>
-    <li><b>Prüfer (Reviewer)</b>: <a href="https://github.com/fcourtaud">Fabrice Courtaud</a>. Jeder externe Beitrag (Pull Request) wird vor der Übernahme geprüft.</li>
-    <li><b>Freigabe (Approver)</b>: <a href="https://github.com/fcourtaud">Fabrice Courtaud</a>, Eigentümer des Repositorys.</li>
-  </ul>
-  <h3>Datenschutz</h3>
-  <p>Dieses Programm überträgt keine Informationen an andere vernetzte Systeme, ohne dass der Benutzer oder die Person, die es installiert, dies verlangt hat, mit einer Ausnahme, die beim ersten Start angekündigt wird und abschaltbar ist: die Suche nach Updates. Details in der <a href="/confidentialite.html">Datenschutzerklärung</a>.</p>
-</section>
 </div>
 ''' + FOOTER
 

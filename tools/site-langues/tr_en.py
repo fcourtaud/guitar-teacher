@@ -146,12 +146,12 @@ PAGES = {
         chapo='The app installs into your Windows profile, without administrator rights, in a few seconds.',
         body='''<ol class="pas">
 <li><span><b>Download</b> <code>GuitarTeacher-win-Setup.exe</code> from the <a href="/#telecharger">home page</a>.</span></li>
-<li><span><b>Run it.</b> If Windows shows “Windows protected your PC”, click “More info”, then “Run anyway”. This message will go away once the installer is signed. With Microsoft Edge, see <a href="#edge">below</a>.</span></li>
+<li><span><b>Run it.</b> If Windows shows “Windows protected your PC”, click “More info”, then “Run anyway”. With Microsoft Edge, see <a href="#edge">below</a>.</span></li>
 <li><span><b>That's it:</b> the app installs into <code>%LOCALAPPDATA%\\GuitarTeacher</code>, creates a shortcut on the Desktop and in the Start menu, then starts.</span></li>
 </ol>
 <!-- EDGE:BEGIN (Microsoft Edge labels in English: not checked on screen; remove once the installer is signed) -->
 <h2 id="edge">Downloading with Microsoft Edge</h2>
-<p>Edge may present the installer as a rare, even dangerous, file and offer to delete it. That is because it is not signed yet (“Publisher: Unknown”) and it is new, so rarely downloaded. It does come from this site, and its code is public on <a href="https://github.com/fcourtaud/guitar-teacher">GitHub</a>.</p>
+<p>Edge may present the installer as a rare, even dangerous, file and offer to delete it. That is because it is not signed (“Publisher: Unknown”) and it is new, so rarely downloaded. It does come from this site, and its code is public on <a href="https://github.com/fcourtaud/guitar-teacher">GitHub</a>.</p>
 <ol class="pas">
 <li><span><b>The Downloads panel says</b> “GuitarTeacher-win-Setup.exe isn't commonly downloaded. Make sure you trust GuitarTeacher-win-Setup.exe before you open it.”</span></li>
 <li><span><b>Keep the file:</b> hover over the download, click “…” (next to the bin), then “Keep”. Do not click “Delete”.</span></li>
@@ -159,7 +159,7 @@ PAGES = {
 <li><span><b>Click the small arrow ⌄ of the “Delete” button</b>, then “Keep anyway”. Careful: the big blue “Delete” button erases the file; only the arrow leads to “Keep anyway”.</span></li>
 <li><span><b>Run the file.</b> If Windows shows “Windows protected your PC”: “More info”, then “Run anyway”.</span></li>
 </ol>
-<p>These warnings will go away once the installer is signed (SignPath). They only concern the first install: automatic updates do not go through the browser.</p>
+<p>These warnings only concern the first install: automatic updates do not go through the browser.</p>
 <!-- EDGE:END -->
 <h2>First start</h2>
 <p>The app lists the audio devices, which can take a few seconds. It puts the exercises that come with it into its library, along with the guitar sounds that play the score.</p>
@@ -315,7 +315,7 @@ HEADER = '''<header class="top">
 FOOTER = '''<footer>
   <div class="wrap">
     <span>Guitar Teacher {{VERSION}} · personal project, free software (AGPLv3)</span>
-    <nav aria-label="Links"><a href="/aide/">Help</a><a href="/confidentialite.html">Privacy</a><a href="/#code-signing-policy">Code signing policy</a><a href="https://github.com/fcourtaud/guitar-teacher">Source code</a></nav>
+    <nav aria-label="Links"><a href="/aide/">Help</a><a href="/confidentialite.html">Privacy</a><a href="https://github.com/fcourtaud/guitar-teacher">Source code</a></nav>
   </div>
 </footer>'''
 
@@ -376,26 +376,13 @@ HOME = '''<div class="wrap">
 <!-- EDGE:BEGIN (Microsoft Edge labels in English: not checked on screen; remove once the installer is signed) -->
     <details class="edge">
       <summary>Downloading with Microsoft Edge</summary>
-      <p>Edge may say the file “isn't commonly downloaded” and offer to delete it: the installer is new and not signed yet. To keep it: “…” on the download, “Keep”, then the small arrow ⌄ of the “Delete” button and “Keep anyway” (the big blue button deletes the file). The warning will go away with the SignPath signature. <a href="/aide/installer.html#edge">Step by step</a>.</p>
+      <p>Edge may say the file “isn't commonly downloaded” and offer to delete it: the installer is new and not signed. To keep it: “…” on the download, “Keep”, then the small arrow ⌄ of the “Delete” button and “Keep anyway” (the big blue button deletes the file). <a href="/aide/installer.html#edge">Step by step</a>.</p>
     </details>
 <!-- EDGE:END -->
     <a href="/aide/installer.html" style="text-align:center">Step-by-step installation</a>
   </div>
 </section>
 
-<section class="politique" id="code-signing-policy">
-  <h2>Code signing policy</h2>
-  <p>Free code signing provided by <a href="https://about.signpath.io">SignPath.io</a>, certificate by <a href="https://signpath.org">SignPath Foundation</a>.</p>
-  <p>The published binaries (the application, its audio engine and the installer) are built automatically by GitHub Actions from the <a href="https://github.com/fcourtaud/guitar-teacher">public source code</a>, then signed. Each signature is approved by hand.</p>
-  <h3>Roles</h3>
-  <ul>
-    <li><b>Committer</b>: <a href="https://github.com/fcourtaud">Fabrice Courtaud</a>.</li>
-    <li><b>Reviewer</b>: <a href="https://github.com/fcourtaud">Fabrice Courtaud</a>. Any outside contribution (pull request) is reviewed before being merged.</li>
-    <li><b>Approver</b>: <a href="https://github.com/fcourtaud">Fabrice Courtaud</a>, owner of the repository.</li>
-  </ul>
-  <h3>Privacy</h3>
-  <p>This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it, with one exception, announced at the first start and that can be turned off: the update check. Details in the <a href="/confidentialite.html">privacy policy</a>.</p>
-</section>
 </div>
 ''' + FOOTER
 
