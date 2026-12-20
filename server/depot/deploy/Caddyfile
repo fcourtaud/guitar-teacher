@@ -6,6 +6,27 @@
 	admin off
 }
 :80 {
+	# Downloads counted for the developer: the installer and the update packages only, written
+	# without any address, port or header (the privacy page announces technical logs only).
+	# Read with prive/compteur.ps1, never published.
+	@notcounted not path *Setup.exe *.nupkg
+	log_skip @notcounted
+	log {
+		output file /journaux/telechargements.log {
+			roll_size 10MiB
+			roll_keep 20
+		}
+		format filter {
+			request>remote_ip delete
+			request>remote_port delete
+			request>client_ip delete
+			request>headers delete
+			request>tls delete
+			resp_headers delete
+			user_id delete
+		}
+	}
+
 	# Lot 21: uploads go to the depot, never to the files.
 	handle /contrib/* {
 		request_body {

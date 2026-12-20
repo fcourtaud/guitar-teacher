@@ -12,6 +12,8 @@ services:
     volumes:
       - /srv/maj/guitar-teacher:/srv:ro
       - /etc/guitar-teacher/Caddyfile:/etc/caddy/Caddyfile:ro
+      # The download log (see the Caddyfile): no address in it, read by the developer only.
+      - /var/log/guitar-teacher:/journaux
     read_only: true
     tmpfs:
       - /data
