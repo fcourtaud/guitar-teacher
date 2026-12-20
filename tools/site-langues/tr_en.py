@@ -23,6 +23,7 @@ CHAPTERS = [
     ('Jouer un morceau', 'Playing a song'),
     ('Lire les fautes', 'Reading the mistakes'),
     ('Le mode attente et la boucle', 'Wait mode and the loop'),
+    ('Travailler le rythme', 'Working on the rhythm'),
     ('Ta progression', 'Your progress'),
     ('Le son de la guitare (Guitar Rig)', 'The guitar sound (Guitar Rig)'),
     ('Enregistrer une idée', 'Recording an idea'),
@@ -55,6 +56,28 @@ PAGES = {
         chapo='A needle tuner, and a tuning check each time a song opens.',
         body='''<p><b>Tuner</b> screen: choose the tuning (standard, drop D, half a step down, drop C#…), then play each open string. The note, the offset in cents and the closest string show up; the needle settles in the centre when the string is in tune.</p>
 <p>When a song opens, the app checks the tuning it needs: it asks you to play the strings one by one, from the 6<sup>th</sup> to the 1<sup>st</sup>. “Skip” leaves this step out.</p>'''),
+    'rythme.html': dict(
+        title='Working on the rhythm' + T, fil='Playing › Working on the rhythm', h1='Working on the rhythm',
+        chapo='For a strummed song: listen to the pattern, play it with muted strings until every stroke lands on time, then play it on the tablature.',
+        body='''<p>On a strummed sheet, each stroke has a direction: an arrow ↓ or ↑ along the chord, or the signs ⊓ (down) and V (up) above the staff. An x on the strings marks a muted stroke: the left hand rests on the strings without pressing, and the stroke clicks with no note. The app shows these arrows on the tablature, with the chord name.</p>
+<p>When the song has strumming, the Song screen offers <b>“Work on the rhythm”</b>. The screen that opens takes the pattern of the passage: the loop's if it is on, otherwise the first strummed bars. When two or four bars repeat, it keeps one round of them.</p>
+
+<h2>1. Listen to the pattern</h2>
+<p>The arrows show up large, on the beats counted “1 & 2 &”. Set the tempo with the slider, without changing the song, then <b>“Listen to the pattern”</b>: the guide guitar plays it in a loop in the headphones, with the metronome if you leave it ticked. The box of the stroke being played lights up.</p>
+
+<h2>2. Play with muted strings</h2>
+<p><b>“Play with muted strings”</b>: after a bar of count-in, strum the pattern with the left hand resting on the strings. Only the moment of each stroke counts, not the notes. Each arrow takes a colour at its stroke:</p>
+<table>
+<tr><th>Colour</th><th>Meaning</th></tr>
+<tr><td>Green</td><td>On time, within the tolerance chosen on the Song screen (80 ms in Normal).</td></tr>
+<tr><td>Orange</td><td>A little early or late: up to twice the tolerance (80 to 160 ms in Normal). You can hear it drag or rush.</td></tr>
+<tr><td>Red</td><td>Far off, missed, or an extra stroke.</td></tr>
+</table>
+<p>After each round, the app counts (“7 of 8 strokes on time”) and keeps the latest rounds. After three rounds in a row all green, it offers <b>“Play on the tablature”</b>. Changing the tempo starts the count again.</p>
+
+<h2>3. Play on the tablature</h2>
+<p>Back on the Song screen, play the passage for real. A strummed chord is right when its attack lands on time and most of its strings sound; when too many are missing, it is an “incomplete chord”, and when the notes heard belong to another chord, a “wrong chord”. A muted stroke has no pitch: only its attack is judged.</p>
+<div class="encadre"><span><b>The direction of the strokes is not checked.</b> The arrows say how to play, but the app cannot reliably hear whether a stroke goes down or up: the strings of a strummed chord start a few milliseconds apart, too little to tell on a real guitar.</span></div>'''),
     'attente-boucle.html': dict(
         title='Wait mode and the loop' + T, fil='Playing › Wait mode and the loop', h1='Wait mode and the loop',
         chapo='Two tools to learn a hard passage: the score that waits for you, and the loop.',
@@ -140,7 +163,9 @@ PAGES = {
 <tr><td>Extra</td><td>A note heard that was not written.</td></tr>
 <tr><td>Incomplete chord</td><td>A string of the chord did not ring: it shows dotted.</td></tr>
 </table>
-<p>The app does not check which string a note is played on: the same note played elsewhere on the neck is right.</p>'''),
+<p>The app does not check which string a note is played on: the same note played elsewhere on the neck is right.</p>
+<h2>Strummed chords</h2>
+<p>A strummed chord (↓ ↑ arrows or ⊓ V strokes on the sheet) is right when its attack lands on time and most of its strings sound: one string missed is not a mistake. “Wrong chord”: the notes heard are not the chord's. A muted stroke (x) has no pitch: only its attack is judged, and “muted stroke missed” says it was not heard. The direction of the strokes is shown, not checked. For the rhythm alone, see <a href="rythme.html">Working on the rhythm</a>.</p>'''),
     'installer.html': dict(
         title='Installing' + T, fil='Getting started › Installing', h1='Installing',
         chapo='The app installs into your Windows profile, without administrator rights, in a few seconds.',

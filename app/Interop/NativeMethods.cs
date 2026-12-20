@@ -86,6 +86,9 @@ internal static partial class NativeMethods
     [LibraryImport(Library, EntryPoint = "gt_set_wait_mode")]
     internal static partial void GtSetWaitMode(int on);
 
+    [LibraryImport(Library, EntryPoint = "gt_set_rhythm_only")]
+    internal static partial void GtSetRhythmOnly(int on);
+
     [LibraryImport(Library, EntryPoint = "gt_set_guide_samples")]
     internal static unsafe partial int GtSetGuideSamples(GtGuideSample* samples, int count);
 

@@ -160,6 +160,15 @@ public partial class App : Application
             window.Width = double.Parse(w, System.Globalization.CultureInfo.InvariantCulture);
             window.Height = double.Parse(h, System.Globalization.CultureInfo.InvariantCulture);
         }
+        // --demo-rhythm (lot 28): the rhythm screen on the song, with a round of made-up verdicts.
+        if (songOpen && Environment.GetCommandLineArgs().Contains("--rhythm"))
+        {
+            viewModel.OpenRhythm();
+            if (Environment.GetCommandLineArgs().Contains("--demo-rhythm"))
+                viewModel.Rhythm.ShowDemoVerdicts();
+            else if (Environment.GetCommandLineArgs().Contains("--demo-listen"))
+                viewModel.Rhythm.ShowDemoListening();
+        }
         // --demo-loop: a loop on bars 1 to 2 (not kept), with --demo-results, the busiest song screen.
         if (songOpen && Environment.GetCommandLineArgs().Contains("--demo-loop"))
         {
@@ -279,12 +288,15 @@ public partial class App : Application
             pump.Subscribe(song.OnEngineEvent);
             pump.Subscribe(audio.Calibration.OnEngineEvent);
             pump.Subscribe(record.OnEngineEvent);
+            // Lot 28: the rhythm screen, on the same engine.
+            var rhythm = new RhythmViewModel(transport, metronome, evaluator, () => audio.IsOpen);
+            pump.Subscribe(rhythm.OnEngineEvent);
             var historyView = new HistoryViewModel(history);
             var library = new LibraryViewModel(history);
             library.FilterStore = new SettingsStore(SettingsStore.DefaultPath); // lot 25: the tags and the collection chosen
             song.SessionSaved += historyView.Refresh;
             song.SessionSaved += library.Refresh;
-            return new MainWindowViewModel(Lang.F(Ui.AppCs_MoteurVersion, Engine.Version), audio, tuner, song, historyView, CreateImport(), library, record, CreateAiSettings());
+            return new MainWindowViewModel(Lang.F(Ui.AppCs_MoteurVersion, Engine.Version), audio, tuner, song, historyView, CreateImport(), library, record, CreateAiSettings(), rhythm);
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException or EngineException)
         {

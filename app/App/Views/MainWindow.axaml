@@ -282,6 +282,9 @@
             <TabItem Header="{x:Static r:Ui.Main_ModeleIa}">
                 <views:AiSettingsView DataContext="{Binding AiSettings}"/>
             </TabItem>
+            <TabItem Header="{x:Static r:Ui.Main_Rythme}">
+                <views:RhythmView DataContext="{Binding Rhythm}"/>
+            </TabItem>
         </TabControl>
     </DockPanel>
 

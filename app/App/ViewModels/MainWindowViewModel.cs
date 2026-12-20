@@ -11,7 +11,7 @@ public partial class MainWindowViewModel : ViewModelBase
 {
     public MainWindowViewModel(string engineVersion, AudioSetupViewModel? audio, TunerViewModel? tuner, SongViewModel? song = null,
                                HistoryViewModel? history = null, ImportViewModel? import = null, LibraryViewModel? library = null,
-                               RecordViewModel? record = null, AiSettingsViewModel? aiSettings = null)
+                               RecordViewModel? record = null, AiSettingsViewModel? aiSettings = null, RhythmViewModel? rhythm = null)
     {
         EngineVersion = engineVersion;
         Audio = audio;
@@ -50,6 +50,11 @@ public partial class MainWindowViewModel : ViewModelBase
         Record = record ?? new RecordViewModel();
         // Recording borrows the transport from the song, then gives it back.
         Record.EngineLent += lent => Song.LendEngine(lent);
+        // Lot 28: the rhythm screen borrows the engine too while it listens or plays.
+        Rhythm = rhythm ?? new RhythmViewModel();
+        Rhythm.EngineLent += lent => Song.LendEngine(lent);
+        Rhythm.BackRequested += () => SelectedTabIndex = TabNames.ToList().IndexOf("song");
+        Song.RhythmRequested += OpenRhythm;
         Record.DraftReady += path => _ = EditAsync(path, Ui.MainWindowVm_BrouillonEnregistrementCorrigerNotesDans);
         Song.EditRequested += path => _ = EditAsync(path, null);
         Song.LibraryRequested += () => SelectedTabIndex = TabNames.ToList().IndexOf("library");
@@ -94,6 +99,19 @@ public partial class MainWindowViewModel : ViewModelBase
 
     /// <summary>Recording a tablature by playing (lot 11).</summary>
     public RecordViewModel Record { get; }
+
+    /// <summary>Lot 28: the strum pattern of the passage, its rhythm worked strings muted (opened from the song screen).</summary>
+    public RhythmViewModel Rhythm { get; }
+
+    /// <summary>Lot 28: the rhythm screen on the song's passage (its loop, or the first strummed bars).</summary>
+    public void OpenRhythm()
+    {
+        if (Song.Song is not { } song)
+            return;
+        (int? from, int? to) = Song.LoopEnabled ? (Song.LoopFromBar - 1, Song.LoopToBar - 1) : ((int?)null, (int?)null);
+        Rhythm.Load(song, from, to, Song.Tolerance);
+        SelectedTabIndex = TabNames.ToList().IndexOf("rhythm");
+    }
 
     private async Task EditAsync(string texPath, string? status)
     {
@@ -141,6 +159,9 @@ public partial class MainWindowViewModel : ViewModelBase
         // A take belongs to its screen: leaving it ends the take (the song screen must not move the transport meanwhile).
         if (Record.IsRecording && value != TabNames.ToList().IndexOf("record"))
             _ = Record.RecordCommand.ExecuteAsync(null);
+        // Lot 28: the rhythm screen stops listening or playing when left (the song gets its engine back).
+        if (value != TabNames.ToList().IndexOf("rhythm"))
+            Rhythm.Stop();
         // Full screen belongs to the song: leaving it leaves full screen.
         if (value != 0)
             Song.IsFullScreen = false;
@@ -168,11 +189,11 @@ public partial class MainWindowViewModel : ViewModelBase
     public bool EngineAvailable => Audio is not null;
 
     /// <summary>Screen order, used by the --tab command-line option.</summary>
-    public static IReadOnlyList<string> TabNames { get; } = ["song", "tuner", "audio", "history", "import", "library", "record", "ai"];
+    public static IReadOnlyList<string> TabNames { get; } = ["song", "tuner", "audio", "history", "import", "library", "record", "ai", "rhythm"];
 
     /// <summary>Screen names, in the order of <see cref="TabNames"/>, as the header menu shows them.</summary>
     public static IReadOnlyList<string> ScreenNames =>
-        [Ui.Main_Morceau, Ui.Main_Accordeur, Ui.Main_Audio, Ui.Main_Historique, Ui.Main_Editeur, Ui.Main_Bibliotheque, Ui.Main_Enregistrer, Ui.Main_ModeleIa];
+        [Ui.Main_Morceau, Ui.Main_Accordeur, Ui.Main_Audio, Ui.Main_Historique, Ui.Main_Editeur, Ui.Main_Bibliotheque, Ui.Main_Enregistrer, Ui.Main_ModeleIa, Ui.Main_Rythme];
 
     /// <summary>Lot 22: the help page of the current screen (the play screen in full screen too), in the language of the app.</summary>
     public string HelpUrl => HelpLinks.Url(SelectedTabIndex >= 0 && SelectedTabIndex < TabNames.Count ? TabNames[SelectedTabIndex] : "library", Lang.Current);
@@ -191,7 +212,7 @@ public partial class MainWindowViewModel : ViewModelBase
         }
     }
 
-    private static readonly string[] ViewIds = ["SongView", "TunerView", "AudioSetupView", "HistoryView", "ImportView", "LibraryView", "RecordView", "AiSettingsView"];
+    private static readonly string[] ViewIds = ["SongView", "TunerView", "AudioSetupView", "HistoryView", "ImportView", "LibraryView", "RecordView", "AiSettingsView", "RhythmView"];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentScreenName), nameof(CurrentViewId), nameof(IsSongScreen), nameof(IsTunerScreen),

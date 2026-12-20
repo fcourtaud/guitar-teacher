@@ -17,6 +17,7 @@ public static class HelpLinks
         "history" => "progression.html",
         "import" or "ai" => "pdf.html",
         "record" => "enregistrer.html",
+        "rhythm" => "rythme.html",
         _ => "index.html",
     };
 

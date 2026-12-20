@@ -924,4 +924,40 @@
   <data name="Collection_Renomme" xml:space="preserve"><value>Collection renamed to “{0}”.</value></data>
   <data name="Collection_NomPris" xml:space="preserve"><value>Another collection is already called “{0}”.</value></data>
   <data name="Collection_Supprime" xml:space="preserve"><value>The collection “{0}” is deleted; its songs stay in the library.</value></data>
+  <data name="Main_Rythme" xml:space="preserve"><value>Rhythm</value></data>
+  <data name="Strum_Titre" xml:space="preserve"><value>Work on the rhythm</value></data>
+  <data name="Strum_Intro" xml:space="preserve"><value>The strum pattern of the passage. Listen to it, then strum it with muted strings (left hand resting, not pressing): only the moment of each stroke counts.</value></data>
+  <data name="Strum_TempoBpm" xml:space="preserve"><value>{0} BPM</value></data>
+  <data name="Strum_Tempo" xml:space="preserve"><value>Tempo</value></data>
+  <data name="Strum_Ralentir" xml:space="preserve"><value>Slower</value></data>
+  <data name="Strum_Accelerer" xml:space="preserve"><value>Faster</value></data>
+  <data name="Strum_Metronome" xml:space="preserve"><value>Metronome</value></data>
+  <data name="Strum_EcouterMotif" xml:space="preserve"><value>Listen to the pattern</value></data>
+  <data name="Strum_JouerCordesEtouffees" xml:space="preserve"><value>Play with muted strings</value></data>
+  <data name="Strum_Arreter" xml:space="preserve"><value>Stop</value></data>
+  <data name="Strum_RetourMorceau" xml:space="preserve"><value>Back to the song</value></data>
+  <data name="Strum_JouerTablature" xml:space="preserve"><value>Play on the tablature</value></data>
+  <data name="Strum_Acquis" xml:space="preserve"><value>Rhythm learnt: 3 rounds in a row on time. You can play it on the tablature.</value></data>
+  <data name="Strum_AucunGrattage" xml:space="preserve"><value>No strumming written in this song (↓ ↑ arrows, ⊓ V strokes or muted x strings).</value></data>
+  <data name="Strum_MotifUneMesure" xml:space="preserve"><value>Pattern of bar {0} · {1}/{2}</value></data>
+  <data name="Strum_MotifMesures" xml:space="preserve"><value>Pattern of bars {0} to {1} · {2}/{3}</value></data>
+  <data name="Strum_OuvrirAudio" xml:space="preserve"><value>Open the audio first (Audio screen) to listen to or play the pattern.</value></data>
+  <data name="Strum_TourUnCoup" xml:space="preserve"><value>Last round: {0} of {1} stroke on time</value></data>
+  <data name="Strum_TourCoups" xml:space="preserve"><value>Last round: {0} of {1} strokes on time</value></data>
+  <data name="Strum_UnDecale" xml:space="preserve"><value>, {0} a little off</value></data>
+  <data name="Strum_NDecales" xml:space="preserve"><value>, {0} a little off</value></data>
+  <data name="Strum_UnEnTrop" xml:space="preserve"><value>, {0} extra stroke</value></data>
+  <data name="Strum_NEnTrop" xml:space="preserve"><value>, {0} extra strokes</value></data>
+  <data name="Strum_DerniersTours" xml:space="preserve"><value>Latest rounds: {0}</value></data>
+  <data name="Strum_Legende" xml:space="preserve"><value>Green: on time · orange: a little early or late · red: far off, missed or extra</value></data>
+  <data name="Strum_SensNonVerifie" xml:space="preserve"><value>The direction of the strokes (↓ down, ↑ up) is shown but not checked: the app cannot hear it reliably.</value></data>
+  <data name="Strum_Etouffe" xml:space="preserve"><value>muted</value></data>
+  <data name="Strum_TravaillerRythme" xml:space="preserve"><value>Work on the rhythm</value></data>
+  <data name="Strum_TravaillerRythmeTip" xml:space="preserve"><value>The strum pattern of the passage, to listen to and then play with muted strings, before playing it on the tablature</value></data>
+  <data name="Strum_MauvaisAccord" xml:space="preserve"><value>wrong chord</value></data>
+  <data name="Strum_CoupEtouffe" xml:space="preserve"><value>Muted stroke</value></data>
+  <data name="Strum_CoupEtouffeOublie" xml:space="preserve"><value>muted stroke missed</value></data>
+  <data name="Strum_VersLeBas" xml:space="preserve"><value> · downstroke</value></data>
+  <data name="Strum_VersLeHaut" xml:space="preserve"><value> · upstroke</value></data>
+  <data name="Strum_TechniqueGratte" xml:space="preserve"><value>strum</value></data>
 </root>

@@ -1,0 +1,154 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:r="using:GuitarTeacher.App.Resources"
+             xmlns:vm="using:GuitarTeacher.App.ViewModels"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1300" d:DesignHeight="860"
+             x:Class="GuitarTeacher.App.Views.RhythmView"
+             x:DataType="vm:RhythmViewModel">
+
+    <UserControl.Styles>
+        <!-- A place of the grid: the arrow of its stroke (or nothing), its count below. -->
+        <Style Selector="Border.coup">
+            <Setter Property="Height" Value="96"/>
+            <Setter Property="Margin" Value="3,0"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="{StaticResource GtCarteHaute}"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+        </Style>
+        <Style Selector="Border.coup.vide">
+            <Setter Property="Background" Value="Transparent"/>
+        </Style>
+        <Style Selector="Border.coup.courant">
+            <Setter Property="BorderBrush" Value="{StaticResource GtAccent}"/>
+        </Style>
+        <Style Selector="Border.coup.vert">
+            <Setter Property="Background" Value="{StaticResource GtNoteJuste}"/>
+        </Style>
+        <Style Selector="Border.coup.orange">
+            <Setter Property="Background" Value="{StaticResource GtNoteDecalee}"/>
+        </Style>
+        <Style Selector="Border.coup.rouge">
+            <Setter Property="Background" Value="{StaticResource GtNoteFausse}"/>
+        </Style>
+        <Style Selector="Border.coup TextBlock.fleche">
+            <Setter Property="FontSize" Value="52"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style Selector="Border.coup TextBlock.fleche.etouffe">
+            <Setter Property="FontSize" Value="24"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+        </Style>
+        <Style Selector="Border.coup.etouffe TextBlock.fleche">
+            <Setter Property="Margin" Value="0,0,0,18"/>
+        </Style>
+        <Style Selector="Border.coup.etouffe TextBlock.fleche.etouffe">
+            <Setter Property="Margin" Value="0,0,0,2"/>
+        </Style>
+        <Style Selector="Border.coup.vert TextBlock.fleche, Border.coup.orange TextBlock.fleche, Border.coup.rouge TextBlock.fleche">
+            <Setter Property="Foreground" Value="{StaticResource GtOnAccent}"/>
+        </Style>
+        <Style Selector="TextBlock.compte">
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Foreground" Value="{StaticResource GtFaint}"/>
+        </Style>
+        <Style Selector="TextBlock.compte.temps">
+            <Setter Property="Foreground" Value="{StaticResource GtTitle}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </UserControl.Styles>
+
+    <Grid RowDefinitions="Auto,Auto,*" RowSpacing="16" Margin="0,0,0,4">
+        <DockPanel>
+            <Button DockPanel.Dock="Right" Classes="plat" Content="{x:Static r:Ui.Strum_RetourMorceau}" Command="{Binding BackToSongCommand}"/>
+            <StackPanel Orientation="Horizontal" Spacing="16">
+                <TextBlock Classes="ecran-titre" Text="{x:Static r:Ui.Strum_Titre}"/>
+                <TextBlock Classes="muted" VerticalAlignment="Center" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"
+                           Text="{Binding Title}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <TextBlock Grid.Row="1" Classes="muted" TextWrapping="Wrap" Text="{x:Static r:Ui.Strum_Intro}"/>
+
+        <Border Grid.Row="2" Classes="bloc" Padding="24,18">
+            <StackPanel Spacing="18">
+                <TextBlock Classes="section" Text="{Binding Subtitle}"/>
+
+                <!-- The pattern: one row per bar, the arrows on their beats. -->
+                <ItemsControl ItemsSource="{Binding Slots}" IsVisible="{Binding HasPattern}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Columns="{Binding SlotsPerBar}"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:RhythmViewModel+Slot">
+                            <StackPanel Margin="0,0,0,12">
+                                <Border Classes="coup" Classes.vide="{Binding !HasStroke}" Classes.courant="{Binding IsCurrent}" Classes.etouffe="{Binding Muted}"
+                                        Classes.vert="{Binding IsGreen}" Classes.orange="{Binding IsOrange}" Classes.rouge="{Binding IsRed}">
+                                    <Grid>
+                                        <TextBlock Classes="fleche" Text="{Binding Arrow}"/>
+                                        <!-- A muted stroke: an x under its arrow. -->
+                                        <TextBlock Classes="fleche etouffe" Text="x" IsVisible="{Binding Muted}" ToolTip.Tip="{x:Static r:Ui.Strum_Etouffe}"/>
+                                    </Grid>
+                                </Border>
+                                <TextBlock Classes="compte chiffre" Classes.temps="{Binding OnBeat}" Text="{Binding Count}"/>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Classes="meta" TextWrapping="Wrap" Text="{x:Static r:Ui.Strum_Legende}" IsVisible="{Binding HasPattern}"/>
+
+                <!-- Tempo, metronome, listen, play. -->
+                <WrapPanel Orientation="Horizontal" IsVisible="{Binding HasPattern}">
+                    <Border Background="{StaticResource GtPage}" CornerRadius="10" Padding="3" Margin="0,0,16,8">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button Classes="plat" Width="34" Height="34" Content="−" FontSize="17" Command="{Binding SlowerTempoCommand}"
+                                    AutomationProperties.Name="{x:Static r:Ui.Strum_Ralentir}"/>
+                            <Slider Width="180" Minimum="{Binding MinBpm}" Maximum="{Binding MaxBpm}" Value="{Binding Bpm}"
+                                    SmallChange="1" LargeChange="4" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center"
+                                    AutomationProperties.Name="{x:Static r:Ui.Strum_Tempo}"/>
+                            <TextBlock Classes="chiffre" MinWidth="64" Text="{Binding TempoText}" VerticalAlignment="Center"/>
+                            <Button Classes="plat" Width="34" Height="34" Content="+" FontSize="17" Command="{Binding FasterTempoCommand}"
+                                    AutomationProperties.Name="{x:Static r:Ui.Strum_Accelerer}"/>
+                        </StackPanel>
+                    </Border>
+                    <CheckBox Content="{x:Static r:Ui.Strum_Metronome}" IsChecked="{Binding MetronomeOn}" Margin="0,0,16,8"/>
+                    <Button Classes="plat" MinHeight="42" Content="{Binding ListenLabel}" Command="{Binding ListenCommand}" Margin="0,0,12,8"/>
+                    <Button Classes="principal" MinHeight="42" Content="{Binding PlayLabel}" Command="{Binding PlayCommand}" Margin="0,0,12,8"/>
+                </WrapPanel>
+
+                <TextBlock Classes="error" Text="{Binding Error}" TextWrapping="Wrap"
+                           IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+
+                <!-- The rounds: the last one, the latest few, and the rhythm learnt. -->
+                <StackPanel Spacing="4">
+                    <TextBlock FontSize="17" FontWeight="SemiBold" Text="{Binding RoundText}"
+                               IsVisible="{Binding RoundText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                    <TextBlock Classes="muted chiffre" Text="{Binding TrendText}"
+                               IsVisible="{Binding TrendText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
+                </StackPanel>
+                <Border Background="{StaticResource GtOkFond}" BorderBrush="{StaticResource GtOkBord}" BorderThickness="1" CornerRadius="12"
+                        Padding="16,12" IsVisible="{Binding MasteredVisible}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="principal" Content="{x:Static r:Ui.Strum_JouerTablature}"
+                                Command="{Binding BackToSongCommand}"/>
+                        <TextBlock Foreground="{StaticResource GtOkEncre}" VerticalAlignment="Center" TextWrapping="Wrap"
+                                   Text="{x:Static r:Ui.Strum_Acquis}"/>
+                    </DockPanel>
+                </Border>
+
+                <TextBlock Classes="meta" TextWrapping="Wrap" Text="{x:Static r:Ui.Strum_SensNonVerifie}" IsVisible="{Binding HasPattern}"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

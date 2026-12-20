@@ -924,4 +924,40 @@
   <data name="Collection_Renomme" xml:space="preserve"><value>Sammlung in „{0}“ umbenannt.</value></data>
   <data name="Collection_NomPris" xml:space="preserve"><value>Eine andere Sammlung heißt schon „{0}“.</value></data>
   <data name="Collection_Supprime" xml:space="preserve"><value>Die Sammlung „{0}“ ist gelöscht; ihre Stücke bleiben in der Bibliothek.</value></data>
+  <data name="Main_Rythme" xml:space="preserve"><value>Rhythmus</value></data>
+  <data name="Strum_Titre" xml:space="preserve"><value>Rhythmus üben</value></data>
+  <data name="Strum_Intro" xml:space="preserve"><value>Das Anschlagmuster der Stelle. Hör es dir an und schlag es dann mit abgedämpften Saiten (linke Hand liegt auf, ohne zu drücken): Nur der Zeitpunkt jedes Anschlags zählt.</value></data>
+  <data name="Strum_TempoBpm" xml:space="preserve"><value>{0} BPM</value></data>
+  <data name="Strum_Tempo" xml:space="preserve"><value>Tempo</value></data>
+  <data name="Strum_Ralentir" xml:space="preserve"><value>Langsamer</value></data>
+  <data name="Strum_Accelerer" xml:space="preserve"><value>Schneller</value></data>
+  <data name="Strum_Metronome" xml:space="preserve"><value>Metronom</value></data>
+  <data name="Strum_EcouterMotif" xml:space="preserve"><value>Muster anhören</value></data>
+  <data name="Strum_JouerCordesEtouffees" xml:space="preserve"><value>Abgedämpft spielen</value></data>
+  <data name="Strum_Arreter" xml:space="preserve"><value>Stopp</value></data>
+  <data name="Strum_RetourMorceau" xml:space="preserve"><value>Zurück zum Stück</value></data>
+  <data name="Strum_JouerTablature" xml:space="preserve"><value>Auf der Tabulatur spielen</value></data>
+  <data name="Strum_Acquis" xml:space="preserve"><value>Rhythmus sitzt: 3 Durchgänge hintereinander im Timing. Du kannst ihn auf der Tabulatur spielen.</value></data>
+  <data name="Strum_AucunGrattage" xml:space="preserve"><value>In diesem Stück ist kein Anschlag notiert (Pfeile ↓ ↑, Anschläge ⊓ V oder abgedämpfte Saiten x).</value></data>
+  <data name="Strum_MotifUneMesure" xml:space="preserve"><value>Muster aus Takt {0} · {1}/{2}</value></data>
+  <data name="Strum_MotifMesures" xml:space="preserve"><value>Muster aus Takt {0} bis {1} · {2}/{3}</value></data>
+  <data name="Strum_OuvrirAudio" xml:space="preserve"><value>Öffne zuerst das Audio (Bildschirm Audio), um das Muster zu hören oder zu spielen.</value></data>
+  <data name="Strum_TourUnCoup" xml:space="preserve"><value>Letzter Durchgang: {0} von {1} Anschlag im Timing</value></data>
+  <data name="Strum_TourCoups" xml:space="preserve"><value>Letzter Durchgang: {0} von {1} Anschlägen im Timing</value></data>
+  <data name="Strum_UnDecale" xml:space="preserve"><value>, {0} etwas daneben</value></data>
+  <data name="Strum_NDecales" xml:space="preserve"><value>, {0} etwas daneben</value></data>
+  <data name="Strum_UnEnTrop" xml:space="preserve"><value>, {0} Anschlag zu viel</value></data>
+  <data name="Strum_NEnTrop" xml:space="preserve"><value>, {0} Anschläge zu viel</value></data>
+  <data name="Strum_DerniersTours" xml:space="preserve"><value>Letzte Durchgänge: {0}</value></data>
+  <data name="Strum_Legende" xml:space="preserve"><value>Grün: im Timing · Orange: etwas zu früh oder zu spät · Rot: weit daneben, vergessen oder zu viel</value></data>
+  <data name="Strum_SensNonVerifie" xml:space="preserve"><value>Die Anschlagrichtung (↓ abwärts, ↑ aufwärts) wird gezeigt, aber nicht geprüft: Die App hört sie nicht zuverlässig.</value></data>
+  <data name="Strum_Etouffe" xml:space="preserve"><value>gedämpft</value></data>
+  <data name="Strum_TravaillerRythme" xml:space="preserve"><value>Rhythmus üben</value></data>
+  <data name="Strum_TravaillerRythmeTip" xml:space="preserve"><value>Das Anschlagmuster der Stelle, erst anhören, dann abgedämpft spielen, bevor du es auf der Tabulatur spielst</value></data>
+  <data name="Strum_MauvaisAccord" xml:space="preserve"><value>falscher Akkord</value></data>
+  <data name="Strum_CoupEtouffe" xml:space="preserve"><value>Gedämpfter Anschlag</value></data>
+  <data name="Strum_CoupEtouffeOublie" xml:space="preserve"><value>gedämpfter Anschlag vergessen</value></data>
+  <data name="Strum_VersLeBas" xml:space="preserve"><value> · Abschlag</value></data>
+  <data name="Strum_VersLeHaut" xml:space="preserve"><value> · Aufschlag</value></data>
+  <data name="Strum_TechniqueGratte" xml:space="preserve"><value>Anschlag</value></data>
 </root>

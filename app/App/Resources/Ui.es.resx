@@ -924,4 +924,40 @@
   <data name="Collection_Renomme" xml:space="preserve"><value>Colección renombrada a «{0}».</value></data>
   <data name="Collection_NomPris" xml:space="preserve"><value>Otra colección ya se llama «{0}».</value></data>
   <data name="Collection_Supprime" xml:space="preserve"><value>La colección «{0}» se ha eliminado; sus canciones siguen en la biblioteca.</value></data>
+  <data name="Main_Rythme" xml:space="preserve"><value>Ritmo</value></data>
+  <data name="Strum_Titre" xml:space="preserve"><value>Trabajar el ritmo</value></data>
+  <data name="Strum_Intro" xml:space="preserve"><value>El patrón de rasgueo del pasaje. Escúchalo y luego rasguéalo con las cuerdas apagadas (la mano izquierda apoyada sin apretar): solo cuenta el momento de cada golpe.</value></data>
+  <data name="Strum_TempoBpm" xml:space="preserve"><value>{0} BPM</value></data>
+  <data name="Strum_Tempo" xml:space="preserve"><value>Tempo</value></data>
+  <data name="Strum_Ralentir" xml:space="preserve"><value>Más lento</value></data>
+  <data name="Strum_Accelerer" xml:space="preserve"><value>Más rápido</value></data>
+  <data name="Strum_Metronome" xml:space="preserve"><value>Metrónomo</value></data>
+  <data name="Strum_EcouterMotif" xml:space="preserve"><value>Escuchar el patrón</value></data>
+  <data name="Strum_JouerCordesEtouffees" xml:space="preserve"><value>Tocar con cuerdas apagadas</value></data>
+  <data name="Strum_Arreter" xml:space="preserve"><value>Detener</value></data>
+  <data name="Strum_RetourMorceau" xml:space="preserve"><value>Volver a la canción</value></data>
+  <data name="Strum_JouerTablature" xml:space="preserve"><value>Tocar en la tablatura</value></data>
+  <data name="Strum_Acquis" xml:space="preserve"><value>Ritmo aprendido: 3 vueltas seguidas a tiempo. Puedes tocarlo en la tablatura.</value></data>
+  <data name="Strum_AucunGrattage" xml:space="preserve"><value>No hay rasgueo escrito en esta canción (flechas ↓ ↑, golpes ⊓ V o cuerdas apagadas x).</value></data>
+  <data name="Strum_MotifUneMesure" xml:space="preserve"><value>Patrón del compás {0} · {1}/{2}</value></data>
+  <data name="Strum_MotifMesures" xml:space="preserve"><value>Patrón de los compases {0} a {1} · {2}/{3}</value></data>
+  <data name="Strum_OuvrirAudio" xml:space="preserve"><value>Abre primero el audio (pantalla Audio) para escuchar o tocar el patrón.</value></data>
+  <data name="Strum_TourUnCoup" xml:space="preserve"><value>Última vuelta: {0} de {1} golpe a tiempo</value></data>
+  <data name="Strum_TourCoups" xml:space="preserve"><value>Última vuelta: {0} de {1} golpes a tiempo</value></data>
+  <data name="Strum_UnDecale" xml:space="preserve"><value>, {0} un poco desfasado</value></data>
+  <data name="Strum_NDecales" xml:space="preserve"><value>, {0} un poco desfasados</value></data>
+  <data name="Strum_UnEnTrop" xml:space="preserve"><value>, {0} golpe de más</value></data>
+  <data name="Strum_NEnTrop" xml:space="preserve"><value>, {0} golpes de más</value></data>
+  <data name="Strum_DerniersTours" xml:space="preserve"><value>Últimas vueltas: {0}</value></data>
+  <data name="Strum_Legende" xml:space="preserve"><value>Verde: a tiempo · naranja: un poco adelantado o atrasado · rojo: muy desfasado, olvidado o de más</value></data>
+  <data name="Strum_SensNonVerifie" xml:space="preserve"><value>El sentido de los golpes (↓ hacia abajo, ↑ hacia arriba) se muestra pero no se comprueba: la app no lo oye de forma fiable.</value></data>
+  <data name="Strum_Etouffe" xml:space="preserve"><value>apagado</value></data>
+  <data name="Strum_TravaillerRythme" xml:space="preserve"><value>Trabajar el ritmo</value></data>
+  <data name="Strum_TravaillerRythmeTip" xml:space="preserve"><value>El patrón de rasgueo del pasaje, para escucharlo y tocarlo con cuerdas apagadas antes de tocarlo en la tablatura</value></data>
+  <data name="Strum_MauvaisAccord" xml:space="preserve"><value>acorde equivocado</value></data>
+  <data name="Strum_CoupEtouffe" xml:space="preserve"><value>Golpe apagado</value></data>
+  <data name="Strum_CoupEtouffeOublie" xml:space="preserve"><value>golpe apagado olvidado</value></data>
+  <data name="Strum_VersLeBas" xml:space="preserve"><value> · golpe hacia abajo</value></data>
+  <data name="Strum_VersLeHaut" xml:space="preserve"><value> · golpe hacia arriba</value></data>
+  <data name="Strum_TechniqueGratte" xml:space="preserve"><value>rasgueo</value></data>
 </root>

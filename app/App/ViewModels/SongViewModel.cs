@@ -98,7 +98,7 @@ public partial class SongViewModel : ViewModelBase
     public const double FeedbackSeconds = 1.0;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSong), nameof(ShowRenderingHint), nameof(FretboardVisible), nameof(IsEditable), nameof(PlayFretboardVisible))]
+    [NotifyPropertyChangedFor(nameof(HasSong), nameof(ShowRenderingHint), nameof(FretboardVisible), nameof(IsEditable), nameof(PlayFretboardVisible), nameof(HasStrumming))]
     [NotifyCanExecuteChangedFor(nameof(EditTabCommand))]
     private Song? song;
 
@@ -1498,6 +1498,9 @@ public partial class SongViewModel : ViewModelBase
         if (t.HasFlag(Technique.Slide)) names.Add(Ui.SongVm_Glisse2);
         if (t.HasFlag(Technique.Bend)) names.Add(Ui.SongVm_Tire2);
         if (t.HasFlag(Technique.PalmMute)) names.Add(Ui.SongVm_Etouffe);
+        if (t.HasFlag(Technique.MutedStrum)) names.Add(Ui.Strum_CoupEtouffe);
+        if (t.HasFlag(Technique.StrumDown)) names.Add("↓");
+        if (t.HasFlag(Technique.StrumUp)) names.Add("↑");
         return string.Join(", ", names);
     }
 }

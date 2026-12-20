@@ -12,6 +12,12 @@ public enum Technique
     /// <summary>Hammer-on or pull-off: the note is not picked again.</summary>
     HammerPull = 4,
     PalmMute = 8,
+    /// <summary>Lot 28: a muted strum (dead notes only, written x): an attack with no pitch, no notes expected.</summary>
+    MutedStrum = 16,
+    /// <summary>Lot 28: a downstroke written on the beat (brush down or pick stroke down): low strings first.</summary>
+    StrumDown = 32,
+    /// <summary>Lot 28: an upstroke written on the beat: high strings first.</summary>
+    StrumUp = 64,
 }
 
 /// <summary>One note to play: guitar string (1 = high E, 6 = low E), fret and MIDI pitch.</summary>
@@ -32,6 +38,10 @@ public sealed record ExpectedEvent(
 {
     /// <summary>No new attack: every note continues from the previous one (legato).</summary>
     public bool IsLegato => Techniques.HasFlag(Technique.HammerPull) || Techniques.HasFlag(Technique.Slide);
+
+    /// <summary>Lot 28: a stroke of a strum pattern: a muted strum, or a chord with a written direction.</summary>
+    public bool IsStrum => Techniques.HasFlag(Technique.MutedStrum)
+        || (Notes.Count >= 2 && (Techniques.HasFlag(Technique.StrumDown) || Techniques.HasFlag(Technique.StrumUp)));
 }
 
 /// <summary>A bar as played (repeats unfolded): its number in the score (0-based) and its time span.</summary>

@@ -271,3 +271,16 @@ Vérifié par captures (sombre, clair, 1440 × 900 et 1100 × 700) et par les te
 - [ ] Supprimer un morceau d'un recueil (« … » › *Supprimer…*) : les suivants remontent d'un numéro.
 - [ ] Claude Desktop : transcrire une page puis demander de l'ajouter « dans le recueil Ma méthode, n° 7, avec l'étiquette prof » ; la carte apparaît à sa place. « Range les morceaux de la méthode dans l'ordre des pages » utilise `set_collection`.
 - [ ] En English, Deutsch et Español, en 1280 × 720 : la liste des recueils, les pastilles, la barre « Sélectionner » (six boutons) et les trois boîtes se lisent sans texte coupé.
+
+## 20/12 — lot 28 : le grattage
+
+- [ ] Ouvrir `assets/tabs/grattage.tex` : la tablature montre les ⊓ et V au-dessus des accords, les croix des coups étouffés et les noms G, C, D ; le bouton « Travailler le rythme » est là.
+- [ ] « Travailler le rythme » : le motif d'une mesure s'affiche (1, 2 &, 3 & avec un x sous le 3, 4 &). « Écouter le motif » : on entend le motif en boucle au casque (coups vers le haut égrenés de l'aigu au grave, coup étouffé en clic sec), le métronome suit la case cochée, la case jouée s'encadre au bon moment.
+- [ ] Changer le tempo pendant l'écoute (curseur et − / +) : le motif accélère ou ralentit tout de suite.
+- [ ] « Jouer cordes étouffées », main gauche posée sur les cordes : les flèches passent au vert quand le coup est à temps, à l'orange un peu à côté, au rouge très à côté ; un coup ajouté entre deux flèches compte « en trop ». Le bilan « Dernier tour : x coups sur y » correspond à ce que tu as joué.
+- [ ] Un coup étouffé joué fort puis doucement : il est entendu dans les deux cas ; un grattage aller-retour rapide n'est pas compté comme deux coups en trop.
+- [ ] Trois tours tout verts : l'encadré « Rythme acquis » propose « Jouer sur la tablature », qui ramène à l'écran Morceau.
+- [ ] Jouer le morceau pour de vrai : un accord gratté avec une corde ratée reste juste ; un accord avec la moitié des cordes muettes est « accord incomplet » ; un tout autre accord (par exemple un fa à la place du sol) est « mauvais accord » ; les coups étouffés oubliés sont signalés.
+- [ ] Le sens n'est pas jugé : gratter tout vers le bas ne donne aucune faute de sens (c'est voulu).
+- [ ] *Sweet Home Alabama* : avec Claude, « Convertir » la partition (dossier privé `prive/strumming/`), puis comparer avec `sweet-home-alabama-intro.tex` (deux premières mesures transcrites à la main) ; les ⊓ V et les accords doivent être les mêmes.
+- [ ] En English, Deutsch et Español, en 1280 × 720 : l'écran Rythme se lit sans texte coupé (boutons, légende, bilan).
