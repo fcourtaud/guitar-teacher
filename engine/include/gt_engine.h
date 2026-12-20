@@ -220,6 +220,21 @@ typedef struct GtGuideSample
 // synthesized strings only.
 GT_API int gt_set_guide_samples(const GtGuideSample* samples, int count);
 
+// Lot 27: short clips the app announces with (a spoken « Plus vite : 88 », a chime): mono samples at
+// their own rate (copied, each brought to the same loudness). Headphones only, at the player's level.
+typedef struct GtVoiceClip
+{
+    const float* data;
+    int32_t length;         // samples
+    double sample_rate;
+} GtVoiceClip;
+
+GT_API int gt_set_voice_clips(const GtVoiceClip* clips, int count);
+
+// Plays clip `index` once, from its start, at the next audio block (-1: stops the one playing).
+// Real-time safe: only an index is posted.
+GT_API void gt_play_voice_clip(int index);
+
 // Round-trip latency in seconds, measured by calibration: subtracted from the song position of
 // input-derived events (NoteOn, NoteOff, Pitch, Onset).
 GT_API void gt_set_latency_compensation(double seconds);

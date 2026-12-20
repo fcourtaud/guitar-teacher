@@ -89,6 +89,12 @@ internal static partial class NativeMethods
     [LibraryImport(Library, EntryPoint = "gt_set_guide_samples")]
     internal static unsafe partial int GtSetGuideSamples(GtGuideSample* samples, int count);
 
+    [LibraryImport(Library, EntryPoint = "gt_set_voice_clips")]
+    internal static unsafe partial int GtSetVoiceClips(GtVoiceClip* clips, int count);
+
+    [LibraryImport(Library, EntryPoint = "gt_play_voice_clip")]
+    internal static partial void GtPlayVoiceClip(int index);
+
     [LibraryImport(Library, EntryPoint = "gt_set_lowest_frequency")]
     internal static partial void GtSetLowestFrequency(float hz);
 

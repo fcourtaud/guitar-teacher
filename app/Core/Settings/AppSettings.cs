@@ -95,6 +95,8 @@ public sealed record PracticeSettings
     public bool FullScreenFretboard { get; init; } = true;
     /// <summary>Songs written with a capo are played without it (a few semitones lower).</summary>
     public bool WithoutCapo { get; init; }
+    /// <summary>Lot 27: the tempo that rises in a loop as it is mastered (off by default).</summary>
+    public GuitarTeacher.Core.Evaluation.TempoRampSettings TempoRamp { get; init; } = new();
 }
 
 public sealed record AppSettings

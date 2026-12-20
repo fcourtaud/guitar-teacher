@@ -538,6 +538,38 @@ void Engine::setGuideSamples (const GtGuideSample* samples, int count)
     callback.getGuide().setSamples (guideSamples.empty() ? nullptr : guideSamples.data(), (int) guideSamples.size());
 }
 
+void Engine::setVoiceClips (const GtVoiceClip* clips, int count)
+{
+    // Same hand-over as the guide's samples: the audio thread leaves the old clips before they are freed.
+    if (! voiceClips.empty())
+    {
+        callback.getAnnouncer().setClips (nullptr, 0);
+        callback.waitForCallbacks (2, 500);
+    }
+    voiceClips.clear();
+    for (int i = 0; i < count; ++i)
+    {
+        const auto& c = clips[i];
+        Announcer::Clip clip;
+        if (c.data != nullptr && c.length >= 2 && c.sample_rate > 0.0)
+        {
+            clip.rate = c.sample_rate;
+            clip.data.assign (c.data, c.data + c.length);
+            // Brought to a loudness of 1: the announcer plays it at the player's own level.
+            if (const float level = Announcer::loudestRms (clip.data.data(), (int) clip.data.size(), clip.rate); level > 1.0e-4f)
+                for (float& v : clip.data)
+                    v /= level;
+        }
+        voiceClips.push_back (std::move (clip)); // an empty clip keeps the indexes: it plays nothing
+    }
+    callback.getAnnouncer().setClips (voiceClips.empty() ? nullptr : voiceClips.data(), (int) voiceClips.size());
+}
+
+void Engine::playVoiceClip (int index) noexcept
+{
+    callback.getAnnouncer().play (index);
+}
+
 void Engine::setMetronome (bool on, float gain) noexcept
 {
     callback.getMetronome().setEnabled (on);

@@ -249,6 +249,7 @@ public partial class App : Application
             var evaluator = new NativeEvaluator();
             var song = new SongViewModel(transport, () => audio.IsOpen, metronome, evaluator);
             song.KeepAwake = new WindowsKeepAwake(); // lot 26: no sleep while a song runs
+            song.AnnouncementVoice = new WindowsAnnouncementVoice(); // lot 27: « Plus vite : 88 » in the headphones
             var record = new RecordViewModel(audioEngine, transport, metronome, evaluator, () => audio.IsOpen,
                                              () => audio.CalibratedLatency ?? 0);
             audio.PropertyChanged += (_, e) =>

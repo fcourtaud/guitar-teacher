@@ -59,6 +59,8 @@ public:
     void setGuide (bool on, float gain) noexcept;
     // Recorded notes of the user's guitar for the guide (copied; see gt_set_guide_samples).
     void setGuideSamples (const GtGuideSample* samples, int count);
+    void setVoiceClips (const GtVoiceClip* clips, int count);
+    void playVoiceClip (int index) noexcept;
     void setLatencyCompensation (double seconds) noexcept { callback.setLatencyCompensation (seconds); }
 
     // Evaluation (see gt_load_expected).
@@ -111,6 +113,7 @@ private:
     std::vector<Metronome::Beat> beats;  // read by the audio thread
     std::vector<Guide::Note> guideNotes; // read by the audio thread
     std::vector<Guide::Sample> guideSamples; // read by the audio thread
+    std::vector<Announcer::Clip> voiceClips;  // read by the audio thread
     std::vector<Evaluator::Expected> expected; // read and updated by the audio thread
     std::unique_ptr<juce::AudioPluginFormatManager> pluginFormats; // message thread
     std::unique_ptr<EditorWindow> editorWindow;                    // message thread

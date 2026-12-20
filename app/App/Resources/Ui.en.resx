@@ -931,4 +931,33 @@
   <data name="Listen_Question" xml:space="preserve"><value>You have already played part of the session. Starting from zero resets the score and the counts; the part played stays in your history. Otherwise you just go back to the start and the session goes on.</value></data>
   <data name="Listen_RecommencerZero" xml:space="preserve"><value>Start from zero</value></data>
   <data name="Listen_GarderStatistiques" xml:space="preserve"><value>Keep the statistics</value></data>
+  <data name="Laps_Tour" xml:space="preserve"><value>Lap {0}</value></data>
+  <data name="Laps_TourScore" xml:space="preserve"><value>Lap {0} — {1:0}%</value></data>
+  <data name="Laps_TourPrecedent" xml:space="preserve"><value> (lap {0}: {1:0}%)</value></data>
+  <data name="Laps_PlusRapide" xml:space="preserve"><value>The next loop will be faster: {0} → {1}</value></data>
+  <data name="Laps_PlusLente" xml:space="preserve"><value>Too many missed laps: the next loop will be slower: {0} → {1}</value></data>
+  <data name="Laps_VoixPlusVite" xml:space="preserve"><value>Faster: {0}.</value></data>
+  <data name="Laps_VoixMoinsVite" xml:space="preserve"><value>Slower: {0}.</value></data>
+  <data name="Laps_RevenirTempo" xml:space="preserve"><value>Back to the previous tempo ({0}%)</value></data>
+  <data name="Laps_InfobulleTour" xml:space="preserve"><value>Lap {0}: {1:0}% at {2}</value></data>
+  <data name="Laps_InfobulleTourIncomplet" xml:space="preserve"><value>Lap {0} interrupted ({1:0}% at {2}): left out of the curve</value></data>
+  <data name="Laps_AucunTourComplet" xml:space="preserve"><value>No complete lap of the loop.</value></data>
+  <data name="Laps_TourComplet" xml:space="preserve"><value>1 complete lap: {1:0}%.</value></data>
+  <data name="Laps_ToursComplets" xml:space="preserve"><value>{0} complete laps: the first at {1:0}%, the last at {2:0}% (best: {3:0}%).</value></data>
+  <data name="Laps_ToursBoucle" xml:space="preserve"><value>Laps of the loop</value></data>
+  <data name="Laps_TempoAuto" xml:space="preserve"><value>Speed up when it's right</value></data>
+  <data name="Laps_TempoAutoInfobulle" xml:space="preserve"><value>In a loop, the tempo goes up after laps without a single fault, the more so as your laps at this tempo are right. Never while there are faults; several missed laps bring it back down.</value></data>
+  <data name="Laps_AnnonceVocale" xml:space="preserve"><value>Spoken announcement</value></data>
+  <data name="Laps_AnnonceVocaleInfobulle" xml:space="preserve"><value>A voice announces the speed-up in the headphones, at the end of the lap (a short chime if Windows has no voice for this language).</value></data>
+  <data name="Laps_ToursParfaits" xml:space="preserve"><value>Faultless laps before speeding up</value></data>
+  <data name="Laps_PasMax" xml:space="preserve"><value>Largest step (%)</value></data>
+  <data name="Laps_TempoMax" xml:space="preserve"><value>Highest tempo (%)</value></data>
+  <data name="Laps_HistoriqueTitre" xml:space="preserve"><value>Your loops</value></data>
+  <data name="Laps_HistoriqueAide" xml:space="preserve"><value>Mean score of the complete laps, day by day.</value></data>
+  <data name="Laps_BoucleMesures" xml:space="preserve"><value>Bars {0} to {1}</value></data>
+  <data name="Laps_BouclePoints" xml:space="preserve"><value>Bar {0}, beat {1} → bar {2}, beat {3}</value></data>
+  <data name="Laps_JourBoucle" xml:space="preserve"><value>{0}: {1:0}% ({2} laps, {3}%)</value></data>
+  <data name="Laps_JourBoucleUn" xml:space="preserve"><value>{0}: {1:0}% (1 lap, {3}%)</value></data>
+  <data name="Laps_Progression" xml:space="preserve"><value>{0:+0;-0;0} points since the first day</value></data>
+  <data name="Laps_SeanceTours" xml:space="preserve"><value> · laps: {0}</value></data>
 </root>

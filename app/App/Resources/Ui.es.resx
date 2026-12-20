@@ -931,4 +931,33 @@
   <data name="Listen_Question" xml:space="preserve"><value>Ya has tocado parte de la sesión. Empezar de cero pone a cero la puntuación y los contadores; lo tocado queda en tu historial. Si no, simplemente vuelves al principio y la sesión continúa.</value></data>
   <data name="Listen_RecommencerZero" xml:space="preserve"><value>Empezar de cero</value></data>
   <data name="Listen_GarderStatistiques" xml:space="preserve"><value>Conservar las estadísticas</value></data>
+  <data name="Laps_Tour" xml:space="preserve"><value>Vuelta {0}</value></data>
+  <data name="Laps_TourScore" xml:space="preserve"><value>Vuelta {0} — {1:0} %</value></data>
+  <data name="Laps_TourPrecedent" xml:space="preserve"><value> (vuelta {0}: {1:0} %)</value></data>
+  <data name="Laps_PlusRapide" xml:space="preserve"><value>La próxima vuelta será más rápida: {0} → {1}</value></data>
+  <data name="Laps_PlusLente" xml:space="preserve"><value>Demasiadas vueltas falladas: la próxima será más lenta: {0} → {1}</value></data>
+  <data name="Laps_VoixPlusVite" xml:space="preserve"><value>Más rápido: {0}.</value></data>
+  <data name="Laps_VoixMoinsVite" xml:space="preserve"><value>Más despacio: {0}.</value></data>
+  <data name="Laps_RevenirTempo" xml:space="preserve"><value>Volver al tempo anterior ({0} %)</value></data>
+  <data name="Laps_InfobulleTour" xml:space="preserve"><value>Vuelta {0}: {1:0} % a {2}</value></data>
+  <data name="Laps_InfobulleTourIncomplet" xml:space="preserve"><value>Vuelta {0} interrumpida ({1:0} % a {2}): fuera de la curva</value></data>
+  <data name="Laps_AucunTourComplet" xml:space="preserve"><value>Ninguna vuelta completa del bucle.</value></data>
+  <data name="Laps_TourComplet" xml:space="preserve"><value>1 vuelta completa: {1:0} %.</value></data>
+  <data name="Laps_ToursComplets" xml:space="preserve"><value>{0} vueltas completas: la primera al {1:0} %, la última al {2:0} % (mejor: {3:0} %).</value></data>
+  <data name="Laps_ToursBoucle" xml:space="preserve"><value>Vueltas del bucle</value></data>
+  <data name="Laps_TempoAuto" xml:space="preserve"><value>Acelerar cuando sale bien</value></data>
+  <data name="Laps_TempoAutoInfobulle" xml:space="preserve"><value>En bucle, el tempo sube tras vueltas sin ningún fallo, tanto más cuanto mejor te salen las vueltas a ese tempo. Nunca mientras queden fallos; varias vueltas falladas lo vuelven a bajar.</value></data>
+  <data name="Laps_AnnonceVocale" xml:space="preserve"><value>Aviso por voz</value></data>
+  <data name="Laps_AnnonceVocaleInfobulle" xml:space="preserve"><value>Una voz anuncia la aceleración en los auriculares, al final de la vuelta (una señal breve si Windows no tiene voz para este idioma).</value></data>
+  <data name="Laps_ToursParfaits" xml:space="preserve"><value>Vueltas sin fallos antes de acelerar</value></data>
+  <data name="Laps_PasMax" xml:space="preserve"><value>Paso máximo (%)</value></data>
+  <data name="Laps_TempoMax" xml:space="preserve"><value>Tempo máximo (%)</value></data>
+  <data name="Laps_HistoriqueTitre" xml:space="preserve"><value>Tus bucles</value></data>
+  <data name="Laps_HistoriqueAide" xml:space="preserve"><value>Media de las vueltas completas, día a día.</value></data>
+  <data name="Laps_BoucleMesures" xml:space="preserve"><value>Compases {0} a {1}</value></data>
+  <data name="Laps_BouclePoints" xml:space="preserve"><value>Compás {0}, tiempo {1} → compás {2}, tiempo {3}</value></data>
+  <data name="Laps_JourBoucle" xml:space="preserve"><value>{0}: {1:0} % ({2} vueltas, {3} %)</value></data>
+  <data name="Laps_JourBoucleUn" xml:space="preserve"><value>{0}: {1:0} % (1 vuelta, {3} %)</value></data>
+  <data name="Laps_Progression" xml:space="preserve"><value>{0:+0;-0;0} puntos desde el primer día</value></data>
+  <data name="Laps_SeanceTours" xml:space="preserve"><value> · vueltas: {0}</value></data>
 </root>

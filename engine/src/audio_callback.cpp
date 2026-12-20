@@ -16,6 +16,7 @@ void AudioCallback::prepare (double rate) noexcept
     detector.prepare (sampleRate.load()); // allocates: never called from the audio thread
     metronome.prepare (sampleRate.load());
     guide.prepare (sampleRate.load());
+    announcer.prepare (sampleRate.load());
     chordAnalyzer.prepare (detector.analysisSampleRate());
     evaluator.setChordAnalysis (&detector, &chordAnalyzer);
     if (simulatedBlock.size() < 16384)
@@ -236,6 +237,8 @@ void AudioCallback::audioDeviceIOCallbackWithContext (const float* const* inputs
     // Its level follows the guide's volume (lot 26), relative to the instrument's own: no reference
     // ties a sampled instrument to the player's guitar.
     instrumentSlot.render (guide.midiBlock(), outputs, numOutputs, numSamples, guide.isEnabled() ? guide.getGain() : 0.0f);
+    // Lot 27: an announcement (« Plus vite : 88 »), straight to the headphones, at the guitar's level.
+    announcer.process (outputs, numOutputs, numSamples, guide.referenceLevel());
     if (numOutputs > 0)
         outputMeter.process (outputs[0], numSamples);
 

@@ -6,6 +6,7 @@
 #include "note_detector.h"
 #include "evaluator.h"
 #include "guide.h"
+#include "announcer.h"
 #include "metronome.h"
 #include "plugin_slot.h"
 #include "transport.h"
@@ -80,6 +81,7 @@ public:
     Transport& getTransport() noexcept { return transport; }
     Metronome& getMetronome() noexcept { return metronome; }
     Guide& getGuide() noexcept { return guide; }
+    Announcer& getAnnouncer() noexcept { return announcer; }
     Evaluator& getEvaluator() noexcept { return evaluator; }
     PluginSlot& getPluginSlot() noexcept { return pluginSlot; }
     // The instrument that plays the song (Kontakt...): straight to the headphones, not through the
@@ -110,6 +112,7 @@ private:
     Transport transport;
     Metronome metronome;
     Guide guide;
+    Announcer announcer;
     Evaluator evaluator;
     ChordAnalyzer chordAnalyzer;
     PluginSlot pluginSlot { [this] { waitForCallbacks (2, 500); } };
