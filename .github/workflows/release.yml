@@ -124,4 +124,4 @@ jobs:
             $_.Extension -ne '.nupkg' -or $_.Name.Contains("-$version-")
           } | ForEach-Object FullName
           gh release create '${{ github.ref_name }}' $files --verify-tag --title "Guitar Teacher $version" `
-            --notes "Installateur : GuitarTeacher-win-Setup.exe. Les copies installées se mettent à jour seules. Site et aide : https://guitar-teacher.cheapbutsmart.com"
+            --notes "Installateur : GuitarTeacher-win-Setup.exe. Les copies installées se mettent à jour seules. Nouveautés : https://guitar-teacher.cheapbutsmart.com/aide/nouveautes.html. Site et aide : https://guitar-teacher.cheapbutsmart.com"

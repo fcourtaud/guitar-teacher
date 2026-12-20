@@ -32,6 +32,7 @@ CHAPTERS = [
     ('Envoyer un retour au développeur', 'Feedback an den Entwickler'),
     ('En cas de problème', 'Bei Problemen'),
     ('Mises à jour', 'Updates'),
+    ('Nouveautés', 'Neuigkeiten'),
     ('Désinstaller', 'Deinstallieren'),
 ]
 T = ' — Hilfe zu Guitar Teacher'
@@ -49,6 +50,20 @@ MATERIEL = dict(
 <div class="encadre"><span><b>Kein Audio-Interface?</b> Ein Gitarre-USB-Kabel mit dem Treiber ASIO4ALL kann aushelfen, aber Verzögerung und Signalqualität sind schlechter. Die Erkennung arbeitet mit dem rohen Gitarrenklang: Je sauberer er ist, desto besser hört sie.</span></div>''')
 
 PAGES = {
+    'nouveautes.html': dict(
+        title='Neuigkeiten — Hilfe zu Guitar Teacher', fil='Fehlerbehebung › Neuigkeiten', h1='Neuigkeiten',
+        chapo='Was sich von Version zu Version ändert. Installierte Kopien aktualisieren sich selbst.',
+        body=r'''<h2>Version 0.23.0</h2>
+<ul>
+<li><b>Rhythmus üben.</b> Die Pfeile ↓ ↑, die Zeichen ⊓ V und die gedämpften Schläge x geschlagener Noten werden gelesen und mit den Akkordnamen auf der Tabulatur angezeigt, und geschlagene Akkorde werden bewertet. Der neue Bildschirm „Rhythmus üben“ zeigt das Muster groß: Du hörst es in deinem Tempo an, spielst es dann mit gedämpften Saiten, und jeder Pfeil wird grün, orange oder rot, je nachdem, ob der Schlag im Takt kommt. Das Stück braucht notierte Anschläge. <a href="/aide/rythme.html">Rhythmus üben</a></li>
+<li><b>Die Runden der Schleife.</b> Jede Runde wird bewertet: „Runde 7 — 80 % (Runde 6: 70 %)“ während du spielst, eine Kurve der Runden in der Bilanz der Session und „Deine Schleifen“ Tag für Tag im Verlauf. <a href="/aide/attente-boucle.html">Wartemodus und Schleife</a> · <a href="/aide/progression.html">Dein Fortschritt</a></li>
+<li><b>Schneller, wenn es sitzt.</b> Als Option steigt das Tempo nach zwei fehlerfreien Runden hintereinander, nie solange ein Fehler bleibt, und umso mehr, je besser du spielst. Die Erhöhung wird auf dem Bildschirm und von einer Stimme im Kopfhörer angesagt.</li>
+<li><b>Stück anhören.</b> Unter den Einstellungen spielt die App das Stück so, wie es gespielt werden soll, im gewählten Tempo, auf Wunsch mit Metronom. Nichts wird bewertet. <a href="/aide/jouer.html#ecouter">Das Stück anhören</a></li>
+<li><b>Beim Spielen.</b> Die Einstellung, mit der die App mit dir spielt, heißt jetzt „Mitspielen“: Bei 100 % klingt sie so laut wie deine Gitarre, bei 0 % schweigt sie. <kbd>Leertaste</kbd> pausiert und setzt fort. „Zurück zum Anfang“ (Taste <kbd>Pos1</kbd>) beginnt wieder am Anfang der Schleife oder des Stücks, mit Einzählen, und bietet an, die Zähler zurückzusetzen. Der Computer geht nicht mehr in den Ruhezustand, solange das Stück läuft. <a href="/aide/jouer.html">Ein Stück spielen</a></li>
+<li><b>Die Bibliothek ordnen.</b> Schlagwörter („Blues“, „Lehrer“…) als Filter-Chips, darunter „Ohne Schlagwort“ für das, was noch nicht eingeordnet ist, und Sammlungen: nummerierte Listen in fester Reihenfolge, wie eine Gitarrenschule. Export und Import behalten sie. <a href="/aide/jouer.html#ranger">Ordnen: Schlagwörter und Sammlungen</a></li>
+<li><b>Noten ohne Tabulatur.</b> Noten nur in klassischer Notation lassen sich importieren: Die Töne werden gelesen, und die App wählt Saiten und Bünde, unter Beachtung der notierten Fingersätze. <a href="/aide/pdf.html">PDF-Noten importieren</a></li>
+<li><b>Behoben.</b> Die erste Note wird nicht mehr als gespielt gezählt, bevor du überhaupt etwas gespielt hast.</li>
+</ul>'''),
     'index.html': MATERIEL,
     'materiel.html': MATERIEL,
     'accorder.html': dict(
@@ -220,7 +235,7 @@ PAGES = {
 <div class="encadre"><span><b>Eine Tabulatur weiterzugeben</b> liegt in deiner Verantwortung: Je nach Stück erlauben die Rechte nicht unbedingt, sie zu verbreiten. Tausche am besten eigene Transkriptionen, Übungen oder lizenzfreie Stücke.</span></div>
 <h2 id="ranger">Ordnen: Schlagwörter und Sammlungen</h2>
 <p><b>Schlagwörter</b> fassen Stücke frei zusammen: „Blues“, „Lehrer“, „zum Üben“… Ein Stück kann mehrere haben. Menü „…“ einer Karte, <i>Schlagwörter…</i>: Tippe ein Schlagwort (die App schlägt die vorhandenen vor) oder klicke auf ein schon verwendetes. Im Modus „Auswählen“ verschlagwortet „Verschlagworten (N)“ alle angehakten Stücke auf einmal. „Blues“ und „blues“ sind dasselbe Schlagwort.</p>
-<p>Die Schlagwörter erscheinen als Pillen über den Karten. Ein Klick auf eine Pille zeigt nur ihre Stücke; bei mehreren Pillen muss ein Stück alle haben. „Alle“ hebt den Filter auf. Die Suche findet auch Schlagwörter, und die App merkt sich den Filter von einem Start zum nächsten.</p>
+<p>Die Schlagwörter erscheinen als Pillen über den Karten. Ein Klick auf eine Pille zeigt nur ihre Stücke; bei mehreren Pillen muss ein Stück alle haben. „Alle“ hebt den Filter auf; „Ohne Schlagwort“ zeigt nur die Stücke, die keines haben. Die Suche findet auch Schlagwörter, und die App merkt sich den Filter von einem Start zum nächsten.</p>
 <p><b>Eine Sammlung</b> hält ihre Stücke in einer Reihenfolge, wie ein Lehrbuch mit den Nummern 1 bis 24. Menü „…“ einer Karte, <i>Zu einer Sammlung hinzufügen…</i> (oder „In Sammlung (N)“ im Modus „Auswählen“): Wähle eine Sammlung oder gib den Namen einer neuen ein. Die Liste links neben den Pillen zeigt eine Sammlung: ihre Stücke nummeriert, in ihrer Reihenfolge, und wie viele sicher sitzen. In einer Sammlung bietet das Menü „…“ <i>Nach oben</i>, <i>Nach unten</i> und <i>Aus der Sammlung nehmen</i>. Ein Stück kann in mehreren Sammlungen sein.</p>
 <p>„Verwalten…“ benennt ein Schlagwort oder eine Sammlung um oder löscht sie; Löschen verlangt einen zweiten Klick und löscht nie ein Stück. „Sammlung exportieren“ legt die ganze Sammlung in eine ZIP-Datei: Schlagwörter und die Reihenfolge der Sammlungen reisen mit dem Export, und ein Import stellt sie wieder her, auch für ein Stück, das schon in deiner Bibliothek ist.</p>
 <h2>Die Session vorbereiten</h2>

@@ -32,6 +32,7 @@ CHAPTERS = [
     ('Envoyer un retour au développeur', 'Sending feedback to the developer'),
     ('En cas de problème', 'If something goes wrong'),
     ('Mises à jour', 'Updates'),
+    ('Nouveautés', 'What&#x27;s new'),
     ('Désinstaller', 'Uninstalling'),
 ]
 T = ' — Guitar Teacher help'
@@ -49,6 +50,20 @@ MATERIEL = dict(
 <div class="encadre"><span><b>No audio interface?</b> A guitar-to-USB cable with the ASIO4ALL driver can do the job, but the delay and the signal quality are worse. The detection works on the raw guitar sound: the cleaner it is, the better it hears.</span></div>''')
 
 PAGES = {
+    'nouveautes.html': dict(
+        title="What's new — Guitar Teacher help", fil="Troubleshooting › What's new", h1="What's new",
+        chapo='What changes from one version to the next. Installed copies update themselves.',
+        body=r'''<h2>Version 0.23.0</h2>
+<ul>
+<li><b>Working on the rhythm.</b> The ↓ ↑ arrows, the ⊓ V signs and the muted x strokes of a strummed sheet are read and shown on the tablature with the chord names, and strummed chords are judged. The new “Work on the rhythm” screen shows the pattern large: you listen to it at your tempo, then play it with muted strings, and each arrow turns green, orange or red depending on whether the stroke lands on time. The song needs written strumming. <a href="/aide/rythme.html">Working on the rhythm</a></li>
+<li><b>Laps of the loop.</b> Each lap is scored: “Lap 7 — 80 % (lap 6: 70 %)” while you play, a chart of the laps in the session summary, and “Your loops”, day after day, in the History. <a href="/aide/attente-boucle.html">Wait mode and the loop</a> · <a href="/aide/progression.html">Your progress</a></li>
+<li><b>Speed up when it's right.</b> As an option, the tempo goes up after two laps in a row without a mistake, never while a mistake remains, and more so the better you do. The rise is announced on screen and by a voice in the headphones.</li>
+<li><b>Listen to the song.</b> Under the settings, the app plays the song as it should be played, at the chosen tempo, with the metronome if you like. Nothing is scored. <a href="/aide/jouer.html#ecouter">Listening to the song</a></li>
+<li><b>While playing.</b> The setting that makes the app play along with you is now called “Play along”: at 100 % it sounds as loud as your guitar, at 0 % it is silent. <kbd>Space</kbd> pauses and resumes. “Back to the start” (<kbd>Home</kbd> key) starts again from the beginning of the loop or the song, with the count-in, and offers to reset the counters. The computer no longer goes to sleep while the song is running. <a href="/aide/jouer.html">Playing a song</a></li>
+<li><b>Organising the library.</b> Tags (“blues”, “teacher”…) as chips to filter, including “Untagged” to find what is not sorted yet, and collections: numbered lists, in order, like a method book. Export and import keep them. <a href="/aide/jouer.html#ranger">Organising: tags and collections</a></li>
+<li><b>Sheets without tablature.</b> A sheet in standard notation only can be imported: the notes are read, and the app picks the strings and frets, following the written fingerings. <a href="/aide/pdf.html">Importing a PDF sheet</a></li>
+<li><b>Fixed.</b> The first note is no longer counted as played before you have played anything.</li>
+</ul>'''),
     'index.html': MATERIEL,
     'materiel.html': MATERIEL,
     'accorder.html': dict(
@@ -220,7 +235,7 @@ PAGES = {
 <div class="encadre"><span><b>Sharing a tab</b> is your responsibility: depending on the song, its rights do not necessarily allow you to pass it on. Prefer to exchange your own transcriptions, exercises, or royalty-free songs.</span></div>
 <h2 id="ranger">Organising: tags and collections</h2>
 <p><b>Tags</b> group songs freely: “blues”, “teacher”, “to practise”… A song can have several. Menu “…” of a card, <i>Tags…</i>: type a tag (the app suggests the existing ones) or click a tag already used. In the “Select” mode, “Tag (N)” tags every song ticked at once. “Blues” and “blues” are the same tag.</p>
-<p>Tags show as pills above the cards. A click on a pill shows only its songs; with several pills, a song must have them all. “All” clears the filter. The search also finds tags, and the app remembers the filter from one start to the next.</p>
+<p>Tags show as pills above the cards. A click on a pill shows only its songs; with several pills, a song must have them all. “All” clears the filter; “Untagged” shows only the songs that have none. The search also finds tags, and the app remembers the filter from one start to the next.</p>
 <p><b>A collection</b> keeps its songs in an order, like a method book numbered from 1 to 24. Menu “…” of a card, <i>Add to a collection…</i> (or “To collection (N)” in the “Select” mode): choose a collection or give the name of a new one. The list on the left of the pills shows a collection: its songs numbered, in its order, with how many are mastered. In a collection, the “…” menu offers <i>Move up</i>, <i>Move down</i> and <i>Take out of the collection</i>. A song can be in several collections.</p>
 <p>“Manage…” renames or deletes a tag or a collection; deleting asks for a second click and never deletes a song. “Export the collection” puts the whole collection in a zip: tags and the order of collections travel with the export, and an import brings them back, even for a song already in your library.</p>
 <h2>Preparing the session</h2>

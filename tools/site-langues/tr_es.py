@@ -32,6 +32,7 @@ CHAPTERS = [
     ('Envoyer un retour au développeur', 'Enviar comentarios al desarrollador'),
     ('En cas de problème', 'Si algo falla'),
     ('Mises à jour', 'Actualizaciones'),
+    ('Nouveautés', 'Novedades'),
     ('Désinstaller', 'Desinstalar'),
 ]
 T = ' — ayuda de Guitar Teacher'
@@ -49,6 +50,20 @@ MATERIEL = dict(
 <div class="encadre"><span><b>¿Sin interfaz de audio?</b> Un cable guitarra-USB con el controlador ASIO4ALL puede servir, pero el retraso y la calidad de la señal son peores. La detección trabaja con el sonido sin procesar de la guitarra: cuanto más limpio, mejor oye.</span></div>''')
 
 PAGES = {
+    'nouveautes.html': dict(
+        title='Novedades — ayuda de Guitar Teacher', fil='Solución de problemas › Novedades', h1='Novedades',
+        chapo='Lo que cambia de una versión a otra. Las copias instaladas se actualizan solas.',
+        body=r'''<h2>Versión 0.23.0</h2>
+<ul>
+<li><b>Trabajar el ritmo.</b> Las flechas ↓ ↑, los signos ⊓ V y los golpes apagados x de una partitura rasgueada se leen y se muestran en la tablatura con el nombre de los acordes, y los acordes rasgueados se evalúan. La nueva pantalla «Trabajar el ritmo» muestra el patrón en grande: lo escuchas a tu tempo, luego lo tocas con las cuerdas apagadas, y cada flecha se pone verde, naranja o roja según el golpe caiga a tiempo o no. La canción necesita rasgueo escrito. <a href="/aide/rythme.html">Trabajar el ritmo</a></li>
+<li><b>Las vueltas del bucle.</b> Cada vuelta se puntúa: «Vuelta 7 — 80 % (vuelta 6: 70 %)» mientras tocas, una curva de las vueltas en el balance de la sesión y «Tus bucles», día tras día, en el Historial. <a href="/aide/attente-boucle.html">El modo espera y el bucle</a> · <a href="/aide/progression.html">Tu progreso</a></li>
+<li><b>Acelerar cuando sale bien.</b> Como opción, el tempo sube tras dos vueltas seguidas sin fallos, nunca mientras quede un fallo, y más cuanto mejor te sale. La subida se anuncia en pantalla y con una voz en los auriculares.</li>
+<li><b>Escuchar la canción.</b> Bajo los ajustes, la app toca la canción tal como debe tocarse, al tempo elegido, con metrónomo si quieres. No se puntúa nada. <a href="/aide/jouer.html#ecouter">Escuchar la canción</a></li>
+<li><b>Al tocar.</b> El ajuste con el que la app toca contigo se llama ahora «Tocar acompañado»: al 100 % suena tan fuerte como tu guitarra, al 0 % se calla. <kbd>Espacio</kbd> pausa y reanuda. «Volver al principio» (tecla <kbd>Inicio</kbd>) vuelve a empezar desde el principio del bucle o de la canción, con la cuenta previa, y propone poner los contadores a cero. El ordenador ya no entra en suspensión mientras la canción está sonando. <a href="/aide/jouer.html">Tocar una canción</a></li>
+<li><b>Ordenar la biblioteca.</b> Etiquetas («blues», «profe»…) en chips para filtrar, entre ellas «Sin etiqueta» para encontrar lo que aún no está ordenado, y colecciones: listas numeradas, en orden, como un método. La exportación y la importación las conservan. <a href="/aide/jouer.html#ranger">Ordenar: etiquetas y colecciones</a></li>
+<li><b>Partituras sin tablatura.</b> Se puede importar una partitura solo en notación clásica: se leen las notas y la app elige las cuerdas y los trastes, respetando las digitaciones escritas. <a href="/aide/pdf.html">Importar una partitura PDF</a></li>
+<li><b>Corregido.</b> La primera nota ya no se cuenta como tocada antes de que hayas tocado nada.</li>
+</ul>'''),
     'index.html': MATERIEL,
     'materiel.html': MATERIEL,
     'accorder.html': dict(
@@ -220,7 +235,7 @@ PAGES = {
 <div class="encadre"><span><b>Compartir una tablatura</b> es responsabilidad tuya: según la canción, sus derechos no siempre permiten difundirla. Intercambia preferentemente tus propias transcripciones, ejercicios o canciones libres de derechos.</span></div>
 <h2 id="ranger">Ordenar: etiquetas y colecciones</h2>
 <p><b>Las etiquetas</b> agrupan canciones libremente: «blues», «profe», «para practicar»… Una canción puede tener varias. Menú «…» de una tarjeta, <i>Etiquetas…</i>: escribe una etiqueta (la app propone las que ya existen) o haz clic en una etiqueta ya usada. En el modo «Seleccionar», «Etiquetar (N)» etiqueta de una vez todas las canciones marcadas. «Blues» y «blues» son la misma etiqueta.</p>
-<p>Las etiquetas aparecen como pastillas encima de las tarjetas. Un clic en una pastilla muestra solo sus canciones; con varias pastillas, una canción debe tenerlas todas. «Todo» quita el filtro. La búsqueda también encuentra las etiquetas, y la app recuerda el filtro de un inicio al siguiente.</p>
+<p>Las etiquetas aparecen como pastillas encima de las tarjetas. Un clic en una pastilla muestra solo sus canciones; con varias pastillas, una canción debe tenerlas todas. «Todo» quita el filtro; «Sin etiqueta» muestra solo las canciones que no tienen ninguna. La búsqueda también encuentra las etiquetas, y la app recuerda el filtro de un inicio al siguiente.</p>
 <p><b>Una colección</b> guarda sus canciones en un orden, como un método numerado del 1 al 24. Menú «…» de una tarjeta, <i>Añadir a una colección…</i> (o «A la colección (N)» en el modo «Seleccionar»): elige una colección o escribe el nombre de una nueva. La lista a la izquierda de las pastillas muestra una colección: sus canciones numeradas, en su orden, con cuántas están dominadas. En una colección, el menú «…» permite <i>Subir un puesto</i>, <i>Bajar un puesto</i> o <i>Quitar de la colección</i>. Una canción puede estar en varias colecciones.</p>
 <p>«Gestionar…» renombra o elimina una etiqueta o una colección; eliminar pide un segundo clic y nunca elimina una canción. «Exportar la colección» pone toda la colección en un zip: las etiquetas y el orden de las colecciones viajan con la exportación, y una importación los recupera, incluso para una canción que ya está en tu biblioteca.</p>
 <h2>Preparar la sesión</h2>
