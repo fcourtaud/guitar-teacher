@@ -50,6 +50,18 @@ void Evaluator::restartFrom (double position, double tempoRatio) noexcept
         ++first;
 }
 
+void Evaluator::transportStarted() noexcept
+{
+    playerActed = false;
+    bandFor = -1;
+}
+
+void Evaluator::followList (double position, double tempoRatio) noexcept
+{
+    if (list.load (std::memory_order_acquire) != seenList)
+        restartFrom (position, tempoRatio);
+}
+
 float Evaluator::pitchError (const GtExpectedEvent& e, const GtEvent& note, bool allowOctave) const noexcept
 {
     // Smallest distance in cents between the played pitch and one of the expected notes (any string).
@@ -97,6 +109,8 @@ void Evaluator::onNoteOn (const GtEvent& note, EventSink& sink) noexcept
     const bool approximate = (note.flags & GT_NOTE_PITCH_APPROXIMATE) != 0;
     if (! approximate)
         lastCleanNote = note.time_s;
+    if ((note.flags & GT_NOTE_LEGATO) == 0)
+        playerActed = true;
     const double ratio = std::max (0.1, (double) note.tempo_ratio);
     const double window = timing.load() * ratio, late = lateWindow * ratio;
     // An approximate pitch (another note ringing, legato) is judged on the semitone alone.
@@ -234,6 +248,7 @@ void Evaluator::followWaited() noexcept
 void Evaluator::onOnset (const GtEvent& onset, EventSink& sink) noexcept
 {
     juce::ignoreUnused (sink);
+    playerActed = true;
     Expected* events = list.load (std::memory_order_acquire);
     const int count = listCount.load (std::memory_order_acquire);
     if (events == nullptr || events != seenList || chordAnalyzer == nullptr || pendingChordCount >= 8)
@@ -386,6 +401,11 @@ void Evaluator::trackWaitedBand (EventSink& sink) noexcept
         || chordAnalyzer == nullptr || events[first].state != State::Pending || events[first].event.note_count != 1)
     {
         bandFor = -1;
+        return;
+    }
+    if (! playerActed)
+    {
+        bandFor = -1; // tracked from the first attack, with its look-back
         return;
     }
     auto& e = events[first];

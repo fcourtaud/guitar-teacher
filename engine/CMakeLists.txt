@@ -135,6 +135,7 @@ add_executable(gt_engine_tests
     tests/metronome_tests.cpp
     tests/evaluator_tests.cpp
     tests/wait_mode_real_tests.cpp
+    tests/first_note_tests.cpp
     tests/chord_tests.cpp
     tests/plugin_tests.cpp)
 
