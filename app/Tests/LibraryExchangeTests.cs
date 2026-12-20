@@ -171,7 +171,7 @@ public sealed class LibraryExchangeTests : IDisposable
             using var reader = new StreamReader(archive.GetEntry(LibraryArchive.ManifestName)!.Open());
             string json = reader.ReadToEnd();
             var manifest = JsonSerializer.Deserialize<ArchiveManifest>(json)!;
-            Assert.Equal(1, manifest.Format);
+            Assert.Equal(LibraryArchive.FormatVersion, manifest.Format);
             var exercice = manifest.Songs.Single(s => s.Title == "Exercice");
             Assert.Equal(("Le prof", 80.0), (exercice.Artist, exercice.Tempo));
             Assert.False(string.IsNullOrEmpty(exercice.Tuning));

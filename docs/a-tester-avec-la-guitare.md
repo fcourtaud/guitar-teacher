@@ -257,3 +257,17 @@ Vérifié par captures (sombre, clair, 1440 × 900 et 1100 × 700) et par les te
 - [ ] « Jouer ce morceau » puis jouer la pièce à la guitare : la détection suit, y compris sur les basses qui tiennent sous la mélodie.
 - [ ] Avec Claude Desktop : « Transcris cette page de ma méthode et ajoute-la à ma bibliothèque » ; Claude utilise `write_measures_from_notes` et le doigté obtenu est le bon.
 - [ ] Les trois pièces déjà transcrites (dossier privé `prive/partitions-classiques/`, fichiers `.tex`) : les ajouter à la bibliothèque et les jouer.
+
+## 20/12 — lot 25 : étiquettes et recueils (sans la guitare)
+
+- [ ] Bibliothèque, « … » d'une carte › *Étiquettes…* : taper « blues » puis Entrée ; la carte affiche « · blues » après l'artiste et une pastille « blues » apparaît sous les filtres.
+- [ ] « Sélectionner », cocher trois cartes, « Étiqueter (3) » : ajouter « prof » ; les trois cartes le portent. Taper « PROF » sur un autre morceau : c'est la même étiquette (« prof »).
+- [ ] Pastilles : un clic sur « blues » ne montre que ses morceaux ; « blues » + « prof » : seulement ceux qui ont les deux ; « Tout » remet tout. Taper « blu » dans la recherche trouve aussi les morceaux étiquetés.
+- [ ] Fermer et relancer l'appli : le filtre (étiquettes et recueil) est toujours là.
+- [ ] « … » › *Ajouter à un recueil…* : créer « Ma méthode », puis y ranger quatre autres morceaux. Choisir le recueil dans la liste à gauche des pastilles : les cartes sont numérotées (« 1. … »), « N sur M maîtrisés » s'affiche à droite.
+- [ ] Dans le recueil : *Monter d'un rang*, *Descendre d'un rang*, *Retirer du recueil* ; le morceau retiré reste dans « Tous les morceaux ».
+- [ ] « Gérer… » : renommer une étiquette (en une qui existe déjà : elles fusionnent), renommer un recueil, supprimer (le premier clic affiche « Confirmer ? », le second supprime ; aucun morceau ne disparaît).
+- [ ] « Exporter le recueil », puis l'importer sur un autre PC (ou après avoir supprimé deux de ses morceaux) : le recueil revient dans le même ordre, avec ses étiquettes ; les morceaux déjà là gagnent leurs étiquettes et leur place.
+- [ ] Supprimer un morceau d'un recueil (« … » › *Supprimer…*) : les suivants remontent d'un numéro.
+- [ ] Claude Desktop : transcrire une page puis demander de l'ajouter « dans le recueil Ma méthode, n° 7, avec l'étiquette prof » ; la carte apparaît à sa place. « Range les morceaux de la méthode dans l'ordre des pages » utilise `set_collection`.
+- [ ] En English, Deutsch et Español, en 1280 × 720 : la liste des recueils, les pastilles, la barre « Sélectionner » (six boutons) et les trois boîtes se lisent sans texte coupé.

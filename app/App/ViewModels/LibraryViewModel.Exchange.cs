@@ -11,9 +11,12 @@ using Microsoft.Data.Sqlite;
 namespace GuitarTeacher.App.ViewModels;
 
 /// <summary>A song of a zip being imported, with its box (lot 23).</summary>
-public sealed partial class ImportCandidate(ArchiveEntry entry, bool alreadyThere, Action changed) : ObservableObject
+public sealed partial class ImportCandidate(ArchiveEntry entry, bool alreadyThere, Action changed, long? existingId = null) : ObservableObject
 {
     public ArchiveEntry Entry { get; } = entry;
+
+    /// <summary>Lot 25: the library song it matches, which gains its tags and places when it is not imported again.</summary>
+    public long? ExistingId { get; } = existingId;
     public string Title => Entry.Title;
     public string Artist => Entry.Artist;
 
@@ -93,7 +96,8 @@ public partial class LibraryViewModel
 
     private void NotifySelection()
     {
-        foreach (string name in new[] { nameof(CheckedCount), nameof(HasChecked), nameof(SelectionText), nameof(ExportCheckedText), nameof(DeleteCheckedText) })
+        foreach (string name in new[] { nameof(CheckedCount), nameof(HasChecked), nameof(SelectionText), nameof(ExportCheckedText),
+                                        nameof(DeleteCheckedText), nameof(TagCheckedText), nameof(CollectionCheckedText) })
             OnPropertyChanged(name);
     }
 
@@ -226,7 +230,7 @@ public partial class LibraryViewModel
     [RelayCommand]
     private Task ExportChecked() => ExportAsync(CheckedSongs());
 
-    private async Task ExportAsync(IReadOnlyList<LibrarySong> songs)
+    private async Task ExportAsync(IReadOnlyList<LibrarySong> songs, string? suggested = null)
     {
         if (library is null)
             return;
@@ -235,11 +239,11 @@ public partial class LibraryViewModel
             SetStatus(Ui.LibraryVm_RienAExporter, error: true);
             return;
         }
-        if (PickExportPath is null || await PickExportPath(LibraryMessages.ExportFileName(DateTime.Now)) is not { } zip)
+        if (PickExportPath is null || await PickExportPath(suggested ?? LibraryMessages.ExportFileName(DateTime.Now)) is not { } zip)
             return;
         try
         {
-            var items = songs.Select(s => new ExportItem(library.PathOf(s.Id), s.Title, s.Artist)).ToList();
+            var items = songs.Select(ExportItemOf).ToList();
             var result = await Task.Run(() => LibraryArchive.Export(zip, items, VelopackUpdateService.AssemblyVersion));
             SetStatus(LibraryMessages.Exported(result.Exported, Path.GetFileName(zip))
                       + (result.Missing.Count > 0 ? LibraryMessages.ExportedMissing(result.Missing) : ""), error: result.Exported == 0);
@@ -294,10 +298,12 @@ public partial class LibraryViewModel
         {
             var content = await Task.Run(() => LibraryArchive.Read(zip, importScratch));
             var hashes = library.ContentHashes();
+            var ids = shelves?.SongIdsByContentHash() ?? new Dictionary<string, long>();
             foreach (var entry in content.Entries)
             {
                 bool there = hashes.Contains(entry.Hash) || all.Any(s => SameSong(s, entry));
-                ImportCandidates.Add(new ImportCandidate(entry, there, NotifyImportChecks));
+                long? existing = ids.TryGetValue(entry.Hash, out long same) ? same : all.FirstOrDefault(s => SameSong(s, entry))?.Id;
+                ImportCandidates.Add(new ImportCandidate(entry, there, NotifyImportChecks, there ? existing : null));
             }
             importContent = content;
             ImportTitle = LibraryMessages.ImportTitle(Path.GetFileName(zip));
@@ -352,6 +358,7 @@ public partial class LibraryViewModel
         var chosen = ImportCandidates.Where(c => c.IsChecked && c.CanImport).ToList();
         string folder = Path.Combine(importRoot, DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         var refused = new List<(string Title, string Reason)>();
+        var places = new Dictionary<string, List<(int Position, long Song)>>(StringComparer.Ordinal);
         int added = 0;
         try
         {
@@ -362,8 +369,10 @@ public partial class LibraryViewModel
                 try
                 {
                     SongLoader.Load(paths[i]);
-                    library.Add(paths[i], entry.Title, entry.Artist);
+                    string kept = library.Add(paths[i], entry.Title, entry.Artist);
                     added++;
+                    if (shelves?.LibrarySongId(kept) is { } id)
+                        OrganiseImported(id, entry, places);
                 }
                 catch (SongLoadException ex)
                 {
@@ -371,6 +380,10 @@ public partial class LibraryViewModel
                     File.Delete(paths[i]);
                 }
             }
+            // Lot 25: a song already there, left unticked, still gains its tags and its places.
+            foreach (var c in ImportCandidates.Where(c => !c.IsChecked && c.ExistingId is not null))
+                OrganiseImported(c.ExistingId!.Value, c.Entry, places);
+            PlaceImported(places, ImportCandidates.Select(c => c.Entry));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or SqliteException or LibraryArchiveException)
         {

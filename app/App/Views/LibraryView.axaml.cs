@@ -73,6 +73,43 @@ public partial class LibraryView : UserControl
             vm.ShowFileCommand.Execute(line);
     }
 
+    // Lot 25: tags and collections, from the card's menus.
+    private void OnTagsMenuClick(object? sender, RoutedEventArgs e) => OnLine(sender, (vm, line) => vm.EditTagsCommand.Execute(line));
+
+    private void OnCollectionMenuClick(object? sender, RoutedEventArgs e) => OnLine(sender, (vm, line) => vm.AddToCollectionCommand.Execute(line));
+
+    private void OnMoveUpMenuClick(object? sender, RoutedEventArgs e) => OnLine(sender, (vm, line) => vm.MoveUpCommand.Execute(line));
+
+    private void OnMoveDownMenuClick(object? sender, RoutedEventArgs e) => OnLine(sender, (vm, line) => vm.MoveDownCommand.Execute(line));
+
+    private void OnRemoveFromCollectionMenuClick(object? sender, RoutedEventArgs e) =>
+        OnLine(sender, (vm, line) => vm.RemoveFromCollectionCommand.Execute(line));
+
+    private void OnLine(object? sender, Action<LibraryViewModel, LibraryViewModel.LibraryLine> action)
+    {
+        if (sender is MenuItem { DataContext: LibraryViewModel.LibraryLine line } && ViewModel is { } vm)
+            action(vm, line);
+    }
+
+    // Enter adds the tag typed, or creates the collection named.
+    private void OnNewTagKeyDown(object? sender, Avalonia.Input.KeyEventArgs e)
+    {
+        if (e.Key != Avalonia.Input.Key.Enter || ViewModel is not { } vm)
+            return;
+        if (sender is AutoCompleteBox box)
+            vm.NewTag = box.Text ?? "";
+        vm.AddTagCommand.Execute(null);
+        e.Handled = true;
+    }
+
+    private void OnNewCollectionKeyDown(object? sender, Avalonia.Input.KeyEventArgs e)
+    {
+        if (e.Key != Avalonia.Input.Key.Enter || ViewModel is not { } vm)
+            return;
+        vm.CreateCollectionCommand.Execute(null);
+        e.Handled = true;
+    }
+
     // Lot 23: the file pickers the export and the import ask for.
     private void OnViewModelChanged()
     {

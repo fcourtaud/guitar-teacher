@@ -208,10 +208,14 @@ public partial class App : Application
         hourly.Start();
     }
 
+    /// <summary>The history and library database, for the MCP tools (lot 25).</summary>
+    private HistoryStore? historyStore;
+
     private MainWindowViewModel CreateMainViewModel()
     {
         bool newDatabase = !File.Exists(HistoryStore.DefaultPath);
         var history = new HistoryStore(HistoryStore.DefaultPath);
+        historyStore = history;
         // First start with the library: the songs already played join it, with their history.
         try
         {
@@ -277,6 +281,7 @@ public partial class App : Application
             pump.Subscribe(record.OnEngineEvent);
             var historyView = new HistoryViewModel(history);
             var library = new LibraryViewModel(history);
+            library.FilterStore = new SettingsStore(SettingsStore.DefaultPath); // lot 25: the tags and the collection chosen
             song.SessionSaved += historyView.Refresh;
             song.SessionSaved += library.Refresh;
             return new MainWindowViewModel(Lang.F(Ui.AppCs_MoteurVersion, Engine.Version), audio, tuner, song, historyView, CreateImport(), library, record, CreateAiSettings());
@@ -296,11 +301,17 @@ public partial class App : Application
         var settings = new SettingsStore(SettingsStore.DefaultPath).Load().Mcp;
         if (!settings.Enabled)
             return;
-        var tools = new TabTools(viewModel.Import, new AvaloniaUiInvoker(), viewModel.ShowEditor);
+        var tools = new TabTools(viewModel.Import, new AvaloniaUiInvoker(), viewModel.ShowEditor)
+        {
+            Shelves = historyStore, LibraryChanged = viewModel.Library.Refresh, // lot 25: add_to_library puts the song in its place
+        };
         try
         {
             var practice = new PracticeTools(viewModel.Song, new AvaloniaUiInvoker(), viewModel.ShowSong);
-            mcp = await McpServerHost.StartAsync(settings.Port, tools, practice);
+            var library = historyStore is { } store
+                ? new LibraryTools(store, store, new AvaloniaUiInvoker(), viewModel.Library.Refresh)
+                : null;
+            mcp = await McpServerHost.StartAsync(settings.Port, tools, practice, library: library);
             viewModel.Import.RemoteControl = Lang.F(Ui.AppCs_PilotableClaude, mcp.Address);
         }
         catch (Exception ex) when (ex is IOException or InvalidOperationException or System.Net.Sockets.SocketException)

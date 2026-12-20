@@ -51,7 +51,11 @@ public interface IHistory
 
 /// <summary>A song of the library, with what the history knows of it.</summary>
 public sealed record LibrarySong(long Id, string Title, string Artist, string FileName, string Format, DateTime AddedAt,
-                                 int Sessions, double BestScore, DateTime? LastPlayed);
+                                 int Sessions, double BestScore, DateTime? LastPlayed)
+{
+    /// <summary>Lot 25: its tags, as first typed, in alphabetical order.</summary>
+    public IReadOnlyList<string> Tags { get; init; } = [];
+}
 
 /// <summary>
 /// The song library: the files themselves are kept in the local database, so a song stays playable
@@ -90,10 +94,9 @@ public interface ISongLibrary
 /// expected event, kind, offset, bar). A library song is played from a copy of its stored content in
 /// the "bibliotheque" folder next to the database; that copy's path is the song's identity.
 /// </summary>
-public sealed class HistoryStore : IHistory, ISongLibrary
+public sealed partial class HistoryStore : IHistory, ISongLibrary, ILibraryShelves
 {
-    public static string DefaultPath { get; } = System.IO.Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GuitarTeacher", "guitar-teacher.db");
+    public static string DefaultPath { get; } = System.IO.Path.Combine(Settings.AppDataFolder.Root, "guitar-teacher.db");
 
     private readonly string connectionString;
 
@@ -148,6 +151,8 @@ public sealed class HistoryStore : IHistory, ISongLibrary
         // Lot 19: where a session stopped (to resume there); empty for the sessions saved before.
         if (!Columns(db, "sessions").Contains("last_bar"))
             Execute(db, "ALTER TABLE sessions ADD COLUMN last_bar INTEGER;");
+        // Lot 25: tags and collections, in tables of their own (nothing changes in the older ones).
+        CreateShelves(db);
     }
 
     private static readonly (string Name, string Type)[] LibraryColumns =
@@ -263,12 +268,17 @@ public sealed class HistoryStore : IHistory, ISongLibrary
             GROUP BY s.id
             ORDER BY COALESCE(MAX(x.started_at), s.added_at) DESC;
             """);
+        var tags = TagsBySong(db);
         using var r = query.ExecuteReader();
         var list = new List<LibrarySong>();
         while (r.Read())
-            list.Add(new LibrarySong(r.GetInt64(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4),
+        {
+            long id = r.GetInt64(0);
+            list.Add(new LibrarySong(id, r.GetString(1), r.GetString(2), r.GetString(3), r.GetString(4),
                                      ParseDate(r.GetString(5)) ?? DateTime.MinValue, r.GetInt32(6), r.GetDouble(7),
-                                     r.IsDBNull(8) ? null : ParseDate(r.GetString(8))));
+                                     r.IsDBNull(8) ? null : ParseDate(r.GetString(8)))
+            { Tags = tags.TryGetValue(id, out var own) ? own : [] });
+        }
         return list;
     }
 
@@ -309,9 +319,20 @@ public sealed class HistoryStore : IHistory, ISongLibrary
         }
         if (song is null)
             return null;
+        // Lot 25: its tags and its places in the collections (the others close the gap), unused tags.
+        var collections = new List<long>();
+        using (var places = Command(db, "SELECT collection_id FROM collection_songs WHERE song_id = $id;", ("$id", id)))
+        {
+            places.Transaction = transaction;
+            using var r = places.ExecuteReader();
+            while (r.Read())
+                collections.Add(r.GetInt64(0));
+        }
         // Faults, then sessions (with their last bar), then the song itself (content and kept sound).
         foreach (string sql in new[]
                  {
+                     "DELETE FROM song_tags WHERE song_id = $id;",
+                     "DELETE FROM collection_songs WHERE song_id = $id;",
                      "DELETE FROM faults WHERE session_id IN (SELECT id FROM sessions WHERE song_id = $id);",
                      "DELETE FROM sessions WHERE song_id = $id;",
                      "DELETE FROM songs WHERE id = $id;",
@@ -321,6 +342,9 @@ public sealed class HistoryStore : IHistory, ISongLibrary
             delete.Transaction = transaction;
             delete.ExecuteNonQuery();
         }
+        foreach (long collection in collections)
+            Renumber(db, transaction, collection);
+        PruneTags(db, transaction);
         transaction.Commit();
         return song;
     }

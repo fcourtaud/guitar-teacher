@@ -120,6 +120,15 @@ Exemple : « je veux travailler la 2e mesure et l'enchaînement avec la 3e » do
 - Le prompt `corriger_tablature` rappelle la méthode : lire avant d'éditer, de petites modifications, montrer le diff, demander en cas de doute.
 - Le prompt `importer_pdf` donne la méthode de transcription d'une partition (lot 16).
 
+**Ranger la bibliothèque (lot 25)**
+
+| Tool | Rôle |
+|---|---|
+| `add_to_library(tags, collection, position)` | Les trois paramètres sont facultatifs : des étiquettes, et un recueil (créé s'il n'existe pas) où le morceau prend la place `position` (à partir de 1 ; sans : à la fin). |
+| `list_library` | Les morceaux (id, titre, artiste, étiquettes, recueils avec leur place), les étiquettes avec leur nombre de morceaux, les recueils avec leurs morceaux dans l'ordre. |
+| `set_song_tags(song_id, tags)` | Les étiquettes du morceau deviennent exactement celles données. « Blues » et « blues » sont la même. |
+| `set_collection(name, song_ids)` | Le recueil contient exactement ces morceaux, dans cet ordre : pour ranger une méthode dans l'ordre de ses pages. |
+
 ## Règles
 
 - Une modification qui casse une mesure est refusée en entier, avec la raison : mesure incomplète ou trop longue, case hors de 0–24, corde inexistante, texte illisible.

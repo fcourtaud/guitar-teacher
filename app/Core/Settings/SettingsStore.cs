@@ -7,8 +7,7 @@ public sealed class SettingsStore(string path)
 {
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 
-    public static string DefaultPath { get; } = System.IO.Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GuitarTeacher", "settings.json");
+    public static string DefaultPath { get; } = System.IO.Path.Combine(AppDataFolder.Root, "settings.json");
 
     public string Path { get; } = path;
 

@@ -866,4 +866,62 @@
   <data name="LibraryVm_ZipTropGros" xml:space="preserve"><value>ce zip dépasse {0} Mo une fois décompressé.</value></data>
   <data name="LibraryVm_ZipCheminDangereux" xml:space="preserve"><value>ce zip contient un chemin dangereux (« {0} ») ; rien n'est importé.</value></data>
   <data name="LibraryVm_ZipSansTablature" xml:space="preserve"><value>« {0} » ne contient aucune tablature (Guitar Pro, alphaTex, MusicXML).</value></data>
+  <data name="Tags_Libelle" xml:space="preserve"><value>Étiquettes</value></data>
+  <data name="Tags_Tout" xml:space="preserve"><value>Tout</value></data>
+  <data name="Tags_ToutTip" xml:space="preserve"><value>Montrer les morceaux de toutes les étiquettes</value></data>
+  <data name="Tags_ChipTip" xml:space="preserve"><value>Montrer seulement les morceaux qui ont cette étiquette (plusieurs : ils doivent les avoir toutes)</value></data>
+  <data name="Tags_Gerer" xml:space="preserve"><value>Gérer…</value></data>
+  <data name="Tags_GererTip" xml:space="preserve"><value>Renommer ou supprimer des étiquettes et des recueils</value></data>
+  <data name="Tags_MenuEtiquettes" xml:space="preserve"><value>Étiquettes…</value></data>
+  <data name="Tags_EtiqueterN" xml:space="preserve"><value>Étiqueter ({0})</value></data>
+  <data name="Tags_DialogTitreUn" xml:space="preserve"><value>Étiquettes de « {0} »</value></data>
+  <data name="Tags_DialogTitreN" xml:space="preserve"><value>Étiquettes de {0} morceaux</value></data>
+  <data name="Tags_DialogAide" xml:space="preserve"><value>Une étiquette regroupe des morceaux : « blues », « prof », « à travailler »… Un morceau peut en avoir plusieurs.</value></data>
+  <data name="Tags_SesEtiquettes" xml:space="preserve"><value>Ses étiquettes</value></data>
+  <data name="Tags_Aucune" xml:space="preserve"><value>Aucune étiquette pour l'instant.</value></data>
+  <data name="Tags_Nouvelle" xml:space="preserve"><value>Nouvelle étiquette, par exemple blues</value></data>
+  <data name="Tags_Ajouter" xml:space="preserve"><value>Ajouter</value></data>
+  <data name="Tags_DejaUtilisees" xml:space="preserve"><value>Déjà utilisées dans ta bibliothèque</value></data>
+  <data name="Tags_Retirer" xml:space="preserve"><value>Retirer cette étiquette</value></data>
+  <data name="Tags_SurN" xml:space="preserve"><value>{0} sur {1}</value></data>
+  <data name="Tags_Termine" xml:space="preserve"><value>Terminé</value></data>
+  <data name="Tags_GererTitre" xml:space="preserve"><value>Étiquettes et recueils</value></data>
+  <data name="Tags_GererAide" xml:space="preserve"><value>Modifie un nom puis « Renommer ». Supprimer ne supprime aucun morceau : ils restent dans la bibliothèque.</value></data>
+  <data name="Tags_RienAGerer" xml:space="preserve"><value>Aucune étiquette ni aucun recueil pour l'instant. Ils se créent depuis le menu « … » d'une carte.</value></data>
+  <data name="Tags_TypeEtiquette" xml:space="preserve"><value>Étiquette</value></data>
+  <data name="Tags_Renommer" xml:space="preserve"><value>Renommer</value></data>
+  <data name="Tags_Supprimer" xml:space="preserve"><value>Supprimer</value></data>
+  <data name="Tags_Confirmer" xml:space="preserve"><value>Confirmer ?</value></data>
+  <data name="Tags_Nom" xml:space="preserve"><value>Nom</value></data>
+  <data name="Tags_Fermer" xml:space="preserve"><value>Fermer</value></data>
+  <data name="Tags_Renommee" xml:space="preserve"><value>Étiquette renommée en « {0} ».</value></data>
+  <data name="Tags_Supprimee" xml:space="preserve"><value>L'étiquette « {0} » est retirée de tous les morceaux.</value></data>
+  <data name="Collection_Recueil" xml:space="preserve"><value>Recueil</value></data>
+  <data name="Collection_RecueilTip" xml:space="preserve"><value>Un recueil garde ses morceaux dans un ordre, comme une méthode numérotée</value></data>
+  <data name="Collection_TousLesMorceaux" xml:space="preserve"><value>Tous les morceaux</value></data>
+  <data name="Collection_OrdreRecueil" xml:space="preserve"><value>Dans l'ordre du recueil</value></data>
+  <data name="Collection_MaitrisesUn" xml:space="preserve"><value>{0} sur 1 maîtrisé</value></data>
+  <data name="Collection_MaitrisesN" xml:space="preserve"><value>{0} sur {1} maîtrisés</value></data>
+  <data name="Collection_Vide" xml:space="preserve"><value>Ce recueil est vide : ajoute des morceaux depuis le menu « … » d'une carte, ou avec « Sélectionner ».</value></data>
+  <data name="Collection_Exporter" xml:space="preserve"><value>Exporter le recueil</value></data>
+  <data name="Collection_ExporterTip" xml:space="preserve"><value>Tous les morceaux de ce recueil dans un zip, avec leur ordre et leurs étiquettes</value></data>
+  <data name="Collection_MenuAjouter" xml:space="preserve"><value>Ajouter à un recueil…</value></data>
+  <data name="Collection_AjouterN" xml:space="preserve"><value>Au recueil ({0})</value></data>
+  <data name="Collection_DialogTitreUn" xml:space="preserve"><value>Ranger « {0} » dans un recueil</value></data>
+  <data name="Collection_DialogTitreN" xml:space="preserve"><value>Ranger {0} morceaux dans un recueil</value></data>
+  <data name="Collection_DialogAide" xml:space="preserve"><value>Les morceaux s'ajoutent à la fin du recueil ; l'ordre se change ensuite depuis le recueil.</value></data>
+  <data name="Collection_Aucun" xml:space="preserve"><value>Aucun recueil pour l'instant : donne un nom pour en créer un.</value></data>
+  <data name="Collection_Nouveau" xml:space="preserve"><value>Nouveau recueil, par exemple Méthode de guitare</value></data>
+  <data name="Collection_CreerEtAjouter" xml:space="preserve"><value>Créer et ranger</value></data>
+  <data name="Collection_Annuler" xml:space="preserve"><value>Annuler</value></data>
+  <data name="Collection_Ajoute1" xml:space="preserve"><value>« {0} » est rangé dans « {1} », n° {2}.</value></data>
+  <data name="Collection_AjouteN" xml:space="preserve"><value>{0} morceaux rangés dans « {1} ».</value></data>
+  <data name="Collection_Monter" xml:space="preserve"><value>Monter d'un rang</value></data>
+  <data name="Collection_Descendre" xml:space="preserve"><value>Descendre d'un rang</value></data>
+  <data name="Collection_Retirer" xml:space="preserve"><value>Retirer du recueil</value></data>
+  <data name="Collection_RetireDe" xml:space="preserve"><value>« {0} » est retiré de « {1} » ; il reste dans la bibliothèque.</value></data>
+  <data name="Collection_TypeRecueil" xml:space="preserve"><value>Recueil</value></data>
+  <data name="Collection_Renomme" xml:space="preserve"><value>Recueil renommé en « {0} ».</value></data>
+  <data name="Collection_NomPris" xml:space="preserve"><value>Un autre recueil s'appelle déjà « {0} ».</value></data>
+  <data name="Collection_Supprime" xml:space="preserve"><value>Le recueil « {0} » est supprimé ; ses morceaux restent dans la bibliothèque.</value></data>
 </root>

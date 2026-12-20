@@ -866,4 +866,62 @@
   <data name="LibraryVm_ZipTropGros" xml:space="preserve"><value>this zip exceeds {0} MB once unzipped.</value></data>
   <data name="LibraryVm_ZipCheminDangereux" xml:space="preserve"><value>this zip contains an unsafe path (“{0}”); nothing is imported.</value></data>
   <data name="LibraryVm_ZipSansTablature" xml:space="preserve"><value>“{0}” contains no tablature (Guitar Pro, alphaTex, MusicXML).</value></data>
+  <data name="Tags_Libelle" xml:space="preserve"><value>Tags</value></data>
+  <data name="Tags_Tout" xml:space="preserve"><value>All</value></data>
+  <data name="Tags_ToutTip" xml:space="preserve"><value>Show the songs of every tag</value></data>
+  <data name="Tags_ChipTip" xml:space="preserve"><value>Show only the songs with this tag (several: they must have them all)</value></data>
+  <data name="Tags_Gerer" xml:space="preserve"><value>Manage…</value></data>
+  <data name="Tags_GererTip" xml:space="preserve"><value>Rename or delete tags and collections</value></data>
+  <data name="Tags_MenuEtiquettes" xml:space="preserve"><value>Tags…</value></data>
+  <data name="Tags_EtiqueterN" xml:space="preserve"><value>Tag ({0})</value></data>
+  <data name="Tags_DialogTitreUn" xml:space="preserve"><value>Tags of “{0}”</value></data>
+  <data name="Tags_DialogTitreN" xml:space="preserve"><value>Tags of {0} songs</value></data>
+  <data name="Tags_DialogAide" xml:space="preserve"><value>A tag groups songs: “blues”, “teacher”, “to practise”… A song can have several.</value></data>
+  <data name="Tags_SesEtiquettes" xml:space="preserve"><value>Its tags</value></data>
+  <data name="Tags_Aucune" xml:space="preserve"><value>No tag yet.</value></data>
+  <data name="Tags_Nouvelle" xml:space="preserve"><value>New tag, for example blues</value></data>
+  <data name="Tags_Ajouter" xml:space="preserve"><value>Add</value></data>
+  <data name="Tags_DejaUtilisees" xml:space="preserve"><value>Already used in your library</value></data>
+  <data name="Tags_Retirer" xml:space="preserve"><value>Remove this tag</value></data>
+  <data name="Tags_SurN" xml:space="preserve"><value>{0} of {1}</value></data>
+  <data name="Tags_Termine" xml:space="preserve"><value>Done</value></data>
+  <data name="Tags_GererTitre" xml:space="preserve"><value>Tags and collections</value></data>
+  <data name="Tags_GererAide" xml:space="preserve"><value>Change a name, then “Rename”. Deleting deletes no song: they stay in the library.</value></data>
+  <data name="Tags_RienAGerer" xml:space="preserve"><value>No tag nor collection yet. They are created from the “…” menu of a card.</value></data>
+  <data name="Tags_TypeEtiquette" xml:space="preserve"><value>Tag</value></data>
+  <data name="Tags_Renommer" xml:space="preserve"><value>Rename</value></data>
+  <data name="Tags_Supprimer" xml:space="preserve"><value>Delete</value></data>
+  <data name="Tags_Confirmer" xml:space="preserve"><value>Confirm?</value></data>
+  <data name="Tags_Nom" xml:space="preserve"><value>Name</value></data>
+  <data name="Tags_Fermer" xml:space="preserve"><value>Close</value></data>
+  <data name="Tags_Renommee" xml:space="preserve"><value>Tag renamed to “{0}”.</value></data>
+  <data name="Tags_Supprimee" xml:space="preserve"><value>The tag “{0}” is removed from every song.</value></data>
+  <data name="Collection_Recueil" xml:space="preserve"><value>Collection</value></data>
+  <data name="Collection_RecueilTip" xml:space="preserve"><value>A collection keeps its songs in an order, like a numbered method book</value></data>
+  <data name="Collection_TousLesMorceaux" xml:space="preserve"><value>All songs</value></data>
+  <data name="Collection_OrdreRecueil" xml:space="preserve"><value>In the collection's order</value></data>
+  <data name="Collection_MaitrisesUn" xml:space="preserve"><value>{0} of 1 mastered</value></data>
+  <data name="Collection_MaitrisesN" xml:space="preserve"><value>{0} of {1} mastered</value></data>
+  <data name="Collection_Vide" xml:space="preserve"><value>This collection is empty: add songs from the “…” menu of a card, or with “Select”.</value></data>
+  <data name="Collection_Exporter" xml:space="preserve"><value>Export the collection</value></data>
+  <data name="Collection_ExporterTip" xml:space="preserve"><value>Every song of this collection in a zip, with their order and tags</value></data>
+  <data name="Collection_MenuAjouter" xml:space="preserve"><value>Add to a collection…</value></data>
+  <data name="Collection_AjouterN" xml:space="preserve"><value>To collection ({0})</value></data>
+  <data name="Collection_DialogTitreUn" xml:space="preserve"><value>Put “{0}” in a collection</value></data>
+  <data name="Collection_DialogTitreN" xml:space="preserve"><value>Put {0} songs in a collection</value></data>
+  <data name="Collection_DialogAide" xml:space="preserve"><value>The songs go at the end of the collection; the order is changed afterwards from the collection.</value></data>
+  <data name="Collection_Aucun" xml:space="preserve"><value>No collection yet: give a name to create one.</value></data>
+  <data name="Collection_Nouveau" xml:space="preserve"><value>New collection, for example Guitar method</value></data>
+  <data name="Collection_CreerEtAjouter" xml:space="preserve"><value>Create and add</value></data>
+  <data name="Collection_Annuler" xml:space="preserve"><value>Cancel</value></data>
+  <data name="Collection_Ajoute1" xml:space="preserve"><value>“{0}” is in “{1}”, no. {2}.</value></data>
+  <data name="Collection_AjouteN" xml:space="preserve"><value>{0} songs put in “{1}”.</value></data>
+  <data name="Collection_Monter" xml:space="preserve"><value>Move up</value></data>
+  <data name="Collection_Descendre" xml:space="preserve"><value>Move down</value></data>
+  <data name="Collection_Retirer" xml:space="preserve"><value>Take out of the collection</value></data>
+  <data name="Collection_RetireDe" xml:space="preserve"><value>“{0}” is taken out of “{1}”; it stays in the library.</value></data>
+  <data name="Collection_TypeRecueil" xml:space="preserve"><value>Collection</value></data>
+  <data name="Collection_Renomme" xml:space="preserve"><value>Collection renamed to “{0}”.</value></data>
+  <data name="Collection_NomPris" xml:space="preserve"><value>Another collection is already called “{0}”.</value></data>
+  <data name="Collection_Supprime" xml:space="preserve"><value>The collection “{0}” is deleted; its songs stay in the library.</value></data>
 </root>

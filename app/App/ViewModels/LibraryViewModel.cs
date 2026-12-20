@@ -40,8 +40,8 @@ public partial class LibraryViewModel : ViewModelBase
     {
         this.library = library;
         this.history = history ?? library as IHistory;
-        this.importRoot = importRoot ?? Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GuitarTeacher", "partitions", "importes");
+        shelves = library as ILibraryShelves;
+        this.importRoot = importRoot ?? Path.Combine(Core.Settings.AppDataFolder.Root, "partitions", "importes");
         Refresh();
     }
 
@@ -65,7 +65,25 @@ public partial class LibraryViewModel : ViewModelBase
         public string Action => IsPlayed ? Ui.LibraryVm_Jouer : Ui.LibraryVm_Commencer;
 
         /// <summary>The details the card does not show: file, format, date added.</summary>
-        public string Details => $"{FileName} · {Format}" + (Added.Length > 0 ? Lang.F(Ui.LibraryVm_Ajoute, Added) : "");
+        public string Details => $"{FileName} · {Format}" + (Added.Length > 0 ? Lang.F(Ui.LibraryVm_Ajoute, Added) : "")
+                                 + (TagsText.Length > 0 ? "\n" + TagsText : "");
+
+        /// <summary>Lot 25: its tags, « blues · prof ».</summary>
+        public string TagsText { get; init; } = "";
+
+        public bool HasTags => TagsText.Length > 0;
+
+        /// <summary>« · blues · prof » after the artist on the card, or "".</summary>
+        public string TagsSuffix => HasTags ? " · " + TagsText : "";
+
+        /// <summary>Lot 25: its number in the collection shown (« 7 »), or "".</summary>
+        public string Number { get; init; } = "";
+
+        /// <summary>The collection shown holds it: the menu offers to move it and take it out.</summary>
+        public bool InCollection => Number.Length > 0;
+
+        /// <summary>« 7. Valse lente » in a collection, the title alone otherwise.</summary>
+        public string DisplayTitle => InCollection ? $"{Number}. {Title}" : Title;
 
         /// <summary>Lot 23: its box in the « Sélectionner » mode.</summary>
         public SelectionMark Mark { get; init; } = new(0, _ => { });
@@ -150,6 +168,7 @@ public partial class LibraryViewModel : ViewModelBase
         try
         {
             all = library?.Library() ?? [];
+            LoadShelves();
         }
         catch (SqliteException ex)
         {
@@ -171,8 +190,12 @@ public partial class LibraryViewModel : ViewModelBase
     {
         long? selected = SelectedSong?.Id;
         string term = Filter.Trim();
-        var matching = all.Where(s => term.Length == 0 || Contains(s.Title, term) || Contains(s.Artist, term) || Contains(s.FileName, term))
-                          .ToList();
+        // Lot 25: the collection shown (in its order), the search (tags too), then the tags chosen.
+        var matching = InScope().Where(s => term.Length == 0 || Contains(s.Title, term) || Contains(s.Artist, term)
+                                            || Contains(s.FileName, term) || s.Tags.Any(t => Contains(t, term)))
+                                .ToList();
+        ShowTagChips(matching);
+        matching = matching.Where(HasChosenTags).ToList();
 
         Shelves.Clear();
         foreach (var (shelf, label) in new[] { (LibraryShelf.All, Ui.LibraryVm_Tous), (LibraryShelf.Working, Ui.LibraryVm_Travail), (LibraryShelf.NotPlayed, Ui.LibraryVm_PasEncoreJoues) })
@@ -182,12 +205,13 @@ public partial class LibraryViewModel : ViewModelBase
         foreach (var s in matching.Where(s => IsOnShelf(s, Shelf)))
         {
             var mark = new SelectionMark(s.Id, OnMarkChanged) { IsChecked = checkedIds.Contains(s.Id) };
-            Songs.Add(Line(s) with { Mark = mark, SessionCount = s.Sessions });
+            Songs.Add(Line(s) with { Mark = mark, SessionCount = s.Sessions, Number = NumberOf(s.Id) });
         }
         Pages.SetItems(Songs.ToList(), keepPage);
 
         IsEmpty = all.Count == 0;
-        NoMatch = !IsEmpty && Songs.Count == 0;
+        NoMatch = !IsEmpty && Songs.Count == 0 && !IsCollectionEmpty;
+        ShowCollectionText();
         CountText = all.Count switch
         {
             0 => Ui.LibraryVm_AucunMorceau,
@@ -213,6 +237,7 @@ public partial class LibraryViewModel : ViewModelBase
             IsPlayed = played,
             IsMastered = mastered,
             BestFraction = played ? Math.Clamp(s.BestScore / 100.0, 0, 1) : 0,
+            TagsText = string.Join(" · ", s.Tags),
             Meta = played
                 ? HistoryViewModel.SessionCount(s.Sessions) + (s.LastPlayed is { } l ? $" · {ShortDate(l)}" : "")
                 : added.Length > 0 ? Lang.F(Ui.LibraryVm_Ajoute2, ShortDate(s.AddedAt)) : Ui.LibraryVm_JamaisJoue2,

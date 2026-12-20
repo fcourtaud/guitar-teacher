@@ -46,7 +46,7 @@
     </UserControl.Styles>
 
     <!-- Lot 19, mockup « Bibliothèque »: resume card, filter pills, cards shown page by page (nothing scrolls). -->
-    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*" RowSpacing="14" Margin="0,0,0,4">
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*" RowSpacing="14" Margin="0,0,0,4">
         <DockPanel IsVisible="{Binding IsBrowsing}">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <TextBox Text="{Binding Filter}" Width="320" MinHeight="44" PlaceholderText="{x:Static r:Ui.Library_TitreArtisteFichier}"
@@ -78,16 +78,20 @@
         <DockPanel IsVisible="{Binding IsSelecting}" MinHeight="44">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
                 <Button Classes="ghost" MinHeight="44" Command="{Binding CheckPageCommand}" Content="{x:Static r:Ui.Library_TouteLaPage}"/>
+                <Button Classes="ghost" MinHeight="44" Command="{Binding TagCheckedCommand}" IsEnabled="{Binding HasChecked}"
+                        IsVisible="{Binding CanOrganise}" Content="{Binding TagCheckedText}"/>
+                <Button Classes="ghost" MinHeight="44" Command="{Binding CollectCheckedCommand}" IsEnabled="{Binding HasChecked}"
+                        IsVisible="{Binding CanOrganise}" Content="{Binding CollectionCheckedText}"/>
                 <Button Classes="ghost" MinHeight="44" Command="{Binding ExportCheckedCommand}" IsEnabled="{Binding HasChecked}"
                         Content="{Binding ExportCheckedText}"/>
                 <Button Classes="danger" MinHeight="44" Command="{Binding DeleteCheckedCommand}" IsEnabled="{Binding HasChecked}"
                         Content="{Binding DeleteCheckedText}"/>
                 <Button Classes="principal" MinHeight="44" Command="{Binding StopSelectingCommand}" Content="{x:Static r:Ui.Library_AnnulerSelection}"/>
             </StackPanel>
-            <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
-                <TextBlock Classes="ecran-titre" Text="{x:Static r:Ui.Library_TonRepertoire}"/>
-                <TextBlock Classes="meta" Text="{Binding SelectionText}" VerticalAlignment="Center" FontSize="13"/>
-            </StackPanel>
+            <DockPanel VerticalAlignment="Center">
+                <TextBlock DockPanel.Dock="Left" Classes="ecran-titre" Text="{x:Static r:Ui.Library_TonRepertoire}" Margin="0,0,14,0"/>
+                <TextBlock Classes="meta" Text="{Binding SelectionText}" VerticalAlignment="Center" FontSize="13" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
         </DockPanel>
 
         <Border Grid.Row="1" Classes="alerte" Classes.erreur="{Binding HasError}"
@@ -161,7 +165,7 @@
         <!-- Filter pills, and the page arrows. -->
         <DockPanel Grid.Row="3" IsVisible="{Binding !IsEmpty}">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                <TextBlock Classes="muted" FontSize="13" Text="{x:Static r:Ui.Library_TrieDerniereSeance}" VerticalAlignment="Center"/>
+                <TextBlock Classes="muted" FontSize="13" Text="{Binding SortText}" VerticalAlignment="Center"/>
                 <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding Pages.HasPages}">
                     <Button Classes="page" Command="{Binding Pages.PreviousCommand}" AutomationProperties.Name="{x:Static r:Ui.Library_PagePrecedente}">
                         <Path Classes="icone" Data="{StaticResource IconChevronGauche}" Width="12" Height="12"/>
@@ -172,7 +176,22 @@
                     </Button>
                 </StackPanel>
             </StackPanel>
-            <ItemsControl ItemsSource="{Binding Shelves}">
+            <!-- Lot 25: the collection shown, and the way to rename or delete tags and collections. -->
+            <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8" Margin="0,0,14,0" VerticalAlignment="Center"
+                        IsVisible="{Binding CanOrganise}">
+                <ComboBox ItemsSource="{Binding CollectionChoices}" SelectedItem="{Binding SelectedCollection}" MinWidth="190" MaxWidth="300"
+                          MinHeight="36" VerticalAlignment="Center" ToolTip.Tip="{x:Static r:Ui.Collection_RecueilTip}"
+                          AutomationProperties.Name="{x:Static r:Ui.Collection_Recueil}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CollectionChoice">
+                            <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Classes="plat" Command="{Binding ManageCommand}" Content="{x:Static r:Ui.Tags_Gerer}"
+                        ToolTip.Tip="{x:Static r:Ui.Tags_GererTip}"/>
+            </StackPanel>
+            <ItemsControl ItemsSource="{Binding Shelves}" VerticalAlignment="Center">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8"/></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
@@ -191,14 +210,49 @@
             </ItemsControl>
         </DockPanel>
 
+        <!-- Lot 25: the tags, as pills: a song shows when it carries every tag chosen. -->
+        <DockPanel Grid.Row="4" IsVisible="{Binding ShowsSecondRow}">
+            <!-- The collection shown: how far along, and its export in one click. -->
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center" IsVisible="{Binding IsCollectionShown}">
+                <TextBlock Classes="meta" FontSize="13" Text="{Binding CollectionText}" VerticalAlignment="Center"/>
+                <Button Classes="ghost" Command="{Binding ExportCollectionCommand}"
+                        Content="{x:Static r:Ui.Collection_Exporter}" ToolTip.Tip="{x:Static r:Ui.Collection_ExporterTip}"/>
+            </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasTagChips}">
+            <TextBlock Classes="muted" FontSize="13" Text="{x:Static r:Ui.Tags_Libelle}" VerticalAlignment="Center" Margin="0,0,4,0"/>
+            <Button Classes="filtre" Classes.choisi="{Binding NoTagChosen}" Command="{Binding ClearTagsCommand}"
+                    Content="{x:Static r:Ui.Tags_Tout}" ToolTip.Tip="{x:Static r:Ui.Tags_ToutTip}"/>
+            <ItemsControl ItemsSource="{Binding TagChips}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="6"/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TagChip">
+                        <Button Classes="filtre" Classes.choisi="{Binding IsSelected}" ToolTip.Tip="{x:Static r:Ui.Tags_ChipTip}"
+                                Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).ToggleTagCommand}"
+                                CommandParameter="{Binding Name}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <TextBlock Text="{Binding Name}"/>
+                                <TextBlock Classes="chiffre" FontSize="12" Opacity="0.7" Text="{Binding Count}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+        </DockPanel>
+
         <!-- The cards of the page: as many columns and rows as the room allows (set by the code-behind). -->
-        <Panel Grid.Row="4" x:Name="CardsArea">
+        <Panel Grid.Row="5" x:Name="CardsArea">
             <TextBlock IsVisible="{Binding IsEmpty}" Classes="muted" FontSize="15" TextWrapping="Wrap" TextAlignment="Center"
                        HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560"
                        Text="{x:Static r:Ui.Library_TaBibliothequeEstVideAjouter}"/>
             <TextBlock IsVisible="{Binding NoMatch}" Classes="muted" FontSize="15" TextWrapping="Wrap" TextAlignment="Center"
                        HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560"
                        Text="{x:Static r:Ui.Library_AucunMorceauNeCorrespondCette}"/>
+            <TextBlock IsVisible="{Binding IsCollectionEmpty}" Classes="muted" FontSize="15" TextWrapping="Wrap" TextAlignment="Center"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="560"
+                       Text="{x:Static r:Ui.Collection_Vide}"/>
             <ItemsControl x:Name="Cards" ItemsSource="{Binding Pages.Items}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><UniformGrid x:Name="CardsGrid" Columns="4" Rows="2" ColumnSpacing="14" RowSpacing="14"/></ItemsPanelTemplate>
@@ -216,6 +270,11 @@
                             <Button.ContextMenu>
                                 <ContextMenu>
                                     <MenuItem Header="{Binding Action}" Click="OnPlayMenuClick"/>
+                                    <MenuItem Header="{x:Static r:Ui.Tags_MenuEtiquettes}" Click="OnTagsMenuClick"/>
+                                    <MenuItem Header="{x:Static r:Ui.Collection_MenuAjouter}" Click="OnCollectionMenuClick"/>
+                                    <MenuItem Header="{x:Static r:Ui.Collection_Monter}" Click="OnMoveUpMenuClick" IsVisible="{Binding InCollection}"/>
+                                    <MenuItem Header="{x:Static r:Ui.Collection_Descendre}" Click="OnMoveDownMenuClick" IsVisible="{Binding InCollection}"/>
+                                    <MenuItem Header="{x:Static r:Ui.Collection_Retirer}" Click="OnRemoveFromCollectionMenuClick" IsVisible="{Binding InCollection}"/>
                                     <MenuItem Header="{x:Static r:Ui.Library_SupprimerMenu}" Click="OnDeleteMenuClick"/>
                                     <MenuItem Header="{x:Static r:Ui.Library_ExporterMenu}" Click="OnExportMenuClick"/>
                                     <MenuItem Header="{x:Static r:Ui.Library_AfficherFichier}" Click="OnShowFileMenuClick"/>
@@ -224,11 +283,16 @@
                             <Grid RowDefinitions="Auto,*,Auto,Auto" RowSpacing="8">
                                 <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
                                     <StackPanel Spacing="2">
-                                        <TextBlock Classes="grand" FontSize="19" Text="{Binding Title}" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Classes="muted" FontSize="13" Text="{Binding Artist}" TextTrimming="CharacterEllipsis"
-                                                   IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"/>
-                                        <TextBlock Classes="muted" FontSize="13" Text="{Binding FileName}" TextTrimming="CharacterEllipsis"
-                                                   IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNullOrEmpty}}"/>
+                                        <TextBlock Classes="grand" FontSize="19" Text="{Binding DisplayTitle}" TextTrimming="CharacterEllipsis"/>
+                                        <!-- Lot 25: the tags follow the artist (or the file), in the accent colour. -->
+                                        <TextBlock Classes="muted" FontSize="13" TextTrimming="CharacterEllipsis"
+                                                   IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                            <Run Text="{Binding Artist}"/><Run Text="{Binding TagsSuffix}" Foreground="{StaticResource GtAccentInk}"/>
+                                        </TextBlock>
+                                        <TextBlock Classes="muted" FontSize="13" TextTrimming="CharacterEllipsis"
+                                                   IsVisible="{Binding Artist, Converter={x:Static StringConverters.IsNullOrEmpty}}">
+                                            <Run Text="{Binding FileName}"/><Run Text="{Binding TagsSuffix}" Foreground="{StaticResource GtAccentInk}"/>
+                                        </TextBlock>
                                     </StackPanel>
                                     <Border Grid.Column="1" Classes="puce" Classes.accent="{Binding IsPlayed}" Classes.juste="{Binding IsMastered}"
                                             VerticalAlignment="Top">
@@ -240,6 +304,11 @@
                                         <TextBlock Text="…" FontSize="18" FontWeight="Bold" Margin="0,-6,0,0"/>
                                         <Button.Flyout>
                                             <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                                <MenuItem Header="{x:Static r:Ui.Tags_MenuEtiquettes}" Click="OnTagsMenuClick"/>
+                                                <MenuItem Header="{x:Static r:Ui.Collection_MenuAjouter}" Click="OnCollectionMenuClick"/>
+                                                <MenuItem Header="{x:Static r:Ui.Collection_Monter}" Click="OnMoveUpMenuClick" IsVisible="{Binding InCollection}"/>
+                                                <MenuItem Header="{x:Static r:Ui.Collection_Descendre}" Click="OnMoveDownMenuClick" IsVisible="{Binding InCollection}"/>
+                                                <MenuItem Header="{x:Static r:Ui.Collection_Retirer}" Click="OnRemoveFromCollectionMenuClick" IsVisible="{Binding InCollection}"/>
                                                 <MenuItem Header="{x:Static r:Ui.Library_SupprimerMenu}" Click="OnDeleteMenuClick"/>
                                                 <MenuItem Header="{x:Static r:Ui.Library_ExporterMenu}" Click="OnExportMenuClick"/>
                                                 <MenuItem Header="{x:Static r:Ui.Library_AfficherFichier}" Click="OnShowFileMenuClick"/>
@@ -273,7 +342,7 @@
         </Panel>
 
         <!-- Lot 23: confirm a deletion. -->
-        <Border Grid.RowSpan="5" Classes="voile" IsVisible="{Binding IsConfirmingDelete}">
+        <Border Grid.RowSpan="6" Classes="voile" IsVisible="{Binding IsConfirmingDelete}">
             <Border Classes="bloc" Background="{StaticResource GtCarte}" CornerRadius="24" Padding="28,24" MaxWidth="560"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel Spacing="18">
@@ -288,7 +357,7 @@
         </Border>
 
         <!-- Lot 23: choose the songs of a zip to import. -->
-        <Border Grid.RowSpan="5" Classes="voile" IsVisible="{Binding IsImporting}">
+        <Border Grid.RowSpan="6" Classes="voile" IsVisible="{Binding IsImporting}">
             <Border Classes="bloc" Background="{StaticResource GtCarte}" CornerRadius="24" Padding="28,24" Width="760"
                     HorizontalAlignment="Center" VerticalAlignment="Center">
                 <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="14">
@@ -336,6 +405,155 @@
                         <Button Classes="principal" MinHeight="44" Padding="20,0" Command="{Binding ConfirmImportCommand}"
                                 IsEnabled="{Binding CanConfirmImport}" Content="{Binding ImportButtonText}"/>
                     </StackPanel>
+                </Grid>
+            </Border>
+        </Border>
+
+        <!-- Lot 25: the tags of one song, or of the songs ticked. -->
+        <Border Grid.RowSpan="6" Classes="voile" IsVisible="{Binding IsEditingTags}">
+            <Border Classes="bloc" Background="{StaticResource GtCarte}" CornerRadius="24" Padding="28,24" Width="620"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Spacing="16">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="section" FontSize="20" Text="{Binding TagsDialogTitle}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Classes="muted" FontSize="13" Text="{x:Static r:Ui.Tags_DialogAide}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="surtitre" Text="{x:Static r:Ui.Tags_SesEtiquettes}"/>
+                        <TextBlock Classes="muted" FontSize="13" Text="{x:Static r:Ui.Tags_Aucune}" IsVisible="{Binding !HasDialogTags}"/>
+                        <ItemsControl ItemsSource="{Binding DialogTags}" IsVisible="{Binding HasDialogTags}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:TagEditChip">
+                                    <Border Classes="puce claire" Padding="12,4,6,4">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                                            <TextBlock Classes="meta" FontSize="11.5" Text="{Binding Note}" VerticalAlignment="Center" IsVisible="{Binding HasNote}"/>
+                                            <Button Classes="plat" Padding="4" MinHeight="0" ToolTip.Tip="{x:Static r:Ui.Tags_Retirer}"
+                                                    AutomationProperties.Name="{x:Static r:Ui.Tags_Retirer}"
+                                                    Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).RemoveTagCommand}"
+                                                    CommandParameter="{Binding Name}">
+                                                <Path Classes="icone" Data="{StaticResource IconFermer}" Width="9" Height="9"/>
+                                            </Button>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="principal" MinHeight="40" Margin="10,0,0,0" Content="{x:Static r:Ui.Tags_Ajouter}"
+                                Command="{Binding AddTagCommand}"/>
+                        <AutoCompleteBox Text="{Binding NewTag}" ItemsSource="{Binding AllTagNames}" FilterMode="StartsWith" MinHeight="40"
+                                         Watermark="{x:Static r:Ui.Tags_Nouvelle}" AutomationProperties.Name="{x:Static r:Ui.Tags_Nouvelle}"
+                                         MaxLength="40" KeyDown="OnNewTagKeyDown"/>
+                    </DockPanel>
+                    <StackPanel Spacing="8" IsVisible="{Binding HasOtherTags}">
+                        <TextBlock Classes="surtitre" Text="{x:Static r:Ui.Tags_DejaUtilisees}"/>
+                        <ItemsControl ItemsSource="{Binding OtherTags}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8"/></ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Button Classes="filtre" Content="{Binding}"
+                                            Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).AddTagCommand}"
+                                            CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                    <Button Classes="principal" MinHeight="44" Padding="20,0" HorizontalAlignment="Right"
+                            Command="{Binding CloseTagsCommand}" Content="{x:Static r:Ui.Tags_Termine}"/>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- Lot 25: put songs in a collection (an existing one, or a new one). -->
+        <Border Grid.RowSpan="6" Classes="voile" IsVisible="{Binding IsChoosingCollection}">
+            <Border Classes="bloc" Background="{StaticResource GtCarte}" CornerRadius="24" Padding="28,24" Width="620"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Spacing="16">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="section" FontSize="20" Text="{Binding CollectionDialogTitle}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Classes="muted" FontSize="13" Text="{x:Static r:Ui.Collection_DialogAide}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <TextBlock Classes="muted" FontSize="13" Text="{x:Static r:Ui.Collection_Aucun}" IsVisible="{Binding !HasCollections}" TextWrapping="Wrap"/>
+                    <ItemsControl ItemsSource="{Binding DialogCollections}" IsVisible="{Binding HasCollections}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CollectionChoice">
+                                <Button Classes="filtre" Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).PlaceInCommand}"
+                                        CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Text="{Binding Name}"/>
+                                        <TextBlock FontSize="12" Opacity="0.7" Text="{Binding Label}" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Classes="principal" MinHeight="40" Margin="10,0,0,0"
+                                Content="{x:Static r:Ui.Collection_CreerEtAjouter}" Command="{Binding CreateCollectionCommand}"/>
+                        <TextBox Text="{Binding NewCollection}" MinHeight="40" MaxLength="40" PlaceholderText="{x:Static r:Ui.Collection_Nouveau}"
+                                 AutomationProperties.Name="{x:Static r:Ui.Collection_Nouveau}" VerticalContentAlignment="Center"
+                                 KeyDown="OnNewCollectionKeyDown"/>
+                    </DockPanel>
+                    <Button Classes="ghost" MinHeight="44" HorizontalAlignment="Right" Command="{Binding CancelCollectionCommand}"
+                            Content="{x:Static r:Ui.Collection_Annuler}"/>
+                </StackPanel>
+            </Border>
+        </Border>
+
+        <!-- Lot 25: rename or delete tags and collections (a second click confirms a deletion). -->
+        <Border Grid.RowSpan="6" Classes="voile" IsVisible="{Binding IsManaging}">
+            <Border Classes="bloc" Background="{StaticResource GtCarte}" CornerRadius="24" Padding="28,24" Width="760"
+                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Grid RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="14">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="10" IsVisible="{Binding ShelfPages.HasPages}" VerticalAlignment="Top">
+                            <Button Classes="page" Command="{Binding ShelfPages.PreviousCommand}" AutomationProperties.Name="{x:Static r:Ui.Library_PagePrecedente}">
+                                <Path Classes="icone" Data="{StaticResource IconChevronGauche}" Width="12" Height="12"/>
+                            </Button>
+                            <TextBlock Classes="chiffre" FontSize="13" Text="{Binding ShelfPages.PageText}" VerticalAlignment="Center"/>
+                            <Button Classes="page" Command="{Binding ShelfPages.NextCommand}" AutomationProperties.Name="{x:Static r:Ui.Library_PageSuivante}">
+                                <Path Classes="icone" Data="{StaticResource IconChevronDroite}" Width="12" Height="12"/>
+                            </Button>
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="section" FontSize="20" Text="{x:Static r:Ui.Tags_GererTitre}"/>
+                            <TextBlock Classes="muted" FontSize="13" Text="{x:Static r:Ui.Tags_GererAide}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <TextBlock Grid.Row="1" Classes="muted" FontSize="14" Text="{x:Static r:Ui.Tags_RienAGerer}" TextWrapping="Wrap"
+                               IsVisible="{Binding !HasShelfEntries}"/>
+                    <ItemsControl Grid.Row="2" ItemsSource="{Binding ShelfPages.Items}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ShelfEntry">
+                                <Border BorderBrush="{StaticResource GtRowDivider}" BorderThickness="0,0,0,1" Padding="4,8">
+                                    <Grid ColumnDefinitions="96,*,110,Auto,Auto" ColumnSpacing="10">
+                                        <TextBlock Classes="meta" FontSize="12.5" Text="{Binding Kind}" VerticalAlignment="Center"/>
+                                        <TextBox Grid.Column="1" Text="{Binding Name}" MaxLength="40" MinHeight="36" VerticalContentAlignment="Center"
+                                                 AutomationProperties.Name="{x:Static r:Ui.Tags_Nom}"/>
+                                        <TextBlock Grid.Column="2" Classes="muted" FontSize="12.5" Text="{Binding Count}" VerticalAlignment="Center"/>
+                                        <Button Grid.Column="3" Classes="ghost" Content="{x:Static r:Ui.Tags_Renommer}"
+                                                Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).RenameShelfCommand}"
+                                                CommandParameter="{Binding}"/>
+                                        <Button Grid.Column="4" Classes="ghost" Classes.danger="{Binding IsArmed}" Content="{Binding DeleteText}" MinWidth="104"
+                                                Command="{Binding $parent[UserControl].((vm:LibraryViewModel)DataContext).DeleteShelfCommand}"
+                                                CommandParameter="{Binding}"/>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Button Grid.Row="3" Classes="principal" MinHeight="44" Padding="20,0" HorizontalAlignment="Right"
+                            Command="{Binding CloseManageCommand}" Content="{x:Static r:Ui.Tags_Fermer}"/>
                 </Grid>
             </Border>
         </Border>

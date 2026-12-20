@@ -44,7 +44,12 @@ sealed class Program
         GuitarTeacher.Core.Localization.Lang.Apply(forcedLanguage ?? new SettingsStore(SettingsStore.DefaultPath).Load().Language);
 
         // One instance only: two would fight over the audio driver (ASIO serves one program at a time).
-        using var single = new Mutex(true, @"Local\GuitarTeacher.App", out bool first);
+        // Lot 25: a copy run on other data (GUITAR_TEACHER_DATA, for screen checks) has a lock of its own.
+        string lockName = Core.Settings.AppDataFolder.IsRedirected
+            ? @"Local\GuitarTeacher.App." + Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                  System.Text.Encoding.UTF8.GetBytes(Core.Settings.AppDataFolder.Root.ToLowerInvariant())))[..16]
+            : @"Local\GuitarTeacher.App";
+        using var single = new Mutex(true, lockName, out bool first);
         if (!first && args.Contains(RestartArgument))
             first = WaitForPreviousInstance(single);
         if (!first)

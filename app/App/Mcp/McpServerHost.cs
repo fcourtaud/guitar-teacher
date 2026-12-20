@@ -31,7 +31,7 @@ public sealed class McpServerHost : IAsyncDisposable
 
     /// <summary>Starts listening; throws <see cref="IOException"/> when the port is taken.</summary>
     public static async Task<McpServerHost> StartAsync(int port, TabTools tools, PracticeTools? practice = null,
-                                                       CancellationToken cancellation = default)
+                                                       CancellationToken cancellation = default, LibraryTools? library = null)
     {
         // Accents written as such in the JSON answers (French titles and messages), not é.
         var json = new JsonSerializerOptions(McpJsonUtilities.DefaultOptions) { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
@@ -56,6 +56,8 @@ public sealed class McpServerHost : IAsyncDisposable
             .WithPrompts<TabGuide>();
         if (practice is not null)
             server.WithTools(practice, json);
+        if (library is not null)
+            server.WithTools(library, json); // lot 25: tags and collections of the library
         var app = builder.Build();
         app.Use(LocalOnly);
         app.MapMcp(Path);

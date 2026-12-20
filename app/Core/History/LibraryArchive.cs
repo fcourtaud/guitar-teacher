@@ -8,7 +8,7 @@ using GuitarTeacher.Core.Songs;
 
 namespace GuitarTeacher.Core.History;
 
-/// <summary>A song as the library zip describes it (manifest, format 1).</summary>
+/// <summary>A song as the library zip describes it (manifest, format 1; tags from format 2).</summary>
 public sealed record ArchiveSong
 {
     /// <summary>Path inside the zip, « morceaux/name.ext ».</summary>
@@ -18,6 +18,23 @@ public sealed record ArchiveSong
     [JsonPropertyName("tuning")] public string? Tuning { get; init; }
     [JsonPropertyName("tempo")] public double? Tempo { get; init; }
     [JsonPropertyName("capo")] public int? Capo { get; init; }
+
+    /// <summary>Lot 25 (format 2): its tags.</summary>
+    [JsonPropertyName("tags")] public IReadOnlyList<string>? Tags { get; init; }
+}
+
+/// <summary>Lot 25 (format 2): a collection of the zip, its songs by file, with their place.</summary>
+public sealed record ArchiveCollection
+{
+    [JsonPropertyName("name")] public string Name { get; init; } = "";
+    [JsonPropertyName("songs")] public IReadOnlyList<ArchivePlace> Songs { get; init; } = [];
+}
+
+/// <summary>A song's place in a collection (from 1), by its path in the zip.</summary>
+public sealed record ArchivePlace
+{
+    [JsonPropertyName("file")] public string File { get; init; } = "";
+    [JsonPropertyName("position")] public int Position { get; init; }
 }
 
 /// <summary>The manifest of a library zip: nothing personal, only what describes the songs.</summary>
@@ -27,10 +44,23 @@ public sealed record ArchiveManifest
     [JsonPropertyName("app")] public string App { get; init; } = "Guitar Teacher";
     [JsonPropertyName("version")] public string Version { get; init; } = "";
     [JsonPropertyName("songs")] public IReadOnlyList<ArchiveSong> Songs { get; init; } = [];
+
+    /// <summary>Lot 25 (format 2): the collections the exported songs belong to.</summary>
+    [JsonPropertyName("collections")] public IReadOnlyList<ArchiveCollection>? Collections { get; init; }
 }
 
 /// <summary>A song to export: the file it plays from, and how the library names it.</summary>
-public sealed record ExportItem(string? FilePath, string Title, string Artist);
+public sealed record ExportItem(string? FilePath, string Title, string Artist)
+{
+    /// <summary>Lot 25: its tags.</summary>
+    public IReadOnlyList<string> Tags { get; init; } = [];
+
+    /// <summary>Lot 25: the collections it is in, with its place (from 1).</summary>
+    public IReadOnlyList<(string Collection, int Position)> Places { get; init; } = [];
+}
+
+/// <summary>Lot 25: a song's place in a collection, as a zip gives it.</summary>
+public sealed record EntryPlace(string Collection, int Position);
 
 /// <summary>What an export wrote, and the songs left out because their file is gone.</summary>
 public sealed record ExportResult(int Exported, IReadOnlyList<string> Missing);
@@ -70,6 +100,12 @@ public sealed record ArchiveEntry
     public string? Error { get; init; }
 
     public bool IsReadable => Error is null;
+
+    /// <summary>Lot 25: its tags, from the manifest (format 2).</summary>
+    public IReadOnlyList<string> Tags { get; init; } = [];
+
+    /// <summary>Lot 25: its places in the zip's collections (format 2).</summary>
+    public IReadOnlyList<EntryPlace> Places { get; init; } = [];
 }
 
 /// <summary>The songs a zip holds, read once (content kept in memory, within the limits).</summary>
@@ -102,7 +138,8 @@ public sealed class ArchiveContent
 /// </summary>
 public static class LibraryArchive
 {
-    public const int FormatVersion = 1;
+    /// <summary>Lot 25: 2 adds tags and collections; a zip of format 1 still reads.</summary>
+    public const int FormatVersion = 2;
     public const string ManifestName = "guitar-teacher-bibliotheque.json";
     public const string SongsFolder = "morceaux/";
     public const int MaxEntries = 200;
@@ -114,6 +151,7 @@ public static class LibraryArchive
     public static ExportResult Export(string zipPath, IEnumerable<ExportItem> songs, string appVersion)
     {
         var manifest = new List<ArchiveSong>();
+        var collections = new Dictionary<string, (string Name, List<ArchivePlace> Places)>(StringComparer.Ordinal);
         var missing = new List<string>();
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         string temp = zipPath + ".part";
@@ -129,11 +167,26 @@ public static class LibraryArchive
                 }
                 string name = UniqueName(SafeFileName(song.Title, song.Artist, Path.GetExtension(song.FilePath)), used);
                 zip.CreateEntryFromFile(song.FilePath, SongsFolder + name, CompressionLevel.Optimal);
-                manifest.Add(Describe(song, SongsFolder + name));
+                manifest.Add(Describe(song, SongsFolder + name) with { Tags = song.Tags.Count > 0 ? song.Tags : null });
+                foreach (var (collection, position) in song.Places)
+                {
+                    string key = ShelfNames.Key(collection);
+                    if (key.Length == 0)
+                        continue;
+                    if (!collections.TryGetValue(key, out var c))
+                        collections[key] = c = (ShelfNames.Clean(collection), []);
+                    c.Places.Add(new ArchivePlace { File = SongsFolder + name, Position = position });
+                }
             }
             var entry = zip.CreateEntry(ManifestName, CompressionLevel.Optimal);
             using var writer = entry.Open();
-            JsonSerializer.Serialize(writer, new ArchiveManifest { Version = appVersion, Songs = manifest }, Json);
+            var described = collections.Values
+                .Select(c => new ArchiveCollection { Name = c.Name, Songs = c.Places.OrderBy(p => p.Position).ToList() })
+                .OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase).ToList();
+            JsonSerializer.Serialize(writer, new ArchiveManifest
+            {
+                Version = appVersion, Songs = manifest, Collections = described.Count > 0 ? described : null,
+            }, Json);
         }
         File.Move(temp, zipPath, overwrite: true);
         return new ExportResult(manifest.Count, missing);
@@ -230,6 +283,7 @@ public static class LibraryArchive
 
             var described = (manifest?.Songs ?? []).GroupBy(s => s.File, StringComparer.OrdinalIgnoreCase)
                                                    .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+            var places = PlacesByFile(manifest);
             var tabs = files.Where(e => IsTablature(e.FullName)).ToList();
             if (tabs.Count == 0)
                 throw new LibraryArchiveException(ArchiveProblem.NoSongs, Path.GetFileName(zipPath));
@@ -246,10 +300,36 @@ public static class LibraryArchive
                 contents[e.FullName] = bytes;
                 string fileName = UniqueName(SafeName(Path.GetFileName(e.FullName)), names);
                 described.TryGetValue(e.FullName, out var said);
-                entries.Add(Check(e.FullName, fileName, bytes, said, scratch));
+                entries.Add(Check(e.FullName, fileName, bytes, said, scratch) with
+                {
+                    Tags = (said?.Tags ?? []).Select(ShelfNames.Clean).Where(t => t.Length > 0).DistinctBy(ShelfNames.Key).ToList(),
+                    Places = places.TryGetValue(e.FullName, out var own) ? own : [],
+                });
             }
             return new ArchiveContent(entries, contents, files.Count - tabs.Count - (manifest is null ? 0 : 1), manifest is not null);
         }
+    }
+
+    // Lot 25: the collections of a manifest, read back song by song (format 1 has none).
+    private static Dictionary<string, IReadOnlyList<EntryPlace>> PlacesByFile(ArchiveManifest? manifest)
+    {
+        var byFile = new Dictionary<string, List<EntryPlace>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var collection in manifest?.Collections ?? [])
+        {
+            string name = ShelfNames.Clean(collection.Name);
+            if (name.Length == 0)
+                continue;
+            foreach (var place in collection.Songs ?? [])
+            {
+                if (string.IsNullOrEmpty(place.File))
+                    continue;
+                if (!byFile.TryGetValue(place.File, out var list))
+                    byFile[place.File] = list = [];
+                if (!list.Any(p => ShelfNames.Key(p.Collection) == ShelfNames.Key(name)))
+                    list.Add(new EntryPlace(name, Math.Max(1, place.Position)));
+            }
+        }
+        return byFile.ToDictionary(p => p.Key, p => (IReadOnlyList<EntryPlace>)p.Value, StringComparer.OrdinalIgnoreCase);
     }
 
     // The loader reads from a file: a temporary copy, removed at once.

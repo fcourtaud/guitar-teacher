@@ -234,13 +234,23 @@ public sealed class TabTools(ImportViewModel editor, IUiInvoker ui, Action? show
     }
 
     [McpServerTool(Name = "add_to_library", Destructive = false, Title = "Ajouter à la bibliothèque")]
-    [Description("Enregistre la tablature de l'éditeur, l'ajoute à la bibliothèque de l'appli et l'ouvre dans l'écran Morceau, prête à jouer (comme le bouton « Jouer ce morceau »). Appeler validate avant : une tablature illisible est refusée.")]
-    public Task<string> AddToLibrary() => Run(async () =>
+    [Description("Enregistre la tablature de l'éditeur, l'ajoute à la bibliothèque de l'appli et l'ouvre dans l'écran Morceau, prête à jouer (comme le bouton « Jouer ce morceau »). Appeler validate avant : une tablature illisible est refusée. Facultatif : des étiquettes, et un recueil (créé s'il n'existe pas) avec la place du morceau, par exemple le n° 7 d'une méthode.")]
+    public Task<string> AddToLibrary(
+        [Description("Étiquettes à donner au morceau (facultatif), par exemple [\"prof\", \"arpèges\"]")] string[]? tags = null,
+        [Description("Recueil où ranger le morceau (facultatif), par exemple « Ma méthode »")] string? collection = null,
+        [Description("Sa place dans le recueil, à partir de 1 (facultatif ; sans : à la fin)")] int? position = null) => Run(async () =>
     {
         string path = await editor.PlayForCommandAsync();
         string title = TabDocument.Load(editor.CurrentText()).Info().Title;
-        return $"« {title} » est enregistré ({path}), ajouté à la bibliothèque et ouvert dans l'écran Morceau.";
+        string answer = $"« {title} » est enregistré ({path}), ajouté à la bibliothèque et ouvert dans l'écran Morceau.";
+        return answer + LibraryTools.Place(Shelves, path, tags, collection, position, LibraryChanged);
     });
+
+    /// <summary>Lot 25: the library's tags and collections, where add_to_library can put the song.</summary>
+    public GuitarTeacher.Core.History.ILibraryShelves? Shelves { get; init; }
+
+    /// <summary>Lot 25: raised after add_to_library changed tags or collections (the library screen shows them).</summary>
+    public Action? LibraryChanged { get; init; }
 
     private Task<string> Edit(Func<string, TabEditResult> edit) => Run(async () =>
     {

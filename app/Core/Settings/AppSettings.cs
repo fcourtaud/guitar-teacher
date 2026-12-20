@@ -111,6 +111,19 @@ public sealed record AppSettings
 
     /// <summary>Lot 17: null until chosen once; then the installed copy's default no longer applies.</summary>
     public ContributorSettings? Contributor { get; init; }
+
+    /// <summary>Lot 25: the library's filter (tags, collection), kept from one start to the next.</summary>
+    public LibraryViewSettings Library { get; init; } = new();
+}
+
+/// <summary>Lot 25: what the library screen shows.</summary>
+public sealed record LibraryViewSettings
+{
+    /// <summary>The tags chosen in the filter (a song shows when it carries them all).</summary>
+    public IReadOnlyList<string> Tags { get; init; } = [];
+
+    /// <summary>The collection shown, by name; null: every song.</summary>
+    public string? Collection { get; init; }
 }
 
 /// <summary>
