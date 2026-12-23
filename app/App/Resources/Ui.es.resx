@@ -1002,4 +1002,7 @@
   <data name="Laps_Legende" xml:space="preserve"><value>Bajo cada barra: el número de la vuelta y su tempo (bpm). Gris: vuelta interrumpida, fuera de la curva.</value></data>
   <data name="UpdatesVm_Nouveautes" xml:space="preserve"><value>Guitar Teacher se ha actualizado a la versión {0}. Descubre qué ha cambiado.</value></data>
   <data name="Main_VoirNouveautes" xml:space="preserve"><value>Ver las novedades</value></data>
+  <data name="SongVm_PasEncoreCale" xml:space="preserve"><value>Esta interfaz de audio aún no está calibrada: tus notas pueden juzgarse como tardías aunque toques a tiempo.</value></data>
+  <data name="SongVm_RetardConstant" xml:space="preserve"><value>Todas tus notas llegan con unos {0:0} ms de retraso: seguramente es la calibración, no tu forma de tocar.</value></data>
+  <data name="Song_PlusTard" xml:space="preserve"><value>Más tarde</value></data>
 </root>

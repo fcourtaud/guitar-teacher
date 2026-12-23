@@ -59,6 +59,8 @@ public partial class MainWindowViewModel : ViewModelBase
         Song.EditRequested += path => _ = EditAsync(path, null);
         Song.LibraryRequested += () => SelectedTabIndex = TabNames.ToList().IndexOf("library");
         Song.LibraryChanged += Library.Refresh;
+        Song.CalibrationRequested += () => SelectedTabIndex = TabNames.ToList().IndexOf("audio");
+        Rhythm.CalibrationRequested += () => SelectedTabIndex = TabNames.ToList().IndexOf("audio");
         Song.PropertyChanged += OnSongChanged;
         if (Tuner is { } t)
         {

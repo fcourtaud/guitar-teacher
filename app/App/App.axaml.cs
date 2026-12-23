@@ -261,7 +261,7 @@ public partial class App : Application
             song.KeepAwake = keepAwake.For(song);
             song.AnnouncementVoice = new WindowsAnnouncementVoice(); // lot 27: « Plus vite : 88 » in the headphones
             var record = new RecordViewModel(audioEngine, transport, metronome, evaluator, () => audio.IsOpen,
-                                             () => audio.CalibratedLatency ?? 0);
+                                             () => audio.AppliedLatency);
             audio.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == nameof(AudioSetupViewModel.IsOpen) && !audio.IsOpen)
@@ -277,7 +277,8 @@ public partial class App : Application
             // Lot 17: sessions recorded for the developer (off until the player turns it on, lot 20).
             var contributor = new ContributorViewModel(new SettingsStore(SettingsStore.DefaultPath), audioEngine, () => audio.IsOpen,
                                                        () => audio.CalibratedLatency, () => tuner.CurrentLowestFrequency,
-                                                       credentials: Credentials, isPlaying: () => song.IsPlaying);
+                                                       credentials: Credentials, isPlaying: () => song.IsPlaying,
+                                                       appliedLatency: () => audio.AppliedLatency);
             audio.Contributor = contributor;
             StartContributorSending(contributor, song);
             song.Contributor = contributor.Recorder;
@@ -293,7 +294,7 @@ public partial class App : Application
             pump.Subscribe(audio.Calibration.OnEngineEvent);
             pump.Subscribe(record.OnEngineEvent);
             // Lot 28: the rhythm screen, on the same engine.
-            var rhythm = new RhythmViewModel(transport, metronome, evaluator, () => audio.IsOpen);
+            var rhythm = new RhythmViewModel(transport, metronome, evaluator, () => audio.IsOpen) { Audio = audio };
             rhythm.KeepAwake = keepAwake.For(rhythm); // nor while its pattern is listened to or played
             pump.Subscribe(rhythm.OnEngineEvent);
             var historyView = new HistoryViewModel(history);

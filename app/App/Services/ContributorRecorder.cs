@@ -41,7 +41,8 @@ public sealed class ContributorRecorder(
     Func<bool> isAudioOpen,
     Func<double?> latencySeconds,
     Func<double> lowestHz,
-    string? folder = null)
+    string? folder = null,
+    Func<double>? appliedLatency = null)
 {
     /// <summary>The recording buffer is allocated up front (about 11.5 MB of memory per minute at 48 kHz).</summary>
     public const double MaxSeconds = 15 * 60;
@@ -207,7 +208,9 @@ public sealed class ContributorRecorder(
                 $"{e.TimeSeconds - start:0.######},{(int)e.Type},{e.Midi},{e.PositionSeconds:0.######},{e.ExpectedId},{(int)e.Result},{e.FrequencyHz:0.###},{e.Cents:0.##},{e.Level:0.######},{e.TempoRatio:0.####},{e.OffsetMs:0.######},{e.Flags}\n");
         File.WriteAllText(Path.Combine(path, "evenements.csv"), journal.ToString());
 
-        double latency = latencySeconds() ?? 0;
+        // What the engine took off (lot 29: the driver's round trip when not calibrated): the replay needs it.
+        double? calibrated = latencySeconds();
+        double latency = appliedLatency?.Invoke() ?? calibrated ?? 0;
         double lowest = lowestHz();
         File.WriteAllText(Path.Combine(path, "rejeu.txt"), string.Create(invariant,
             $"block_size={blockSize}\nsample_rate={rate}\ntiming_ms={session.TimingMs}\npitch_cents={session.PitchCents}\n" +
@@ -235,7 +238,9 @@ public sealed class ContributorRecorder(
                 canal = state?.InputChannel,
                 frequence = rate,
                 tampon = blockSize,
-                latence_calibree_ms = Math.Round(latency * 1000, 1),
+                latence_calibree_ms = calibrated is { } c ? Math.Round(c * 1000, 1) : (double?)null,
+                latence_appliquee_ms = Math.Round(latency * 1000, 1),
+                latence_annoncee_ms = state is null ? (double?)null : Math.Round(state.RoundTripMs, 1),
                 frequence_la_plus_basse_hz = Math.Round(lowest, 2),
             },
             reglages = new

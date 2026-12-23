@@ -1002,4 +1002,7 @@
   <data name="Laps_Legende" xml:space="preserve"><value>Unter jedem Balken: die Nummer der Runde und ihr Tempo (bpm). Grau: unterbrochene Runde, nicht in der Kurve.</value></data>
   <data name="UpdatesVm_Nouveautes" xml:space="preserve"><value>Guitar Teacher wurde auf Version {0} aktualisiert. Sieh dir an, was sich geändert hat.</value></data>
   <data name="Main_VoirNouveautes" xml:space="preserve"><value>Neuigkeiten ansehen</value></data>
+  <data name="SongVm_PasEncoreCale" xml:space="preserve"><value>Dieses Audio-Interface ist noch nicht abgeglichen: Deine Noten könnten als zu spät bewertet werden, obwohl du im Takt spielst.</value></data>
+  <data name="SongVm_RetardConstant" xml:space="preserve"><value>Deine Noten kommen alle etwa {0:0} ms zu spät: Das liegt wahrscheinlich am Abgleich, nicht an deinem Spiel.</value></data>
+  <data name="Song_PlusTard" xml:space="preserve"><value>Später</value></data>
 </root>

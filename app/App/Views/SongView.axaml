@@ -287,6 +287,16 @@
                     <TextBlock Text="{Binding TuningCheckText}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                 </DockPanel>
             </Border>
+            <!-- Lot 29: interface never calibrated, or every note late by the same delay. -->
+            <Border Classes="alerte" IsVisible="{Binding ShowTimingNotice}" CornerRadius="12" Padding="14,8">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center" Margin="12,0,0,0">
+                        <Button Classes="principal" Content="{x:Static r:Ui.Audio_CalageTemps}" Command="{Binding OpenCalibrationCommand}" MinHeight="34"/>
+                        <Button Classes="ghost" Content="{x:Static r:Ui.Song_PlusTard}" Command="{Binding DismissTimingNoticeCommand}" MinHeight="34"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding TimingNotice}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </DockPanel>
+            </Border>
             <TextBlock Text="{Binding Error}" Classes="error" TextWrapping="Wrap"
                        IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}"/>
         </StackPanel>

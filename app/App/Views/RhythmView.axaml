@@ -76,7 +76,16 @@
             </StackPanel>
         </DockPanel>
 
-        <TextBlock Grid.Row="1" Classes="muted" TextWrapping="Wrap" Text="{x:Static r:Ui.Strum_Intro}"/>
+        <StackPanel Grid.Row="1" Spacing="10">
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{x:Static r:Ui.Strum_Intro}"/>
+            <Border Classes="alerte" IsVisible="{Binding Audio.NeedsCalibration, FallbackValue=False}" CornerRadius="12" Padding="14,8">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Classes="principal" Content="{x:Static r:Ui.Audio_CalageTemps}" Command="{Binding OpenCalibrationCommand}"
+                            MinHeight="34" Margin="12,0,0,0"/>
+                    <TextBlock Text="{x:Static r:Ui.SongVm_PasEncoreCale}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </DockPanel>
+            </Border>
+        </StackPanel>
 
         <Border Grid.Row="2" Classes="bloc" Padding="24,18">
             <StackPanel Spacing="18">

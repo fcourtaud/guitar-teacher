@@ -47,9 +47,6 @@ public partial class SongViewModel : ViewModelBase
 
     private EffectViewModel? effect;
 
-    /// <summary>The audio screen: recording a take while playing, and listening to it again. Null without the engine.</summary>
-    public AudioSetupViewModel? Audio { get; set; }
-
     /// <summary>Plays the last take back in the headphones; the song pauses so the take is not judged.</summary>
     [RelayCommand]
     private void ReplayTake()
@@ -1127,6 +1124,7 @@ public partial class SongViewModel : ViewModelBase
     private void ClearResults()
     {
         Results.Clear();
+        drift.Clear();
         LapTracker.Reset();
         LapText = "";
         LastFeedback = null;
@@ -1150,6 +1148,7 @@ public partial class SongViewModel : ViewModelBase
             return;
         var result = new NoteResult(e.ExpectedId, kind.Value, e.OffsetMs, e.Midi, e.PositionSeconds);
         Results.Record(result, WaitMode);
+        WatchDelay(result); // lot 29
         LapTracker.OnVerdict(result, WaitMode); // lot 27: the lap of the loop it belongs to
         UpdateLapText();
 

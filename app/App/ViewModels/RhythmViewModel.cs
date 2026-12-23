@@ -75,6 +75,19 @@ public partial class RhythmViewModel : ViewModelBase
     /// <summary>Back to the song screen (« Jouer sur la tablature »).</summary>
     public event Action? BackRequested;
 
+    /// <summary>Lot 29: the audio screen, to say when the interface was never calibrated (set by the app).</summary>
+    public AudioSetupViewModel? Audio { get; set; }
+
+    /// <summary>Raised to open the audio screen on its calibration.</summary>
+    public event Action? CalibrationRequested;
+
+    [RelayCommand]
+    private void OpenCalibration()
+    {
+        Stop();
+        CalibrationRequested?.Invoke();
+    }
+
     public StrumPattern? Pattern { get; private set; }
 
     public ObservableCollection<Slot> Slots { get; } = [];

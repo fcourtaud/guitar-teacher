@@ -25,7 +25,8 @@ public sealed partial class ContributorViewModel : ObservableObject
     public ContributorViewModel(SettingsStore store, IAudioEngine engine, Func<bool> isAudioOpen, Func<double?> latencySeconds,
                                 Func<double> lowestHz, string? folder = null, bool? installedCopy = null,
                                 Func<string>? exportFolder = null, ICredentialStore? credentials = null,
-                                HttpMessageHandler? handler = null, Func<bool>? isPlaying = null)
+                                HttpMessageHandler? handler = null, Func<bool>? isPlaying = null,
+                                Func<double>? appliedLatency = null)
     {
         this.store = store;
         this.isPlaying = isPlaying ?? (() => false);
@@ -33,7 +34,7 @@ public sealed partial class ContributorViewModel : ObservableObject
         // Never chosen: off. Since the public distribution (lot 20) nothing is recorded unless the
         // player turns it on (the teacher does it in the Audio screen); the tests can force a default.
         enabled = store.Load().Contributor?.Enabled ?? installedCopy ?? false;
-        Recorder = new ContributorRecorder(engine, () => Enabled, isAudioOpen, latencySeconds, lowestHz, folder);
+        Recorder = new ContributorRecorder(engine, () => Enabled, isAudioOpen, latencySeconds, lowestHz, folder, appliedLatency);
         Recorder.SessionsChanged += Refresh;
         var saved = store.Load().Contributor ?? new ContributorSettings();
         autoUpload = saved.AutoUpload;

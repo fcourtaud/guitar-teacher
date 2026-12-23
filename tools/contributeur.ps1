@@ -82,9 +82,11 @@ Write-Host "$($sessions.Count) session(s) in $Folder"
 foreach ($s in $sessions) {
     $m = Get-Content (Join-Path $s.FullName 'seance.json') -Raw -Encoding utf8 | ConvertFrom-Json
     $r = $m.resultat
+    # Lot 29: null when not calibrated; the driver's round trip is then taken off.
+    $latence = if ($null -ne $m.audio.latence_calibree_ms) { "$($m.audio.latence_calibree_ms) ms de latence calibrée" } else { "non calé, $($m.audio.latence_appliquee_ms) ms du pilote" }
     $mode = if ($m.reglages.mode_attente) { 'attente' } else { 'normal' }
-    Write-Host ("`n=== {0} : « {1} », {2} %, {3}, {4} ms de latence, score {5} %" -f $s.Name, $m.morceau.titre,
-        $m.reglages.tempo_pourcent, $mode, $m.audio.latence_calibree_ms, $r.score) -ForegroundColor Cyan
+    Write-Host ("`n=== {0} : « {1} », {2} %, {3}, {4}, score {5} %" -f $s.Name, $m.morceau.titre,
+        $m.reglages.tempo_pourcent, $mode, $latence, $r.score) -ForegroundColor Cyan
     Write-Host ("    {0} justes, {1} fausses, {2} décalées, {3} oubliées, {4} en trop, {5} accords incomplets · {6} {7} Hz, tampon {8}" -f
         $r.justes, $r.fausses, $r.decalees, $r.oubliees, $r.en_trop, $r.accords_incomplets, $m.audio.pilote, $m.audio.frequence, $m.audio.tampon)
     foreach ($f in $r.fautes) {

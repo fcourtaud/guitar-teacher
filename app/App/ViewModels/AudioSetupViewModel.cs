@@ -201,6 +201,16 @@ public partial class AudioSetupViewModel : ViewModelBase
         : Ui.AudioSetupVm_LatenceNonCalibree;
 
     private string? deviceKey;
+    private double driverLatency;
+
+    /// <summary>
+    /// Lot 29: the latency taken off the notes (seconds): the calibrated one, else the round trip the
+    /// driver announces. The driver's leaves out converters and detection, but is closer than 0.
+    /// </summary>
+    [ObservableProperty] private double appliedLatency;
+
+    /// <summary>A driver announcing more than this is not believed (seconds).</summary>
+    public const double MaxDriverLatency = 0.25;
 
     public string LatencyStatus => CalibratedLatency is { } l
         ? Lang.F(Ui.AudioSetupVm_LatenceCalibreeMsCompenseeNotes, l * 1000)
@@ -219,7 +229,25 @@ public partial class AudioSetupViewModel : ViewModelBase
     private void ApplyLatency()
     {
         CalibratedLatency = deviceKey is not null && settings.Audio.LatencyMs.TryGetValue(deviceKey, out var ms) ? ms / 1000.0 : null;
-        engine.SetLatencyCompensation(CalibratedLatency ?? 0);
+        AppliedLatency = CalibratedLatency ?? driverLatency;
+        engine.SetLatencyCompensation(AppliedLatency);
+    }
+
+    /// <summary>
+    /// The configuration really open: the driver's own panel can change the buffer while it is open, and
+    /// each buffer has its calibration.
+    /// </summary>
+    private void TrackConfiguration(AudioState state)
+    {
+        string key = AudioSettings.DeviceKey(state.Type, state.Input, state.Output, (int)Math.Round(state.SampleRate), state.BufferSize);
+        double announced = state.RoundTripMs / 1000;
+        if (!(announced >= 0 && announced <= MaxDriverLatency))
+            announced = 0;
+        if (key == deviceKey && announced == driverLatency)
+            return;
+        deviceKey = key;
+        driverLatency = announced;
+        ApplyLatency();
     }
 
     /// <summary>ASIO drives input and output with one device: the output then follows the input.</summary>
@@ -298,7 +326,6 @@ public partial class AudioSetupViewModel : ViewModelBase
             shownState = null;
             var state = engine.GetAudioState();
             ShowOpenState(state);
-            deviceKey = AudioSettings.DeviceKey(state.Type, state.Input, state.Output, (int)Math.Round(state.SampleRate), state.BufferSize);
             Save(settings.Audio with
             {
                 DeviceType = state.Type,
@@ -308,7 +335,8 @@ public partial class AudioSetupViewModel : ViewModelBase
                 SampleRate = (int)Math.Round(state.SampleRate),
                 BufferSize = state.BufferSize,
             });
-            ApplyLatency();
+            TrackConfiguration(state);
+            ApplyLatency(); // the engine was reopened: tell it again even when nothing changed
         }
         catch (EngineException ex)
         {
@@ -331,7 +359,9 @@ public partial class AudioSetupViewModel : ViewModelBase
     {
         engine.CloseAudio();
         deviceKey = null;
+        driverLatency = 0;
         CalibratedLatency = null;
+        AppliedLatency = 0;
         IsOpen = false;
         LatencyText = "";
         DeviceSummary = Ui.AudioSetupVm_AudioFerme2;
@@ -558,7 +588,10 @@ public partial class AudioSetupViewModel : ViewModelBase
             lastStateRefresh = e.TimeSeconds;
             var state = engine.GetAudioState();
             if (state.Open)
+            {
                 ShowOpenState(state);
+                TrackConfiguration(state);
+            }
             if (IsRecording && state.Recording)
                 RecordingText = Lang.F(Ui.AudioSetupVm_EnregistrementGuitareBruteSansEffet, state.RecordedSeconds);
         }

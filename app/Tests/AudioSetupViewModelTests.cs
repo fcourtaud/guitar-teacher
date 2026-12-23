@@ -311,7 +311,9 @@ public sealed class AudioSetupViewModelTests : IDisposable
         vm.Start();
         vm.ApplyCommand.Execute(null);
         Assert.Null(vm.CalibratedLatency);
-        Assert.Equal(0, engine.Latency);
+        // Lot 29: not calibrated, the round trip announced by the driver is taken off (8 + 9 ms).
+        Assert.True(vm.NeedsCalibration);
+        Assert.Equal(0.017, engine.Latency, precision: 6);
 
         vm.SaveLatency(0.0423);
         Assert.Equal(0.0423, vm.CalibratedLatency!.Value, precision: 6);
@@ -322,6 +324,35 @@ public sealed class AudioSetupViewModelTests : IDisposable
         again.Start();
         again.ApplyCommand.Execute(null);
         Assert.Equal(0.0423, again.CalibratedLatency!.Value, precision: 6);
+    }
+
+    [Fact]
+    public void BufferChangedInTheDriverPanel_TakesTheLatencyOfThatBuffer()
+    {
+        var vm = new AudioSetupViewModel(engine, Store);
+        vm.Start();
+        vm.ApplyCommand.Execute(null);
+        vm.SaveLatency(0.050);
+
+        var o = engine.Opened!.Value;
+        engine.Opened = (o.Item1, o.Item2, o.Item3, o.Item4, o.Item5, 128);
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Level, TimeSeconds = 10 });
+        Assert.True(vm.NeedsCalibration);
+        Assert.Equal(0.017, engine.Latency, precision: 6);
+
+        engine.Opened = o;
+        vm.OnEngineEvent(new GtEvent { Type = GtEventType.Level, TimeSeconds = 20 });
+        Assert.Equal(0.050, engine.Latency, precision: 6);
+    }
+
+    [Fact]
+    public void UnlikelyDriverLatency_IsIgnored()
+    {
+        engine.InputLatencyMs = 4000;
+        var vm = new AudioSetupViewModel(engine, Store);
+        vm.Start();
+        vm.ApplyCommand.Execute(null);
+        Assert.Equal(0, engine.Latency);
     }
 
     internal sealed class FakeAudioEngine : IAudioEngine
@@ -362,7 +393,7 @@ public sealed class AudioSetupViewModelTests : IDisposable
                 InputChannels = ["In 1", "In 2"],
                 SampleRate = o.Item5 > 0 ? o.Item5 : 44100, BufferSize = o.Item6 > 0 ? o.Item6 : 256,
                 SampleRates = [44100, 48000], BufferSizes = [128, 256, 480],
-                InputLatencyMs = 8, OutputLatencyMs = 9, BufferMs = 5,
+                InputLatencyMs = InputLatencyMs, OutputLatencyMs = 9, BufferMs = 5,
             };
 
         public void SetMonitoring(bool on) => Monitoring = on;
@@ -392,6 +423,7 @@ public sealed class AudioSetupViewModelTests : IDisposable
         }
 
         public double Latency;
+        public double InputLatencyMs = 8;
 
         public void SetLatencyCompensation(double seconds) => Latency = seconds;
     }

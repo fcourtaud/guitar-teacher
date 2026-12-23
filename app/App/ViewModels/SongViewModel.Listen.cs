@@ -252,6 +252,7 @@ public partial class SongViewModel
     partial void OnIsPlayingChanged(bool value)
     {
         OnPropertyChanged(nameof(IsResumable));
+        OnPropertyChanged(nameof(ShowTimingNotice));
         UpdateKeepAwake();
     }
 

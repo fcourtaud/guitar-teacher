@@ -1002,4 +1002,7 @@
   <data name="Laps_Legende" xml:space="preserve"><value>Under each bar: the lap number and its tempo (bpm). Grey: an interrupted lap, left out of the curve.</value></data>
   <data name="UpdatesVm_Nouveautes" xml:space="preserve"><value>Guitar Teacher has been updated to version {0}. See what has changed.</value></data>
   <data name="Main_VoirNouveautes" xml:space="preserve"><value>See what's new</value></data>
+  <data name="SongVm_PasEncoreCale" xml:space="preserve"><value>This audio interface is not calibrated yet: your notes may be judged late even though you play in time.</value></data>
+  <data name="SongVm_RetardConstant" xml:space="preserve"><value>Your notes all arrive about {0:0} ms late: it is probably the calibration, not your playing.</value></data>
+  <data name="Song_PlusTard" xml:space="preserve"><value>Later</value></data>
 </root>

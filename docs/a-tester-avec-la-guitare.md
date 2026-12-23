@@ -312,3 +312,9 @@ Vérifié par captures (sombre, clair, 1440 × 900 et 1100 × 700) et par les te
 - [ ] « Revenir au tempo précédent » (dans les réglages, ou « ↶ 70 % » en plein écran) : retour immédiat au tempo d'avant.
 - [ ] Interface en English puis en Deutsch : la voix parle la langue de l'appli. Sur une langue sans voix Windows installée : un petit signal de deux notes à la place.
 - [ ] Case « Annonce vocale » décochée (bouton de réglages à côté de l'option) : plus de voix ni de signal, le bandeau reste.
+
+## 23/12 — lot 29 : calage signalé, retard constant
+
+- [ ] Audio : choisir un tampon jamais calé, puis ouvrir un morceau. Après la vérification de l'accordage, le bandeau « Cette interface audio n'est pas encore calée » s'affiche ; « Calage du temps » mène à l'écran Audio ; une fois calé, le bandeau disparaît.
+- [ ] Changer le tampon depuis le panneau du pilote Focusrite, appli ouverte : en 2 s environ, l'écran Audio affiche le calage de ce tampon, ou signale qu'il manque.
+- [ ] Jouer une vingtaine de notes franchement en retard (environ 100 ms), puis mettre en pause : le bandeau annonce un retard proche. Jouer normalement : pas de bandeau.

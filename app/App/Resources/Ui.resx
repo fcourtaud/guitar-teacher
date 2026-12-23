@@ -1002,4 +1002,7 @@
   <data name="Laps_Legende" xml:space="preserve"><value>Sous chaque barre : le numéro du tour et son tempo (bpm). Gris : tour interrompu, hors de la courbe.</value></data>
   <data name="UpdatesVm_Nouveautes" xml:space="preserve"><value>Guitar Teacher est passé à la version {0}. Découvre ce qui change.</value></data>
   <data name="Main_VoirNouveautes" xml:space="preserve"><value>Voir les nouveautés</value></data>
+  <data name="SongVm_PasEncoreCale" xml:space="preserve"><value>Cette interface audio n'est pas encore calée : tes notes peuvent être jugées en retard alors que tu joues en rythme.</value></data>
+  <data name="SongVm_RetardConstant" xml:space="preserve"><value>Tes notes arrivent toutes avec environ {0:0} ms de retard : c'est sans doute le calage, pas ton jeu.</value></data>
+  <data name="Song_PlusTard" xml:space="preserve"><value>Plus tard</value></data>
 </root>
