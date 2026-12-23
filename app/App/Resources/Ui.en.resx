@@ -1005,4 +1005,5 @@
   <data name="SongVm_PasEncoreCale" xml:space="preserve"><value>This audio interface is not calibrated yet: your notes may be judged late even though you play in time.</value></data>
   <data name="SongVm_RetardConstant" xml:space="preserve"><value>Your notes all arrive about {0:0} ms late: it is probably the calibration, not your playing.</value></data>
   <data name="Song_PlusTard" xml:space="preserve"><value>Later</value></data>
+  <data name="CalibrationVm_JoueAvantClics" xml:space="preserve"><value>You play slightly ahead of the clicks: the app keeps the driver's latency ({0:0} ms). No need to start again.</value></data>
 </root>

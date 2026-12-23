@@ -158,6 +158,32 @@ public sealed class CalibrationViewModelTests : IDisposable
     }
 
     [Fact]
+    public void PlayingAheadOfTheClicks_NeverGoesBelowTheDriverLatency()
+    {
+        var (vm, audio) = Create();
+        vm.CalibrateCommand.Execute(null);
+        PlayRun(vm, delay: -0.072);
+
+        Assert.True(audio.IsCalibrationLimited);
+        Assert.False(audio.NeedsCalibration);
+        Assert.Equal(0.017, engine.Latency, precision: 6); // 8 + 9 ms announced
+        Assert.Contains("avant les clics", vm.Status);
+
+        // Checking does not ask to calibrate again and again.
+        vm.VerifyCommand.Execute(null);
+        PlayRun(vm, delay: -0.072);
+        Assert.Null(vm.Passed);
+        Assert.Contains("avant les clics", vm.Status);
+
+        // A calibration kept from before the limit is limited too, its measure left in the settings.
+        var store = new SettingsStore(Path.Combine(dir, "settings.json"));
+        Assert.Equal(-72, store.Load().Audio.LatencyMs.Values.Single(), precision: 1);
+        var again = new AudioSetupViewModel(engine, store);
+        again.Start();
+        Assert.Equal(0.017, again.CalibratedLatency!.Value, precision: 6);
+    }
+
+    [Fact]
     public void TooFewStrokes_AreReported()
     {
         var (vm, audio) = Create();

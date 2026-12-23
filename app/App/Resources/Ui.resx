@@ -1005,4 +1005,5 @@
   <data name="SongVm_PasEncoreCale" xml:space="preserve"><value>Cette interface audio n'est pas encore calée : tes notes peuvent être jugées en retard alors que tu joues en rythme.</value></data>
   <data name="SongVm_RetardConstant" xml:space="preserve"><value>Tes notes arrivent toutes avec environ {0:0} ms de retard : c'est sans doute le calage, pas ton jeu.</value></data>
   <data name="Song_PlusTard" xml:space="preserve"><value>Plus tard</value></data>
+  <data name="CalibrationVm_JoueAvantClics" xml:space="preserve"><value>Tu joues un peu avant les clics : l'appli garde la latence du pilote ({0:0} ms). Inutile de recommencer.</value></data>
 </root>

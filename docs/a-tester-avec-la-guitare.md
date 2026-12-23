@@ -317,4 +317,5 @@ Vérifié par captures (sombre, clair, 1440 × 900 et 1100 × 700) et par les te
 
 - [ ] Audio : choisir un tampon jamais calé, puis ouvrir un morceau. Après la vérification de l'accordage, le bandeau « Cette interface audio n'est pas encore calée » s'affiche ; « Calage du temps » mène à l'écran Audio ; une fois calé, le bandeau disparaît.
 - [ ] Changer le tampon depuis le panneau du pilote Focusrite, appli ouverte : en 2 s environ, l'écran Audio affiche le calage de ce tampon, ou signale qu'il manque.
+- [ ] Rouvrir l'appli avec la Focusrite à 64 échantillons : l'écran Audio affiche la latence du pilote et non plus −72 ms. Jouer un morceau connu et dire si les notes jugées « en avance » le sont vraiment.
 - [ ] Jouer une vingtaine de notes franchement en retard (environ 100 ms), puis mettre en pause : le bandeau annonce un retard proche. Jouer normalement : pas de bandeau.

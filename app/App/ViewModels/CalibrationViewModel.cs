@@ -164,7 +164,9 @@ public partial class CalibrationViewModel : ViewModelBase
         {
             audio.SaveLatency(run.Median!.Value);
             VerifyCommand.NotifyCanExecuteChanged();
-            Status = Ui.CalibrationVm_CalibrationTermineeLancerVerifierControl;
+            Status = audio.IsCalibrationLimited
+                ? Lang.F(Ui.CalibrationVm_JoueAvantClics, audio.CalibratedLatency * 1000)
+                : Ui.CalibrationVm_CalibrationTermineeLancerVerifierControl;
             Result = Lang.F(Ui.CalibrationVm_LatenceMesureeMsRegulariteMs, run.Median * 1000, run.MeanAbsoluteDeviation * 1000, matched);
             Passed = null;
         }
@@ -172,7 +174,12 @@ public partial class CalibrationViewModel : ViewModelBase
         {
             double mean = run.MeanDelay!.Value;
             Passed = Math.Abs(mean) < PassThreshold;
-            Status = Passed == true ? Ui.CalibrationVm_VerificationReussie : Ui.CalibrationVm_EcartTropGrandRecalibrerJouant;
+            // Ahead of the clicks with the least latency possible: the player's habit, calibrating again changes nothing.
+            bool ahead = Passed == false && mean < 0 && audio.IsCalibrationLimited;
+            if (ahead)
+                Passed = null;
+            Status = ahead ? Lang.F(Ui.CalibrationVm_JoueAvantClics, audio.CalibratedLatency * 1000)
+                : Passed == true ? Ui.CalibrationVm_VerificationReussie : Ui.CalibrationVm_EcartTropGrandRecalibrerJouant;
             Result = Lang.F(Ui.CalibrationVm_EcartMoyenApresCompensationMs, mean * 1000, PassThreshold * 1000, run.MeanAbsoluteDeviation * 1000, matched);
         }
     }

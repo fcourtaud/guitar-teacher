@@ -209,6 +209,12 @@ public partial class AudioSetupViewModel : ViewModelBase
     /// </summary>
     [ObservableProperty] private double appliedLatency;
 
+    /// <summary>
+    /// The calibration measured less than the driver's round trip, which no hardware can do: the player
+    /// strikes ahead of the clicks. The driver's latency is used, or playing in time would be judged late.
+    /// </summary>
+    public bool IsCalibrationLimited { get; private set; }
+
     /// <summary>A driver announcing more than this is not believed (seconds).</summary>
     public const double MaxDriverLatency = 0.25;
 
@@ -228,7 +234,10 @@ public partial class AudioSetupViewModel : ViewModelBase
 
     private void ApplyLatency()
     {
-        CalibratedLatency = deviceKey is not null && settings.Audio.LatencyMs.TryGetValue(deviceKey, out var ms) ? ms / 1000.0 : null;
+        // The measure is kept as it is in the settings; only what is applied is limited.
+        double? measured = deviceKey is not null && settings.Audio.LatencyMs.TryGetValue(deviceKey, out var ms) ? ms / 1000.0 : null;
+        IsCalibrationLimited = measured < driverLatency;
+        CalibratedLatency = measured is { } m ? Math.Max(m, driverLatency) : null;
         AppliedLatency = CalibratedLatency ?? driverLatency;
         engine.SetLatencyCompensation(AppliedLatency);
     }
@@ -360,6 +369,7 @@ public partial class AudioSetupViewModel : ViewModelBase
         engine.CloseAudio();
         deviceKey = null;
         driverLatency = 0;
+        IsCalibrationLimited = false;
         CalibratedLatency = null;
         AppliedLatency = 0;
         IsOpen = false;

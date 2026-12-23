@@ -1005,4 +1005,5 @@
   <data name="SongVm_PasEncoreCale" xml:space="preserve"><value>Dieses Audio-Interface ist noch nicht abgeglichen: Deine Noten könnten als zu spät bewertet werden, obwohl du im Takt spielst.</value></data>
   <data name="SongVm_RetardConstant" xml:space="preserve"><value>Deine Noten kommen alle etwa {0:0} ms zu spät: Das liegt wahrscheinlich am Abgleich, nicht an deinem Spiel.</value></data>
   <data name="Song_PlusTard" xml:space="preserve"><value>Später</value></data>
+  <data name="CalibrationVm_JoueAvantClics" xml:space="preserve"><value>Du spielst etwas vor den Klicks: Die App behält die Latenz des Treibers ({0:0} ms). Du musst nicht neu beginnen.</value></data>
 </root>
