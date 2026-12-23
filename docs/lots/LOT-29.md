@@ -29,5 +29,4 @@ Aucune dépendance ajoutée. Le moteur n'a pas changé.
 ## Reste à faire
 
 - Obtenir une séance du guitariste, et la rejouer avec `tools\contributeur.ps1`.
-- À la prochaine version : page « Nouveautés ».
 - Essais à la guitare : voir `docs/a-tester-avec-la-guitare.md`.

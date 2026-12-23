@@ -53,7 +53,15 @@ PAGES = {
     'nouveautes.html': dict(
         title='Novedades — ayuda de Guitar Teacher', fil='Solución de problemas › Novedades', h1='Novedades',
         chapo='Lo que cambia de una versión a otra. Las copias instaladas se actualizan solas.',
-        body=r'''<h2>Versión 0.23.0</h2>
+        body=r'''<h2>Versión 0.24.0</h2>
+<ul>
+<li><b>Tocar a tiempo ya no se juzga «tarde» por culpa del equipo.</b> Mientras tu interfaz no esté calibrada, la app tiene en cuenta la latencia que anuncia su controlador. Las pantallas de la canción y del ritmo avisan de que falta calibrarla. <a href="/aide/calage.html">Calibrar el tiempo</a></li>
+<li><b>Se detecta un retraso constante.</b> Si casi todas tus notas llegan tarde con el mismo retraso, la pantalla de la canción te lo dice y propone calibrar: seguramente es eso, no tu forma de tocar.</li>
+<li><b>Una calibración más justa.</b> Ya no baja de la latencia del controlador, aunque toques un poco antes de los clics. Las calibraciones ya hechas también se corrigen: tus notas pueden juzgarse más adelantadas que antes.</li>
+<li><b>El búfer cambiado desde el panel del controlador</b> recupera la calibración que le corresponde, sin volver a abrir la interfaz.</li>
+</ul>
+
+<h2>Versión 0.23.0</h2>
 <ul>
 <li><b>Trabajar el ritmo.</b> Las flechas ↓ ↑, los signos ⊓ V y los golpes apagados x de una partitura rasgueada se leen y se muestran en la tablatura con el nombre de los acordes, y los acordes rasgueados se evalúan. La nueva pantalla «Trabajar el ritmo» muestra el patrón en grande: lo escuchas a tu tempo, luego lo tocas con las cuerdas apagadas, y cada flecha se pone verde, naranja o roja según el golpe caiga a tiempo o no. La canción necesita rasgueo escrito. <a href="/aide/rythme.html">Trabajar el ritmo</a></li>
 <li><b>Las vueltas del bucle.</b> Cada vuelta se puntúa: «Vuelta 7 — 80 % (vuelta 6: 70 %)» mientras tocas, una curva de las vueltas en el balance de la sesión y «Tus bucles», día tras día, en el Historial. <a href="/aide/attente-boucle.html">El modo espera y el bucle</a> · <a href="/aide/progression.html">Tu progreso</a></li>
@@ -133,9 +141,9 @@ PAGES = {
         title='Calibrar el tiempo' + T, fil='Primeros pasos › Calibrar el tiempo', h1='Calibrar el tiempo',
         chapo='Entre el momento en que se pulsa la cuerda y el momento en que la app recibe el sonido pasan unos milisegundos. La calibración mide ese retraso para no juzgar tus notas «retrasadas» por error.',
         body='''<ol class="pas">
-<li><span><b>Pantalla Audio, calibración del tiempo:</b> haz clic en «Calibrar».</span></li>
+<li><span><b>Pantalla Audio, calibración del tiempo:</b> haz clic en «Calibrar ahora».</span></li>
 <li><span><b>Toca en cada clic</b> del metrónomo, con las cuerdas apagadas con la mano izquierda: basta un simple «chk». Hay 4 clics de cuenta previa y luego 16 clics medidos.</span></li>
-<li><span><b>Haz clic en «Comprobar»</b> y vuelve a tocar en los clics: el resultado debe salir en verde (desviación media inferior a 20 ms).</span></li>
+<li><span><b>Haz clic en «Comprobar la calibración»</b> y vuelve a tocar en los clics: el resultado debe salir en verde (desviación media inferior a 20 ms).</span></li>
 </ol>
 <p>La calibración vale para una configuración: interfaz, frecuencia y búfer. Repítela si cambia cualquiera de los tres. La app avisa cuando falta para la interfaz abierta.</p>'''),
     'contributeur.html': dict(

@@ -53,7 +53,15 @@ PAGES = {
     'nouveautes.html': dict(
         title="What's new — Guitar Teacher help", fil="Troubleshooting › What's new", h1="What's new",
         chapo='What changes from one version to the next. Installed copies update themselves.',
-        body=r'''<h2>Version 0.23.0</h2>
+        body=r'''<h2>Version 0.24.0</h2>
+<ul>
+<li><b>Playing in time is no longer judged “late” because of the hardware.</b> Until your interface is calibrated, the app allows for the latency its driver announces. The Song and “Work on the rhythm” screens tell you it still has to be calibrated. <a href="/aide/calage.html">Calibrate the timing</a></li>
+<li><b>A constant delay is spotted.</b> If nearly all your notes arrive late by the same amount, the Song screen says so and suggests calibrating: that is probably the cause, not your playing.</li>
+<li><b>A fairer calibration.</b> It no longer goes below the driver's latency, even if you play slightly ahead of the clicks. Calibrations already made are corrected too: your notes may be judged earlier than before.</li>
+<li><b>A buffer changed in the driver's panel</b> gets its own calibration back, without reopening the interface.</li>
+</ul>
+
+<h2>Version 0.23.0</h2>
 <ul>
 <li><b>Working on the rhythm.</b> The ↓ ↑ arrows, the ⊓ V signs and the muted x strokes of a strummed sheet are read and shown on the tablature with the chord names, and strummed chords are judged. The new “Work on the rhythm” screen shows the pattern large: you listen to it at your tempo, then play it with muted strings, and each arrow turns green, orange or red depending on whether the stroke lands on time. The song needs written strumming. <a href="/aide/rythme.html">Working on the rhythm</a></li>
 <li><b>Laps of the loop.</b> Each lap is scored: “Lap 7 — 80 % (lap 6: 70 %)” while you play, a chart of the laps in the session summary, and “Your loops”, day after day, in the History. <a href="/aide/attente-boucle.html">Wait mode and the loop</a> · <a href="/aide/progression.html">Your progress</a></li>
@@ -133,9 +141,9 @@ PAGES = {
         title='Timing calibration' + T, fil='Getting started › Timing calibration', h1='Timing calibration',
         chapo='A few milliseconds pass between the moment the string is struck and the moment the app gets the sound. The calibration measures this delay, so that your notes are not wrongly judged “late”.',
         body='''<ol class="pas">
-<li><span><b>Audio screen, timing calibration:</b> click “Calibrate”.</span></li>
+<li><span><b>Audio screen, timing calibration:</b> click “Calibrate now”.</span></li>
 <li><span><b>Play on each click</b> of the metronome, strings muted with your fretting hand: a simple “chk” is enough. There are 4 count-in clicks, then 16 measured clicks.</span></li>
-<li><span><b>Click “Check”</b> and play on the clicks again: the result should be green (average gap under 20 ms).</span></li>
+<li><span><b>Click “Check the calibration”</b> and play on the clicks again: the result should be green (average gap under 20 ms).</span></li>
 </ol>
 <p>The calibration holds for one setup: interface, sample rate and buffer. Do it again if any of the three changes. The app tells you when it is missing for the open interface.</p>'''),
     'contributeur.html': dict(

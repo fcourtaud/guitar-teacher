@@ -53,7 +53,15 @@ PAGES = {
     'nouveautes.html': dict(
         title='Neuigkeiten — Hilfe zu Guitar Teacher', fil='Fehlerbehebung › Neuigkeiten', h1='Neuigkeiten',
         chapo='Was sich von Version zu Version ändert. Installierte Kopien aktualisieren sich selbst.',
-        body=r'''<h2>Version 0.23.0</h2>
+        body=r'''<h2>Version 0.24.0</h2>
+<ul>
+<li><b>Im Takt gespielt gilt nicht mehr wegen der Hardware als „zu spät“.</b> Solange dein Interface nicht abgeglichen ist, berücksichtigt die App die Latenz, die sein Treiber meldet. Die Bildschirme Stück und Rhythmus weisen darauf hin, dass der Abgleich noch fehlt. <a href="/aide/calage.html">Zeitabgleich</a></li>
+<li><b>Eine konstante Verzögerung wird erkannt.</b> Kommen fast alle deine Noten um dieselbe Zeit zu spät, sagt dir das der Bildschirm Stück und schlägt den Abgleich vor: Wahrscheinlich liegt es daran, nicht an deinem Spiel.</li>
+<li><b>Ein gerechterer Abgleich.</b> Er fällt nicht mehr unter die Latenz des Treibers, auch wenn du etwas vor den Klicks spielst. Frühere Abgleiche werden ebenfalls korrigiert: Deine Noten können als früher bewertet werden als bisher.</li>
+<li><b>Ein im Treiberfenster geänderter Puffer</b> bekommt wieder den passenden Abgleich, ohne das Interface neu zu öffnen.</li>
+</ul>
+
+<h2>Version 0.23.0</h2>
 <ul>
 <li><b>Rhythmus üben.</b> Die Pfeile ↓ ↑, die Zeichen ⊓ V und die gedämpften Schläge x geschlagener Noten werden gelesen und mit den Akkordnamen auf der Tabulatur angezeigt, und geschlagene Akkorde werden bewertet. Der neue Bildschirm „Rhythmus üben“ zeigt das Muster groß: Du hörst es in deinem Tempo an, spielst es dann mit gedämpften Saiten, und jeder Pfeil wird grün, orange oder rot, je nachdem, ob der Schlag im Takt kommt. Das Stück braucht notierte Anschläge. <a href="/aide/rythme.html">Rhythmus üben</a></li>
 <li><b>Die Runden der Schleife.</b> Jede Runde wird bewertet: „Runde 7 — 80 % (Runde 6: 70 %)“ während du spielst, eine Kurve der Runden in der Bilanz der Session und „Deine Schleifen“ Tag für Tag im Verlauf. <a href="/aide/attente-boucle.html">Wartemodus und Schleife</a> · <a href="/aide/progression.html">Dein Fortschritt</a></li>
@@ -133,9 +141,9 @@ PAGES = {
         title='Zeitabgleich' + T, fil='Erste Schritte › Zeitabgleich', h1='Zeitabgleich',
         chapo='Zwischen dem Anschlag der Saite und dem Moment, in dem die App den Klang erhält, vergehen einige Millisekunden. Der Abgleich misst diese Verzögerung, damit deine Noten nicht zu Unrecht als „zu spät“ gelten.',
         body='''<ol class="pas">
-<li><span><b>Bildschirm Audio, Zeitabgleich:</b> Klick auf „Abgleichen“.</span></li>
+<li><span><b>Bildschirm Audio, Zeitabgleich:</b> Klick auf „Jetzt abgleichen“.</span></li>
 <li><span><b>Spiel auf jeden Klick</b> des Metronoms, die Saiten mit der Greifhand gedämpft: Ein einfaches „tschk“ genügt. Es gibt 4 Einzähl-Klicks, dann 16 gemessene Klicks.</span></li>
-<li><span><b>Klick auf „Prüfen“</b> und spiel noch einmal auf die Klicks: Das Ergebnis sollte grün sein (mittlere Abweichung unter 20 ms).</span></li>
+<li><span><b>Klick auf „Abgleich prüfen“</b> und spiel noch einmal auf die Klicks: Das Ergebnis sollte grün sein (mittlere Abweichung unter 20 ms).</span></li>
 </ol>
 <p>Der Abgleich gilt für eine Konfiguration: Interface, Abtastrate und Puffer. Wiederhol ihn, wenn sich eins davon ändert. Die App meldet, wenn er für das geöffnete Interface fehlt.</p>'''),
     'contributeur.html': dict(
